@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { TitleSync } from './TitleSync';
 
 export interface Crumb {
   label: string;
@@ -56,6 +57,7 @@ export function PageHeader({
 }) {
   const body = (
     <>
+      <TitleSync title={title} />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         <div className="flex items-center gap-3">
