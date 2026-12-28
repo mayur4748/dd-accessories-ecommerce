@@ -106,12 +106,13 @@ const DEFAULTS = {
         },
       ],
     },
-    // Which home-page sections are shown.
+    // Home-page sections: each can be shown/hidden, given a background
+    // (colour or image) and, where it lists items, a display count.
     sections: {
-      categories: true,
-      featured: true,
-      new_arrivals: true,
-      value_props: true,
+      categories: { enabled: true, count: 6, bg_color: '', bg_image: '' },
+      featured: { enabled: true, count: 8, bg_color: '', bg_image: '' },
+      new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '' },
+      value_props: { enabled: true, bg_color: '', bg_image: '' },
     },
   },
   payments: {
@@ -165,9 +166,23 @@ function normalizeHomepage(hp) {
     ];
   }
   slides = slides.map((s) => ({ ...EMPTY_SLIDE, ...s }));
+
+  // Sections: migrate the legacy boolean shape ({ featured: true }) to the
+  // object shape ({ featured: { enabled, count, bg_color, bg_image } }).
+  const sectionDefaults = DEFAULTS.homepage.sections;
+  const sections = {};
+  for (const key of Object.keys(sectionDefaults)) {
+    const val = hp.sections ? hp.sections[key] : undefined;
+    sections[key] =
+      typeof val === 'boolean'
+        ? { ...sectionDefaults[key], enabled: val }
+        : { ...sectionDefaults[key], ...(val || {}) };
+  }
+
   return {
     ...hp,
     announcement: { ...DEFAULTS.homepage.announcement, ...(hp.announcement || {}) },
+    sections,
     hero: {
       enabled: hero.enabled !== false,
       autoplay: hero.autoplay !== false,
