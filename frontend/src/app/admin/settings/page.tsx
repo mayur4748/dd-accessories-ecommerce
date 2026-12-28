@@ -106,6 +106,22 @@ function Textarea({ label, value, onChange, rows = 3 }: any) {
   );
 }
 
+function CodeArea({ label, value, onChange, placeholder }: any) {
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <textarea
+        className="input font-mono text-xs"
+        rows={4}
+        spellCheck={false}
+        value={value ?? ''}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
 function Toggle({ label, value, onChange, hint }: any) {
   return (
     <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-200 p-3">
@@ -297,6 +313,9 @@ function SeoTab({ data, set }: any) {
         twitter_handle: data.twitter_handle,
         google_analytics_id: data.google_analytics_id,
         robots_index: data.robots_index,
+        head_scripts: data.head_scripts,
+        body_start_scripts: data.body_start_scripts,
+        body_end_scripts: data.body_end_scripts,
       })}
     >
       <Text label="Default meta title" value={data.meta_title} onChange={(v: string) => set('meta_title', v)} />
@@ -305,9 +324,21 @@ function SeoTab({ data, set }: any) {
       <ImageField label="Open Graph / social share image" value={data.og_image} onChange={(v: string) => set('og_image', v)} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Text label="Twitter handle" value={data.twitter_handle} onChange={(v: string) => set('twitter_handle', v)} placeholder="@brand" />
-        <Text label="Google Analytics ID" value={data.google_analytics_id} onChange={(v: string) => set('google_analytics_id', v)} placeholder="G-XXXXXXX" />
+        <Text label="Google Analytics ID" value={data.google_analytics_id} onChange={(v: string) => set('google_analytics_id', v)} placeholder="G-XXXXXXX" hint="Auto-injects the gtag.js snippet." />
       </div>
       <Toggle label="Allow search engines to index the site" value={data.robots_index} onChange={(v: boolean) => set('robots_index', v)} />
+
+      <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p className="text-sm font-semibold">Custom code injection</p>
+        <p className="mb-3 text-xs text-ink-soft">
+          Paste raw HTML/JS (meta tags, verification tags, analytics, pixels). Applied on every page. Scripts run.
+        </p>
+        <div className="space-y-4">
+          <CodeArea label="Head code (injected into <head>)" value={data.head_scripts} onChange={(v: string) => set('head_scripts', v)} placeholder="<!-- e.g. <meta name='google-site-verification' ...> or a pixel -->" />
+          <CodeArea label="Body start code (after <body>)" value={data.body_start_scripts} onChange={(v: string) => set('body_start_scripts', v)} placeholder="<!-- e.g. GTM noscript iframe -->" />
+          <CodeArea label="Body end code (before </body>)" value={data.body_end_scripts} onChange={(v: string) => set('body_end_scripts', v)} placeholder="<!-- e.g. chat widget / deferred scripts -->" />
+        </div>
+      </div>
     </SettingsForm>
   );
 }

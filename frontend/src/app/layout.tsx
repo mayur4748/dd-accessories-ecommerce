@@ -4,6 +4,7 @@ import './globals.css';
 import { api } from '@/lib/api';
 import { Providers } from '@/components/Providers';
 import { SiteChrome } from '@/components/SiteChrome';
+import { SiteScripts } from '@/components/SiteScripts';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable}>
       <body className="flex min-h-screen flex-col">
         <Providers>
+          <SiteScripts />
           <SiteChrome>{children}</SiteChrome>
         </Providers>
       </body>

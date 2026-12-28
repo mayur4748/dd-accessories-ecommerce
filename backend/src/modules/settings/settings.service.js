@@ -37,6 +37,10 @@ const DEFAULTS = {
     twitter_handle: '',
     google_analytics_id: '',
     robots_index: true,
+    // Raw custom code injected site-wide (analytics, pixels, verification tags…).
+    head_scripts: '',
+    body_start_scripts: '',
+    body_end_scripts: '',
   },
   notifications: {
     notify_order_placed: true,
@@ -116,6 +120,9 @@ async function getPublic() {
       twitter_handle: seo.twitter_handle,
       google_analytics_id: seo.google_analytics_id,
       robots_index: seo.robots_index,
+      head_scripts: seo.head_scripts,
+      body_start_scripts: seo.body_start_scripts,
+      body_end_scripts: seo.body_end_scripts,
     },
     application: {
       enable_reviews: application.enable_reviews,
