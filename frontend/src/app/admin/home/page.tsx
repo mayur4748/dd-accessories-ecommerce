@@ -10,6 +10,8 @@ interface Announcement {
   link_label: string;
   link_href: string;
   dismissible: boolean;
+  bg_color: string;
+  text_color: string;
 }
 
 interface Slide {
@@ -216,15 +218,70 @@ export default function AdminHomePage() {
               Let visitors dismiss it (✕)
             </label>
 
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label">Background color</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
+                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.bg_color) ? data.announcement.bg_color : '#6d28d9'}
+                    onChange={(e) => setAnnouncement({ bg_color: e.target.value })}
+                  />
+                  <input
+                    className="input"
+                    value={data.announcement.bg_color}
+                    onChange={(e) => setAnnouncement({ bg_color: e.target.value })}
+                    placeholder="default brand"
+                  />
+                  {data.announcement.bg_color && (
+                    <button type="button" onClick={() => setAnnouncement({ bg_color: '' })} className="shrink-0 text-sm text-ink-soft hover:underline">
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label className="label">Text color</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
+                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.text_color) ? data.announcement.text_color : '#ffffff'}
+                    onChange={(e) => setAnnouncement({ text_color: e.target.value })}
+                  />
+                  <input
+                    className="input"
+                    value={data.announcement.text_color}
+                    onChange={(e) => setAnnouncement({ text_color: e.target.value })}
+                    placeholder="white"
+                  />
+                  {data.announcement.text_color && (
+                    <button type="button" onClick={() => setAnnouncement({ text_color: '' })} className="shrink-0 text-sm text-ink-soft hover:underline">
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Preview */}
             {data.announcement.enabled && data.announcement.text && (
-              <div className="relative rounded-lg bg-brand-700 px-10 py-2 text-center text-sm font-medium text-white">
+              <div
+                style={{
+                  backgroundColor: data.announcement.bg_color || undefined,
+                  color: data.announcement.text_color || undefined,
+                }}
+                className={`relative rounded-lg px-10 py-2 text-center text-sm font-medium ${
+                  data.announcement.bg_color ? '' : 'bg-brand-700'
+                } ${data.announcement.text_color ? '' : 'text-white'}`}
+              >
                 <span>{data.announcement.text}</span>
                 {data.announcement.link_label && data.announcement.link_href && (
                   <span className="ml-2 underline underline-offset-2">{data.announcement.link_label}</span>
                 )}
                 {data.announcement.dismissible && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/80">✕</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 opacity-80">✕</span>
                 )}
               </div>
             )}
