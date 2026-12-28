@@ -78,6 +78,7 @@ export default function AdminOrderDetail() {
             </select>
             <div className="h-px bg-gray-100" />
             <div className="flex justify-between text-sm"><span className="text-ink-soft">Total</span><span className="font-bold">{formatCurrency(num(order.total))}</span></div>
+            <p className="text-xs text-ink-soft">Method: {order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}</p>
             <p className="text-xs text-ink-soft">Payment: {order.payment?.status || 'pending'}</p>
           </div>
 

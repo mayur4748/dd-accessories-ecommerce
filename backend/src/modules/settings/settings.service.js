@@ -2,6 +2,7 @@
 
 const nodemailer = require('nodemailer');
 const db = require('../../db/knex');
+const env = require('../../config/env');
 const ApiError = require('../../utils/ApiError');
 
 // Default values for every settings category. Stored overrides are deep-merged
@@ -53,15 +54,26 @@ const DEFAULTS = {
     items_per_page: 12,
     enable_reviews: true,
     enable_wishlist: true,
-    enable_cod: false,
     shipping_fee: 49,
     free_shipping_threshold: 999,
     tax_rate: 18, // percent
   },
+  payments: {
+    // Which checkout methods customers can use.
+    razorpay_enabled: true,
+    cod_enabled: false,
+    // Razorpay credentials (fall back to env vars when blank).
+    razorpay_key_id: '',
+    razorpay_key_secret: '', // secret — never returned to the client
+    razorpay_webhook_secret: '', // secret — never returned to the client
+  },
 };
 
 const CATEGORIES = Object.keys(DEFAULTS);
-const SECRET_KEYS = { email: ['smtp_password'] };
+const SECRET_KEYS = {
+  email: ['smtp_password'],
+  payments: ['razorpay_key_secret', 'razorpay_webhook_secret'],
+};
 
 async function getRaw(category) {
   const row = await db('settings').where({ category }).first();
@@ -95,10 +107,11 @@ async function getAllMasked() {
 
 // Public, non-sensitive subset for the storefront.
 async function getPublic() {
-  const [general, seo, application] = await Promise.all([
+  const [general, seo, application, payments] = await Promise.all([
     getRaw('general'),
     getRaw('seo'),
     getRaw('application'),
+    getRaw('payments'),
   ]);
   return {
     general: {
@@ -127,10 +140,28 @@ async function getPublic() {
     application: {
       enable_reviews: application.enable_reviews,
       enable_wishlist: application.enable_wishlist,
-      enable_cod: application.enable_cod,
       items_per_page: application.items_per_page,
       free_shipping_threshold: application.free_shipping_threshold,
     },
+    // Only the non-sensitive on/off flags — never the keys.
+    payments: {
+      razorpay_enabled: payments.razorpay_enabled !== false,
+      cod_enabled: Boolean(payments.cod_enabled),
+    },
+  };
+}
+
+// Resolved payment configuration for the payments module. Admin-saved
+// values take precedence; blank fields fall back to environment variables.
+async function getPaymentConfig() {
+  const p = await getRaw('payments');
+  const pick = (val, fallback) => (val && String(val).trim() ? val : fallback);
+  return {
+    razorpayEnabled: p.razorpay_enabled !== false,
+    codEnabled: Boolean(p.cod_enabled),
+    keyId: pick(p.razorpay_key_id, env.razorpay.keyId),
+    keySecret: pick(p.razorpay_key_secret, env.razorpay.keySecret),
+    webhookSecret: pick(p.razorpay_webhook_secret, env.razorpay.webhookSecret),
   };
 }
 
@@ -201,4 +232,14 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { get, getAllMasked, getPublic, getCommerce, update, sendTestEmail, sendMail, CATEGORIES };
+module.exports = {
+  get,
+  getAllMasked,
+  getPublic,
+  getCommerce,
+  getPaymentConfig,
+  update,
+  sendTestEmail,
+  sendMail,
+  CATEGORIES,
+};

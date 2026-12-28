@@ -2,9 +2,8 @@
 
 const crypto = require('crypto');
 const db = require('../../db/knex');
-const env = require('../../config/env');
 const ApiError = require('../../utils/ApiError');
-const { getRazorpay } = require('../../config/razorpay');
+const { buildRazorpay } = require('../../config/razorpay');
 const orderService = require('../orders/orders.service');
 const settingsService = require('../settings/settings.service');
 
@@ -16,10 +15,14 @@ async function notifyOrderPaid(order) {
       db('users').select('email', 'name').where({ id: order.user_id }).first(),
     ]);
     if (!notifications.notify_order_placed || !user) return;
+    const isCod = order.payment_method === 'cod';
+    const paymentLine = isCod
+      ? `It will be paid by Cash on Delivery. Amount due: ${order.currency} ${order.total}.`
+      : `It has been paid online. Total: ${order.currency} ${order.total}.`;
     await settingsService.sendMail({
       to: user.email,
       subject: `Order confirmed — ${order.order_number}`,
-      html: `<p>Hi ${user.name},</p><p>Your order <strong>${order.order_number}</strong> has been confirmed and paid. Total: ${order.currency} ${order.total}.</p><p>Thank you for shopping with DD Accessories!</p>`,
+      html: `<p>Hi ${user.name},</p><p>Your order <strong>${order.order_number}</strong> has been confirmed. ${paymentLine}</p><p>Thank you for shopping with DD Accessories!</p>`,
     });
   } catch (_) {
     /* best-effort */
@@ -32,8 +35,11 @@ async function createPaymentOrder(userId, orderId) {
   if (!order) throw ApiError.notFound('Order not found');
   if (order.status !== 'pending') throw ApiError.badRequest('Order is not awaiting payment');
 
+  const cfg = await settingsService.getPaymentConfig();
+  if (!cfg.razorpayEnabled) throw ApiError.badRequest('Online payment is currently disabled');
+
   const amountPaise = Math.round(Number(order.total) * 100);
-  const rzp = getRazorpay();
+  const rzp = buildRazorpay(cfg.keyId, cfg.keySecret);
 
   let providerOrder;
   if (rzp) {
@@ -66,7 +72,7 @@ async function createPaymentOrder(userId, orderId) {
     });
 
   return {
-    keyId: env.razorpay.keyId || 'mock',
+    keyId: cfg.keyId || 'mock',
     orderId: order.id,
     orderNumber: order.order_number,
     providerOrderId: providerOrder.id,
@@ -76,9 +82,42 @@ async function createPaymentOrder(userId, orderId) {
   };
 }
 
-function verifySignature(providerOrderId, paymentId, signature) {
+// Place a Cash on Delivery order: record a pending COD payment and move
+// the order into fulfilment without an online payment handshake.
+async function placeCodOrder(userId, orderId) {
+  const order = await db('orders').where({ id: orderId, user_id: userId }).first();
+  if (!order) throw ApiError.notFound('Order not found');
+  if (order.status !== 'pending') throw ApiError.badRequest('Order is not awaiting payment');
+
+  const cfg = await settingsService.getPaymentConfig();
+  if (!cfg.codEnabled) throw ApiError.badRequest('Cash on Delivery is currently disabled');
+
+  await db.transaction(async (trx) => {
+    await trx('payments')
+      .insert({
+        order_id: order.id,
+        provider: 'cod',
+        amount: order.total,
+        currency: order.currency,
+        status: 'pending',
+        raw: JSON.stringify({ method: 'cod' }),
+      })
+      .onConflict('order_id')
+      .merge({
+        provider: 'cod',
+        status: 'pending',
+        updated_at: trx.fn.now(),
+      });
+    await orderService.markCodConfirmed(order.id, trx);
+  });
+
+  notifyOrderPaid({ ...order, status: 'processing' }); // fire-and-forget "order placed" mail
+  return orderService.getForUser(userId, order.id);
+}
+
+function verifySignature(providerOrderId, paymentId, signature, keySecret) {
   const expected = crypto
-    .createHmac('sha256', env.razorpay.keySecret)
+    .createHmac('sha256', keySecret)
     .update(`${providerOrderId}|${paymentId}`)
     .digest('hex');
   return expected === signature;
@@ -96,7 +135,8 @@ async function confirmPayment(userId, payload) {
 
   const isMock = razorpay_order_id.startsWith('order_mock_');
   if (!isMock) {
-    const valid = verifySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+    const cfg = await settingsService.getPaymentConfig();
+    const valid = verifySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature, cfg.keySecret);
     if (!valid) {
       await db('payments').where({ id: payment.id }).update({ status: 'failed' });
       throw ApiError.badRequest('Payment signature verification failed');
@@ -118,16 +158,17 @@ async function confirmPayment(userId, payload) {
 }
 
 // Razorpay webhook — verify payload HMAC and reconcile payment status.
-function verifyWebhookSignature(rawBody, signature) {
+function verifyWebhookSignature(rawBody, signature, webhookSecret) {
   const expected = crypto
-    .createHmac('sha256', env.razorpay.webhookSecret)
+    .createHmac('sha256', webhookSecret)
     .update(rawBody)
     .digest('hex');
   return expected === signature;
 }
 
 async function handleWebhook(rawBody, signature) {
-  if (!verifyWebhookSignature(rawBody, signature)) {
+  const cfg = await settingsService.getPaymentConfig();
+  if (!verifyWebhookSignature(rawBody, signature, cfg.webhookSecret)) {
     throw ApiError.badRequest('Invalid webhook signature');
   }
   const event = JSON.parse(rawBody.toString());
@@ -152,4 +193,4 @@ async function handleWebhook(rawBody, signature) {
   }
 }
 
-module.exports = { createPaymentOrder, confirmPayment, handleWebhook };
+module.exports = { createPaymentOrder, confirmPayment, placeCodOrder, handleWebhook };

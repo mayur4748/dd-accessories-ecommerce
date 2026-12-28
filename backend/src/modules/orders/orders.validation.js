@@ -17,6 +17,7 @@ const create = Joi.object({
   shipping_address: addressShape.required(),
   billing_address: addressShape.optional(),
   notes: Joi.string().max(500).allow('', null),
+  payment_method: Joi.string().valid('razorpay', 'cod').default('razorpay'),
 });
 
 const updateStatus = Joi.object({

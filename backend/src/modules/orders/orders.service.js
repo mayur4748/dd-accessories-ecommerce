@@ -10,7 +10,7 @@ function generateOrderNumber() {
 }
 
 // Create an order from the user's cart. Decrements stock atomically.
-async function createFromCart(userId, { shipping_address, billing_address, notes }) {
+async function createFromCart(userId, { shipping_address, billing_address, notes, payment_method }) {
   return db.transaction(async (trx) => {
     const cart = await trx('carts').where({ user_id: userId }).first();
     if (!cart) throw ApiError.badRequest('Cart is empty');
@@ -59,6 +59,7 @@ async function createFromCart(userId, { shipping_address, billing_address, notes
         user_id: userId,
         order_number: generateOrderNumber(),
         status: 'pending',
+        payment_method: payment_method === 'cod' ? 'cod' : 'razorpay',
         subtotal,
         shipping_fee,
         tax,
@@ -115,6 +116,14 @@ async function markPaid(orderId, trx = db) {
     .update({ status: 'paid', placed_at: trx.fn.now(), updated_at: trx.fn.now() });
 }
 
+// Cash on Delivery: order is confirmed and moves into fulfilment, but
+// stays unpaid (payment is collected on delivery).
+async function markCodConfirmed(orderId, trx = db) {
+  await trx('orders')
+    .where({ id: orderId })
+    .update({ status: 'processing', placed_at: trx.fn.now(), updated_at: trx.fn.now() });
+}
+
 async function listAll({ status, page = 1, limit = 20 }) {
   const base = db('orders');
   if (status) base.where({ status });
@@ -136,5 +145,6 @@ module.exports = {
   getForUser,
   updateStatus,
   markPaid,
+  markCodConfirmed,
   listAll,
 };

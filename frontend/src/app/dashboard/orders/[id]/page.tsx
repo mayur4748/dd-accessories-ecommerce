@@ -69,7 +69,10 @@ export default function OrderDetailPage() {
             <Row label="Tax" value={formatCurrency(num(order.tax))} />
             <div className="my-1 h-px bg-gray-100" />
             <Row label="Total" value={formatCurrency(num(order.total))} bold />
-            <p className="pt-2 text-xs text-ink-soft">Payment: {order.payment?.status || 'pending'}</p>
+            <p className="pt-2 text-xs text-ink-soft">
+              Method: {order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}
+            </p>
+            <p className="text-xs text-ink-soft">Payment: {order.payment?.status || 'pending'}</p>
           </div>
 
           <div className="card space-y-1 p-5 text-sm">

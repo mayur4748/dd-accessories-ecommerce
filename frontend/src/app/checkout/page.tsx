@@ -38,12 +38,28 @@ export default function CheckoutPage() {
   const { cart, refresh, reset } = useCart();
   const [address, setAddress] = useState(EMPTY);
   const [notes, setNotes] = useState('');
+  const [method, setMethod] = useState<'razorpay' | 'cod'>('razorpay');
+  const [pay, setPay] = useState({ razorpay: true, cod: false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialized && !user) router.push('/login?redirect=/checkout');
   }, [initialized, user, router]);
+
+  // Which payment methods are enabled (admin-controlled).
+  useEffect(() => {
+    api
+      .get<{ settings: any }>('/settings/public', { auth: false })
+      .then((d) => {
+        const p = d.settings?.payments || {};
+        const razorpay = p.razorpay_enabled !== false;
+        const cod = Boolean(p.cod_enabled);
+        setPay({ razorpay, cod });
+        setMethod(razorpay ? 'razorpay' : cod ? 'cod' : 'razorpay');
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (user) refresh();
@@ -71,7 +87,17 @@ export default function CheckoutPage() {
       const { order } = await api.post<{ order: Order }>('/orders', {
         shipping_address: address,
         notes,
+        payment_method: method,
       });
+
+      // Cash on Delivery — place directly, no gateway handshake.
+      if (method === 'cod') {
+        const { order: placed } = await api.post<{ order: Order }>('/payments/cod', {
+          order_id: order.id,
+        });
+        finalize(placed);
+        return;
+      }
 
       // 2. Create a payment (Razorpay) order.
       const { payment } = await api.post<{ payment: PaymentInit }>('/payments/create-order', {
@@ -176,10 +202,49 @@ export default function CheckoutPage() {
           <Row label="Tax (18% GST)" value={formatCurrency(tax)} />
           <div className="my-2 h-px bg-gray-100" />
           <Row label="Total" value={formatCurrency(total)} bold />
-          <button type="submit" disabled={loading} className="btn-primary mt-3 w-full">
-            {loading ? 'Processing…' : `Pay ${formatCurrency(total)}`}
+
+          <div className="my-2 h-px bg-gray-100" />
+          <p className="text-sm font-semibold">Payment method</p>
+          <div className="space-y-2">
+            {pay.razorpay && (
+              <PayOption
+                label="Pay online"
+                hint="UPI, cards, netbanking via Razorpay"
+                value="razorpay"
+                checked={method === 'razorpay'}
+                onChange={() => setMethod('razorpay')}
+              />
+            )}
+            {pay.cod && (
+              <PayOption
+                label="Cash on Delivery"
+                hint="Pay in cash when your order arrives"
+                value="cod"
+                checked={method === 'cod'}
+                onChange={() => setMethod('cod')}
+              />
+            )}
+            {!pay.razorpay && !pay.cod && (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                No payment methods are currently available. Please try again later.
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || (!pay.razorpay && !pay.cod)}
+            className="btn-primary mt-3 w-full"
+          >
+            {loading
+              ? 'Processing…'
+              : method === 'cod'
+              ? `Place order · ${formatCurrency(total)}`
+              : `Pay ${formatCurrency(total)}`}
           </button>
-          <p className="text-center text-xs text-ink-soft">Secured by Razorpay</p>
+          <p className="text-center text-xs text-ink-soft">
+            {method === 'cod' ? 'Pay in cash on delivery' : 'Secured by Razorpay'}
+          </p>
         </aside>
       </form>
     </div>
@@ -202,6 +267,41 @@ function Field({
       <label className="label">{label}</label>
       <input className="input" value={value} onChange={onChange} required={required} />
     </div>
+  );
+}
+
+function PayOption({
+  label,
+  hint,
+  value,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+        checked ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-600' : 'border-gray-200 hover:border-gray-300'
+      }`}
+    >
+      <input
+        type="radio"
+        name="payment_method"
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="mt-0.5 h-4 w-4 accent-brand-600"
+      />
+      <span className="flex flex-col">
+        <span className="text-sm font-medium">{label}</span>
+        <span className="text-xs text-ink-soft">{hint}</span>
+      </span>
+    </label>
   );
 }
 

@@ -126,8 +126,9 @@ export interface Order {
   notes?: string | null;
   created_at: string;
   placed_at?: string | null;
+  payment_method?: string;
   items?: OrderItem[];
-  payment?: { status: string } | null;
+  payment?: { status: string; provider?: string } | null;
 }
 
 export interface MediaItem {
