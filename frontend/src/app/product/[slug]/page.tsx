@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { api, ApiError } from '@/lib/api';
 import type { Product } from '@/lib/types';
-import { formatCurrency, num, discountPercent, formatDate } from '@/lib/format';
+import { formatCurrency, num, discountPercent } from '@/lib/format';
 import { ProductDetailActions } from '@/components/ProductDetailActions';
 import { ProductGallery } from '@/components/ProductGallery';
 import { Breadcrumbs } from '@/components/PageHeader';
@@ -83,14 +83,6 @@ export default async function ProductPage({ params }: { params: { slug: string }
       price: price,
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
-    aggregateRating:
-      product.rating_count > 0
-        ? {
-            '@type': 'AggregateRating',
-            ratingValue: num(product.rating_avg),
-            reviewCount: product.rating_count,
-          }
-        : undefined,
   };
 
   const savings = compare > price ? compare - price : 0;
@@ -124,12 +116,6 @@ export default async function ProductPage({ params }: { params: { slug: string }
             </Link>
           )}
           <h1 className="mt-1 text-3xl font-bold tracking-tight">{product.name}</h1>
-          <div className="mt-2 flex items-center gap-2 text-sm">
-            <span className="text-amber-500">{'★'.repeat(Math.round(num(product.rating_avg)))}</span>
-            <span className="text-ink-soft">
-              {num(product.rating_avg).toFixed(1)} ({product.rating_count} reviews)
-            </span>
-          </div>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-bold">{formatCurrency(price, product.currency)}</span>
@@ -191,36 +177,6 @@ export default async function ProductPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      {/* Reviews */}
-      {product.reviews && product.reviews.length > 0 && (
-        <section className="mt-14 border-t border-gray-100 pt-10">
-          <div className="mb-6 flex items-center gap-4">
-            <h2 className="text-xl font-bold">Customer reviews</h2>
-            <span className="flex items-center gap-1.5 text-sm text-ink-soft">
-              <span className="text-amber-500">{'★'.repeat(Math.round(num(product.rating_avg)))}</span>
-              {num(product.rating_avg).toFixed(1)} · {product.rating_count} reviews
-            </span>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {product.reviews.map((r) => (
-              <div key={r.id} className="card p-5">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold uppercase text-brand-700">
-                    {r.user_name.charAt(0)}
-                  </span>
-                  <div className="flex-1">
-                    <span className="block font-medium leading-tight">{r.user_name}</span>
-                    <span className="text-xs text-ink-soft">{formatDate(r.created_at)}</span>
-                  </div>
-                  <span className="text-amber-500">{'★'.repeat(r.rating)}</span>
-                </div>
-                {r.title && <p className="mt-3 font-medium">{r.title}</p>}
-                {r.body && <p className="mt-1 text-sm leading-relaxed text-ink-soft">{r.body}</p>}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
