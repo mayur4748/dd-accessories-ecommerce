@@ -240,13 +240,23 @@ function GeneralTab({ data, set }: any) {
         site_name: data.site_name,
         tagline: data.tagline,
         logo_url: data.logo_url,
+        favicon_url: data.favicon_url,
         currency: data.currency,
         currency_symbol: data.currency_symbol,
         maintenance_mode: data.maintenance_mode,
         maintenance_message: data.maintenance_message,
       })}
     >
-      <ImageField label="Logo" value={data.logo_url} onChange={(v: string) => set('logo_url', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <ImageField label="Logo" value={data.logo_url} onChange={(v: string) => set('logo_url', v)} />
+          <p className="mt-1 text-xs text-ink-soft">Shown in the storefront header. Leave blank for the text logo.</p>
+        </div>
+        <div>
+          <ImageField label="Favicon" value={data.favicon_url} onChange={(v: string) => set('favicon_url', v)} />
+          <p className="mt-1 text-xs text-ink-soft">Browser tab icon. Use a square image (PNG/ICO/SVG).</p>
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Text label="Site name" value={data.site_name} onChange={(v: string) => set('site_name', v)} />
         <Text label="Tagline" value={data.tagline} onChange={(v: string) => set('tagline', v)} />

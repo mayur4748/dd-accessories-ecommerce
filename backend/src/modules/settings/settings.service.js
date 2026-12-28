@@ -12,6 +12,7 @@ const DEFAULTS = {
     site_name: 'DD Accessories',
     tagline: 'Premium lifestyle accessories',
     logo_url: '',
+    favicon_url: '', // browser tab icon; blank = framework default
     support_email: 'support@ddaccessories.com',
     support_phone: '',
     address: '',
@@ -280,6 +281,7 @@ async function getPublic() {
       site_name: general.site_name,
       tagline: general.tagline,
       logo_url: general.logo_url,
+      favicon_url: general.favicon_url,
       support_email: general.support_email,
       support_phone: general.support_phone,
       address: general.address,

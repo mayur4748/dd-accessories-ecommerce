@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { useWishlist } from '@/store/wishlist';
@@ -24,6 +25,17 @@ export function Header() {
   const [q, setQ] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [brand, setBrand] = useState<{ logo_url: string; site_name: string }>({ logo_url: '', site_name: '' });
+
+  useEffect(() => {
+    api
+      .get<{ settings: any }>('/settings/public', { auth: false })
+      .then((d) => {
+        const g = d.settings?.general;
+        if (g) setBrand({ logo_url: g.logo_url || '', site_name: g.site_name || '' });
+      })
+      .catch(() => {});
+  }, []);
 
   const cartCount = cart?.summary.itemCount || 0;
 
@@ -67,9 +79,16 @@ export function Header() {
         </div>
 
         {/* Center: logo */}
-        <Link href="/" className="flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">DD</span>
-          <span className="hidden sm:inline">Accessories</span>
+        <Link href="/" className="flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight" aria-label={brand.site_name || 'DD Accessories'}>
+          {brand.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={brand.logo_url} alt={brand.site_name || 'DD Accessories'} className="h-9 w-auto object-contain" />
+          ) : (
+            <>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">DD</span>
+              <span className="hidden sm:inline">Accessories</span>
+            </>
+          )}
         </Link>
 
         {/* Right: actions */}
