@@ -12,6 +12,8 @@ html {
 
 body {
   @apply bg-gray-50 text-ink antialiased;
+  /* Prevent the full-bleed page header (100vw) from adding a horizontal scrollbar. */
+  overflow-x: hidden;
 }
 
 @layer components {
