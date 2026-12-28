@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import type { Page } from '@/lib/types';
 import { PageHeader } from '@/components/PageHeader';
@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function CmsPage({ params }: { params: { slug: string } }) {
+  // "about" has its own canonical route.
+  if (params.slug === 'about') redirect('/about');
+
   const page = await getPage(params.slug);
   if (!page) notFound();
 
