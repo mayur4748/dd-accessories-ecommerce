@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
 import { CatalogFilters, SortSelect } from '@/components/CatalogFilters';
+import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
   title: 'Shop all accessories',
@@ -55,21 +56,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <div className="container-page py-10">
-      {/* Hero header */}
-      <header className="mb-8 border-b border-gray-100 pb-6">
-        <nav className="mb-2 text-sm text-ink-soft">
-          <Link href="/" className="hover:text-brand-700">
-            Home
-          </Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <span className="text-ink">Shop</span>
-        </nav>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Shop all accessories</h1>
-        <p className="mt-2 max-w-2xl text-ink-soft">
-          Browse the full DD Accessories catalog — find your perfect fit with search, filters and
-          sorting.
-        </p>
-      </header>
+      <PageHeader
+        title="Shop all accessories"
+        subtitle="Browse the full DD Accessories catalog — find your perfect fit with search, filters and sorting."
+      />
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <CatalogFilters categories={categories} />
