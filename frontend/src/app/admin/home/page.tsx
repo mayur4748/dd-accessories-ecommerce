@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { MediaPicker } from '@/components/MediaPicker';
 
 interface Hero {
   enabled: boolean;
@@ -37,6 +38,7 @@ const TABS: { key: TabKey; label: string; hint: string }[] = [
 export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -160,9 +162,31 @@ export default function AdminHomePage() {
             </div>
 
             <div>
-              <label className="label">Image URL</label>
-              <input className="input" value={data.hero.image_url} onChange={(e) => setHero({ image_url: e.target.value })} placeholder="https://…" />
-              <p className="mt-1 text-xs text-ink-soft">Paste an image URL (e.g. from the Media library). Leave buttons blank to hide them.</p>
+              <label className="label">Hero image</label>
+              <div className="flex items-center gap-3">
+                {data.hero.image_url ? (
+                  <div className="relative h-20 w-28 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={data.hero.image_url} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setHero({ image_url: '' })}
+                      className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                      aria-label="Remove image"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
+                    No image
+                  </div>
+                )}
+                <button type="button" onClick={() => setPickerOpen(true)} className="btn-outline">
+                  {data.hero.image_url ? 'Change image' : 'Select image'}
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-ink-soft">Pick from the Media library or upload a new image. Leave button text blank to hide a button.</p>
             </div>
 
             {/* Preview */}
@@ -227,6 +251,15 @@ export default function AdminHomePage() {
           </form>
         )}
       </div>
+
+      {pickerOpen && (
+        <MediaPicker
+          onClose={() => setPickerOpen(false)}
+          onSelect={(urls) => {
+            if (urls[0]) setHero({ image_url: urls[0] });
+          }}
+        />
+      )}
     </div>
   );
 }
