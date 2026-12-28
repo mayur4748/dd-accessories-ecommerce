@@ -91,7 +91,12 @@ export function HeroSlider({
                   )}
                 </div>
               </div>
-              <div className="relative hidden h-96 lg:block lg:h-[30rem]">
+              <div
+                key={active ? `img-${i}` : `img-idle-${idx}`}
+                className={`relative hidden h-96 lg:block lg:h-[30rem] ${
+                  active ? 'animate-[heroFadeUp_0.9s_ease-out_0.1s_both]' : ''
+                }`}
+              >
                 {s.image_url && (
                   <Image
                     src={s.image_url}
