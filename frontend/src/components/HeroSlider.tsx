@@ -48,10 +48,8 @@ export function HeroSlider({
             <div
               key={idx}
               aria-hidden={!active}
-              className={`grid items-center gap-10 py-20 transition-all duration-[1100ms] ease-in-out lg:grid-cols-2 lg:py-32 ${
-                active
-                  ? 'translate-y-0 scale-100 opacity-100'
-                  : 'pointer-events-none absolute inset-0 translate-y-6 scale-[0.98] opacity-0'
+              className={`grid items-center gap-10 py-20 transition-opacity duration-[1100ms] ease-in-out lg:grid-cols-2 lg:py-32 ${
+                active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'
               }`}
             >
               <div>
