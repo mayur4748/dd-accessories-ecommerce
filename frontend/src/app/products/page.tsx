@@ -56,10 +56,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <div className="container-page py-10">
-      <PageHeader
-        title="Shop all accessories"
-        subtitle="Browse the full DD Accessories catalog — find your perfect fit with search, filters and sorting."
-      />
+      <PageHeader title="Shop all accessories" />
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <CatalogFilters categories={categories} />

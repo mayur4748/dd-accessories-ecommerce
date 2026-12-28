@@ -41,10 +41,7 @@ export default async function ContactPage() {
 
   return (
     <div className="container-page py-10">
-      <PageHeader
-        title="Contact Us"
-        subtitle="Questions about an order, a product, or anything else? Send us a message and we'll get back to you shortly."
-      />
+      <PageHeader title="Contact Us" />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         {/* Info */}
