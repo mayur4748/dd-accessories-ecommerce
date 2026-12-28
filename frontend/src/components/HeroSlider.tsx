@@ -72,7 +72,10 @@ export function HeroSlider({
                     {s.subheading}
                   </p>
                 )}
-                <div className="mt-8 flex gap-3">
+                <div
+                  key={active ? `btns-${i}` : `btns-idle-${idx}`}
+                  className={`mt-8 flex gap-3 ${active ? 'animate-[heroFadeUp_0.8s_ease-out_0.3s_both]' : ''}`}
+                >
                   {s.primary_label && (
                     <Link href={s.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
                       {s.primary_label}
