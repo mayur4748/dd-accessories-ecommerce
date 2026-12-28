@@ -758,6 +758,50 @@ export default function AdminHomePage() {
                             </option>
                           ))}
                       </select>
+
+                      {/* Live preview of how the blocks stack on the home page */}
+                      {catBlocks.length > 0 && (
+                        <div className="mt-4">
+                          <p className="mb-2 text-xs font-semibold text-ink-soft">Preview</p>
+                          <div className="space-y-2 overflow-hidden rounded-lg border border-gray-200">
+                            {catBlocks.map((block) => {
+                              const cat = allCategories.find((c) => c.id === block.id);
+                              const dark = /^#[0-9a-fA-F]{6}$/.test(block.bg_color)
+                                ? parseInt(block.bg_color.slice(1), 16) < 0x888888
+                                : Boolean(block.bg_image);
+                              return (
+                                <div
+                                  key={block.id}
+                                  style={{
+                                    backgroundColor: block.bg_image ? undefined : block.bg_color || undefined,
+                                    backgroundImage: block.bg_image ? `url("${block.bg_image}")` : undefined,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                  }}
+                                  className="px-4 py-3"
+                                >
+                                  <div className={`mb-2 flex items-center justify-between text-sm font-bold ${dark ? 'text-white' : 'text-ink'}`}>
+                                    <span>{cat?.name || 'Unknown category'}</span>
+                                    <span className={`text-xs font-medium ${dark ? 'text-white/80' : 'text-ink-soft'}`}>View all →</span>
+                                  </div>
+                                  <div className="flex gap-2">
+                                    {Array.from({ length: Math.min(block.count, 6) }).map((_, k) => (
+                                      <div
+                                        key={k}
+                                        className={`h-10 flex-1 rounded ${dark ? 'bg-white/25' : 'bg-black/10'}`}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <p className="mt-1 text-xs text-ink-soft">
+                            Each block shows up to {Math.min(Math.max(...catBlocks.map((b) => b.count)), 6)} product
+                            placeholders here; the live page shows the real products.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

@@ -121,22 +121,8 @@ export default async function HomePage() {
         <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 
-      {/* Categories — per-category product blocks take priority over the grid */}
-      {catCfg.enabled && categoryBlocks.length > 0 &&
-        categoryBlocks.map(({ block, category, products }) =>
-          products.length ? (
-            <ProductRow
-              key={category.id}
-              title={category.name}
-              products={products}
-              href={`/products?category=${category.slug}`}
-              cfg={{ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image }}
-            />
-          ) : null,
-        )}
-
-      {/* Categories — fallback grid when no per-category blocks are configured */}
-      {catCfg.enabled && categoryBlocks.length === 0 && shownCategories.length > 0 && (
+      {/* Categories — the "Shop by category" grid always shows when enabled */}
+      {catCfg.enabled && shownCategories.length > 0 && (
         <section style={bgStyle(catCfg)}>
           <div className="container-page py-12">
             <h2 className="mb-6 text-2xl font-bold">Shop by category</h2>
@@ -159,6 +145,20 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Per-category product blocks — shown in addition to the grid above */}
+      {catCfg.enabled &&
+        categoryBlocks.map(({ block, category, products }) =>
+          products.length ? (
+            <ProductRow
+              key={category.id}
+              title={category.name}
+              products={products}
+              href={`/products?category=${category.slug}`}
+              cfg={{ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image }}
+            />
+          ) : null,
+        )}
 
       {/* Featured */}
       {featCfg.enabled && (
