@@ -48,7 +48,7 @@ export function HeroSlider({
             <div
               key={idx}
               aria-hidden={!active}
-              className={`grid items-center gap-10 py-20 transition-all duration-700 ease-out lg:grid-cols-2 lg:py-32 ${
+              className={`grid items-center gap-10 py-20 transition-all duration-[1100ms] ease-in-out lg:grid-cols-2 lg:py-32 ${
                 active
                   ? 'translate-y-0 scale-100 opacity-100'
                   : 'pointer-events-none absolute inset-0 translate-y-6 scale-[0.98] opacity-0'
@@ -80,8 +80,8 @@ export function HeroSlider({
                     src={s.image_url}
                     alt={s.heading || 'Hero'}
                     fill
-                    className={`rounded-2xl object-cover shadow-2xl transition-transform duration-[1200ms] ease-out ${
-                      active ? 'scale-100' : 'scale-105'
+                    className={`rounded-2xl object-cover shadow-2xl transition-transform duration-[2500ms] ease-out ${
+                      active ? 'scale-100' : 'scale-110'
                     }`}
                     priority={idx === 0}
                   />
