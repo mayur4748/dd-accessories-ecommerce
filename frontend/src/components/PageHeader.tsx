@@ -33,28 +33,51 @@ export function Breadcrumbs({ crumbs = [], current }: { crumbs?: Crumb[]; curren
 
 /**
  * Unified page header used across storefront and account pages: a soft gray
- * band with the breadcrumb trail, title, and an optional actions slot on the
- * right. `children` renders below (e.g. a step indicator).
+ * band with the title on one side and the breadcrumb trail (plus an optional
+ * actions slot) on the other. `children` renders below (e.g. a step
+ * indicator).
+ *
+ * By default the gray band is full-bleed — it breaks out of the page container
+ * to span the full viewport width. Pass `bleed={false}` (used inside the
+ * sidebar dashboard layout) to keep the band contained within its column.
  */
 export function PageHeader({
   title,
   crumbs = [],
   actions,
   children,
+  bleed = true,
 }: {
   title: string;
   crumbs?: Crumb[];
   actions?: ReactNode;
   children?: ReactNode;
+  bleed?: boolean;
 }) {
-  return (
-    <header className="mb-8 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-6 sm:px-8">
-      <Breadcrumbs crumbs={crumbs} current={title} />
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+  const body = (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        <div className="flex items-center gap-3">
+          {actions}
+          <Breadcrumbs crumbs={crumbs} current={title} />
+        </div>
       </div>
       {children}
+    </>
+  );
+
+  if (bleed) {
+    return (
+      <header className="mb-8 border-y border-gray-100 bg-gray-50 mx-[calc(50%-50vw)]">
+        <div className="container-page py-6">{body}</div>
+      </header>
+    );
+  }
+
+  return (
+    <header className="mb-8 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-6 sm:px-8">
+      {body}
     </header>
   );
 }

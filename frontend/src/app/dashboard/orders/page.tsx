@@ -19,7 +19,7 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <PageHeader title="My orders" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} />
+      <PageHeader title="My orders" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} bleed={false} />
       {orders.length === 0 ? (
         <div className="card p-10 text-center text-ink-soft">
           You haven&apos;t placed any orders yet.

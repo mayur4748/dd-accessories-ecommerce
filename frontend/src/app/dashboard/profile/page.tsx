@@ -39,7 +39,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-lg">
-      <PageHeader title="Profile" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} />
+      <PageHeader title="Profile" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} bleed={false} />
 
       <form onSubmit={saveProfile} className="card space-y-4 p-6">
         <h2 className="font-bold">Personal details</h2>

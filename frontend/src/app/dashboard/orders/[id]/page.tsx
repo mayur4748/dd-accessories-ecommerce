@@ -43,6 +43,7 @@ export default function OrderDetailPage() {
           { label: 'My orders', href: '/dashboard/orders' },
         ]}
         actions={<StatusBadge status={order.status} />}
+        bleed={false}
       >
         <p className="mt-2 text-sm text-ink-soft">Placed {formatDate(order.created_at)}</p>
       </PageHeader>
