@@ -13,6 +13,8 @@ export interface HeroSlide {
   secondary_label: string;
   secondary_href: string;
   image_url: string;
+  bg_color: string;
+  bg_image: string;
 }
 
 export function HeroSlider({
@@ -40,18 +42,29 @@ export function HeroSlider({
   if (count === 0) return null;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 text-white">
-      <div className="container-page relative">
-        {valid.map((s, idx) => {
-          const active = idx === i;
-          return (
-            <div
-              key={idx}
-              aria-hidden={!active}
-              className={`grid items-center gap-10 py-20 transition-opacity duration-[1100ms] ease-in-out lg:grid-cols-2 lg:py-32 ${
-                active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'
-              }`}
-            >
+    <section className="relative overflow-hidden text-white">
+      {valid.map((s, idx) => {
+        const active = idx === i;
+        const hasBgImage = Boolean(s.bg_image);
+        const useGradient = !hasBgImage && !s.bg_color;
+        return (
+          <div
+            key={idx}
+            aria-hidden={!active}
+            style={
+              hasBgImage
+                ? { backgroundImage: `url("${s.bg_image}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                : s.bg_color
+                ? { backgroundColor: s.bg_color }
+                : undefined
+            }
+            className={`transition-opacity duration-[1100ms] ease-in-out ${
+              useGradient ? 'bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500' : ''
+            } ${active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
+          >
+            {/* Dark overlay keeps text readable over a background image. */}
+            {hasBgImage && <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />}
+            <div className="container-page relative grid items-center gap-10 py-20 lg:grid-cols-2 lg:py-32">
               <div>
                 {s.badge && <span className="badge bg-white/20 text-white">{s.badge}</span>}
                 <h1
@@ -110,6 +123,7 @@ export function HeroSlider({
                 )}
               </div>
             </div>
+          </div>
           );
         })}
 
@@ -126,7 +140,6 @@ export function HeroSlider({
             ))}
           </div>
         )}
-      </div>
     </section>
   );
 }
