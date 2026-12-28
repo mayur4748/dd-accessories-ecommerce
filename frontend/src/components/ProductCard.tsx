@@ -92,10 +92,6 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/product/${product.slug}`} className="mt-0.5 line-clamp-2 font-medium hover:text-brand-700">
           {product.name}
         </Link>
-        <div className="mt-1 flex items-center gap-1 text-xs text-amber-500">
-          {'★'.repeat(Math.round(num(product.rating_avg)))}
-          <span className="text-ink-soft">({product.rating_count})</span>
-        </div>
         <div className="mt-2 flex items-baseline gap-2">
           <span className="text-lg font-bold">{formatCurrency(price, product.currency)}</span>
           {compare > price && (
