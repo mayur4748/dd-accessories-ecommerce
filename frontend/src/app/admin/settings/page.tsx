@@ -233,6 +233,7 @@ function GeneralTab({ data, set }: any) {
         support_email: data.support_email,
         support_phone: data.support_phone,
         address: data.address,
+        business_hours: data.business_hours,
         currency: data.currency,
         currency_symbol: data.currency_symbol,
         maintenance_mode: data.maintenance_mode,
@@ -249,6 +250,7 @@ function GeneralTab({ data, set }: any) {
         <Text label="Support phone" value={data.support_phone} onChange={(v: string) => set('support_phone', v)} />
       </div>
       <Textarea label="Business address" value={data.address} onChange={(v: string) => set('address', v)} />
+      <Text label="Business hours" value={data.business_hours} onChange={(v: string) => set('business_hours', v)} hint="Shown on the Contact page." />
       <div className="grid gap-4 sm:grid-cols-2">
         <Text label="Currency code" value={data.currency} onChange={(v: string) => set('currency', v)} hint="e.g. INR, USD" />
         <Text label="Currency symbol" value={data.currency_symbol} onChange={(v: string) => set('currency_symbol', v)} />

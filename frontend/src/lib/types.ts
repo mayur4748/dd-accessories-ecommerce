@@ -147,3 +147,30 @@ export interface Paginated<T> {
   items: T[];
   meta: { total: number; page: number; limit: number; totalPages?: number };
 }
+
+export interface Page {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ContactStatus = 'new' | 'read' | 'archived';
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject?: string | null;
+  message: string;
+  status: ContactStatus;
+  ip?: string | null;
+  created_at: string;
+  updated_at: string;
+}
