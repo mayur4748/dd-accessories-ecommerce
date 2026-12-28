@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -17,19 +18,15 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <div>
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-brand-700 to-brand-500 text-white">
-        <div className="container-page py-16 text-center">
-          <h1 className="text-4xl font-extrabold sm:text-5xl">About DD Accessories</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-brand-100">
-            We believe the right accessory completes your style. Since day one, our mission has been to
-            bring you premium watches, bags, sunglasses, and jewellery — curated for everyday life.
-          </p>
-        </div>
-      </section>
+      <div className="container-page pt-10">
+        <PageHeader
+          title="About DD Accessories"
+          subtitle="We believe the right accessory completes your style. Since day one, our mission has been to bring you premium watches, bags, sunglasses, and jewellery — curated for everyday life."
+        />
+      </div>
 
       {/* Story */}
-      <section className="container-page grid gap-10 py-14 lg:grid-cols-2 lg:items-center">
+      <section className="container-page grid gap-10 pb-14 lg:grid-cols-2 lg:items-center">
         <div>
           <h2 className="text-2xl font-bold">Our story</h2>
           <p className="mt-4 text-ink-soft">
