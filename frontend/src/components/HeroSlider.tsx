@@ -48,14 +48,16 @@ export function HeroSlider({
             <div
               key={idx}
               aria-hidden={!active}
-              className={`grid items-center gap-8 py-16 transition-opacity duration-700 lg:grid-cols-2 lg:py-24 ${
-                active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'
+              className={`grid items-center gap-10 py-20 transition-all duration-700 ease-out lg:grid-cols-2 lg:py-32 ${
+                active
+                  ? 'translate-y-0 scale-100 opacity-100'
+                  : 'pointer-events-none absolute inset-0 translate-y-6 scale-[0.98] opacity-0'
               }`}
             >
               <div>
                 {s.badge && <span className="badge bg-white/20 text-white">{s.badge}</span>}
-                <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">{s.heading}</h1>
-                {s.subheading && <p className="mt-4 max-w-md text-brand-100">{s.subheading}</p>}
+                <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">{s.heading}</h1>
+                {s.subheading && <p className="mt-5 max-w-lg text-lg text-brand-100">{s.subheading}</p>}
                 <div className="mt-8 flex gap-3">
                   {s.primary_label && (
                     <Link href={s.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
@@ -72,13 +74,15 @@ export function HeroSlider({
                   )}
                 </div>
               </div>
-              <div className="relative hidden h-80 lg:block">
+              <div className="relative hidden h-96 lg:block lg:h-[30rem]">
                 {s.image_url && (
                   <Image
                     src={s.image_url}
                     alt={s.heading || 'Hero'}
                     fill
-                    className="rounded-2xl object-cover shadow-2xl"
+                    className={`rounded-2xl object-cover shadow-2xl transition-transform duration-[1200ms] ease-out ${
+                      active ? 'scale-100' : 'scale-105'
+                    }`}
                     priority={idx === 0}
                   />
                 )}
