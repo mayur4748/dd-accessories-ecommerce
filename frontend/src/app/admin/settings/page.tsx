@@ -5,10 +5,19 @@ import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { MediaPicker } from '@/components/MediaPicker';
 
-type TabKey = 'general' | 'email' | 'seo' | 'notifications' | 'sessions' | 'application' | 'payments';
+type TabKey =
+  | 'general'
+  | 'contact'
+  | 'email'
+  | 'seo'
+  | 'notifications'
+  | 'sessions'
+  | 'application'
+  | 'payments';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'general', label: 'General & Branding' },
+  { key: 'contact', label: 'Contact Info' },
   { key: 'payments', label: 'Payments' },
   { key: 'email', label: 'SMTP / Email' },
   { key: 'seo', label: 'SEO & Meta' },
@@ -59,6 +68,7 @@ export default function AdminSettings() {
 
       <div>
         {active === 'general' && <GeneralTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
+        {active === 'contact' && <ContactTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
         {active === 'email' && <EmailTab data={settings.email} set={(k: string, v: any) => setField('email', k, v)} />}
         {active === 'seo' && <SeoTab data={settings.seo} set={(k: string, v: any) => setField('seo', k, v)} />}
         {active === 'notifications' && (
@@ -230,9 +240,6 @@ function GeneralTab({ data, set }: any) {
         site_name: data.site_name,
         tagline: data.tagline,
         logo_url: data.logo_url,
-        support_email: data.support_email,
-        support_phone: data.support_phone,
-        address: data.address,
         currency: data.currency,
         currency_symbol: data.currency_symbol,
         maintenance_mode: data.maintenance_mode,
@@ -245,16 +252,37 @@ function GeneralTab({ data, set }: any) {
         <Text label="Tagline" value={data.tagline} onChange={(v: string) => set('tagline', v)} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Text label="Support email" value={data.support_email} onChange={(v: string) => set('support_email', v)} />
-        <Text label="Support phone" value={data.support_phone} onChange={(v: string) => set('support_phone', v)} />
-      </div>
-      <Textarea label="Business address" value={data.address} onChange={(v: string) => set('address', v)} />
-      <div className="grid gap-4 sm:grid-cols-2">
         <Text label="Currency code" value={data.currency} onChange={(v: string) => set('currency', v)} hint="e.g. INR, USD" />
         <Text label="Currency symbol" value={data.currency_symbol} onChange={(v: string) => set('currency_symbol', v)} />
       </div>
       <Toggle label="Maintenance mode" hint="Shows a maintenance banner on the storefront." value={data.maintenance_mode} onChange={(v: boolean) => set('maintenance_mode', v)} />
       <Textarea label="Maintenance message" value={data.maintenance_message} onChange={(v: string) => set('maintenance_message', v)} />
+      <p className="text-xs text-ink-soft">Email, phone, address and business hours are managed in the Contact Info tab.</p>
+    </SettingsForm>
+  );
+}
+
+function ContactTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="Contact Info"
+      category="general"
+      buildPayload={() => ({
+        support_email: data.support_email,
+        support_phone: data.support_phone,
+        address: data.address,
+        business_hours: data.business_hours,
+      })}
+    >
+      <p className="text-sm text-ink-soft">
+        These details appear on the public <strong>Contact</strong> page and in order emails.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="Email" value={data.support_email} onChange={(v: string) => set('support_email', v)} placeholder="support@ddaccessories.com" />
+        <Text label="Phone" value={data.support_phone} onChange={(v: string) => set('support_phone', v)} placeholder="+91 90000 00000" />
+      </div>
+      <Textarea label="Address" value={data.address} onChange={(v: string) => set('address', v)} />
+      <Text label="Business hours" value={data.business_hours} onChange={(v: string) => set('business_hours', v)} placeholder="Mon–Sat, 10:00 AM – 7:00 PM IST" />
     </SettingsForm>
   );
 }

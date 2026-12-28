@@ -14,6 +14,7 @@ const reviewRoutes = require('./modules/reviews/reviews.routes');
 const mediaRoutes = require('./modules/media/media.routes');
 const settingsRoutes = require('./modules/settings/settings.routes');
 const contactRoutes = require('./modules/contact/contact.routes');
+const pageRoutes = require('./modules/pages/pages.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 
 const router = express.Router();
@@ -30,6 +31,7 @@ router.use('/reviews', reviewRoutes);
 router.use('/media', mediaRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/contact', contactRoutes);
+router.use('/pages', pageRoutes);
 router.use('/admin', adminRoutes);
 
 module.exports = router;

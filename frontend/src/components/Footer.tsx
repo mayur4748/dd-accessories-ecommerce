@@ -1,6 +1,25 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
+
+interface FooterPage {
+  id: string;
+  slug: string;
+  title: string;
+}
 
 export function Footer() {
+  const [pages, setPages] = useState<FooterPage[]>([]);
+
+  useEffect(() => {
+    api
+      .get<{ pages: FooterPage[] }>('/pages', { auth: false })
+      .then((d) => setPages(d.pages || []))
+      .catch(() => setPages([]));
+  }, []);
+
   return (
     <footer className="mt-16 border-t border-gray-100 bg-white">
       <div className="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -22,20 +41,27 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-sm font-semibold">Account</h4>
-          <ul className="space-y-2 text-sm text-ink-soft">
-            <li><Link href="/login" className="hover:text-brand-700">Sign in</Link></li>
-            <li><Link href="/register" className="hover:text-brand-700">Create account</Link></li>
-            <li><Link href="/dashboard/orders" className="hover:text-brand-700">Track orders</Link></li>
-          </ul>
-        </div>
-        <div>
           <h4 className="mb-3 text-sm font-semibold">Company</h4>
           <ul className="space-y-2 text-sm text-ink-soft">
             <li><Link href="/about" className="hover:text-brand-700">About Us</Link></li>
             <li><Link href="/contact" className="hover:text-brand-700">Contact Us</Link></li>
-            <li><span>Secure checkout via Razorpay</span></li>
-            <li><span>support@ddaccessories.com</span></li>
+            <li><Link href="/dashboard/orders" className="hover:text-brand-700">Track orders</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-sm font-semibold">Help &amp; Policies</h4>
+          <ul className="space-y-2 text-sm text-ink-soft">
+            {pages.length > 0 ? (
+              pages.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/pages/${p.slug}`} className="hover:text-brand-700">
+                    {p.title}
+                  </Link>
+                </li>
+              ))
+            ) : (
+              <li><span>Secure checkout via Razorpay</span></li>
+            )}
           </ul>
         </div>
       </div>
