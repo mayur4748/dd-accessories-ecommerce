@@ -14,10 +14,17 @@ interface Hero {
   interval: number;
   slides: HeroSlide[];
 }
+interface CategoryBlock {
+  id: string;
+  count: number;
+  bg_color: string;
+  bg_image: string;
+}
 interface SectionCfg {
   enabled: boolean;
   count?: number;
   category_ids?: string[];
+  blocks?: CategoryBlock[];
   bg_color: string;
   bg_image: string;
 }
@@ -65,14 +72,35 @@ async function getData() {
       api.get<{ products: Product[] }>(`/products?sort=newest&limit=${newCount}`, { auth: false, next: { revalidate: 60 } }),
       api.get<{ categories: Category[] }>('/categories', { auth: false, next: { revalidate: 300 } }),
     ]);
-    return { featured: featured.products, newest: newest.products, categories: cats.categories, homepage };
+
+    // Resolve the per-category product blocks (each becomes its own row).
+    const catBlocks = (sec.categories?.blocks ?? []).filter((b) => b && b.id);
+    const categoryBlocks = (
+      await Promise.all(
+        catBlocks.map(async (block) => {
+          const category = cats.categories.find((c) => c.id === block.id);
+          if (!category) return null;
+          try {
+            const r = await api.get<{ products: Product[] }>(
+              `/products?category=${category.slug}&limit=${block.count || 8}`,
+              { auth: false, next: { revalidate: 60 } },
+            );
+            return { block, category, products: r.products };
+          } catch {
+            return { block, category, products: [] as Product[] };
+          }
+        }),
+      )
+    ).filter(Boolean) as { block: CategoryBlock; category: Category; products: Product[] }[];
+
+    return { featured: featured.products, newest: newest.products, categories: cats.categories, categoryBlocks, homepage };
   } catch {
-    return { featured: [], newest: [], categories: [], homepage };
+    return { featured: [], newest: [], categories: [], categoryBlocks: [], homepage };
   }
 }
 
 export default async function HomePage() {
-  const { featured, newest, categories, homepage } = await getData();
+  const { featured, newest, categories, categoryBlocks, homepage } = await getData();
   const hero = homepage.hero;
   const s = homepage.sections || {};
   const cfg = (k: keyof Sections): SectionCfg => ({ ...SECTION_FALLBACK, ...(s[k] as SectionCfg | undefined) });
@@ -93,8 +121,22 @@ export default async function HomePage() {
         <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 
-      {/* Categories */}
-      {catCfg.enabled && shownCategories.length > 0 && (
+      {/* Categories — per-category product blocks take priority over the grid */}
+      {catCfg.enabled && categoryBlocks.length > 0 &&
+        categoryBlocks.map(({ block, category, products }) =>
+          products.length ? (
+            <ProductRow
+              key={category.id}
+              title={category.name}
+              products={products}
+              href={`/products?category=${category.slug}`}
+              cfg={{ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image }}
+            />
+          ) : null,
+        )}
+
+      {/* Categories — fallback grid when no per-category blocks are configured */}
+      {catCfg.enabled && categoryBlocks.length === 0 && shownCategories.length > 0 && (
         <section style={bgStyle(catCfg)}>
           <div className="container-page py-12">
             <h2 className="mb-6 text-2xl font-bold">Shop by category</h2>
