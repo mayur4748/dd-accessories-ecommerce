@@ -49,9 +49,21 @@ export default function OrderDetailPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="card divide-y divide-gray-100">
           {order.items?.map((it) => (
-            <div key={it.id} className="flex justify-between p-4">
-              <div>
-                <p className="font-medium">{it.product_name}</p>
+            <div key={it.id} className="flex items-center gap-4 p-4">
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                {it.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={it.image_url} alt={it.product_name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-gray-300">
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16l5-5 4 4 3-3 5 5M4 6h16v12H4z" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{it.product_name}</p>
                 <p className="text-sm text-ink-soft">
                   {formatCurrency(num(it.unit_price))} × {it.quantity}
                 </p>
@@ -63,16 +75,20 @@ export default function OrderDetailPage() {
 
         <aside className="space-y-6">
           <div className="card space-y-2 p-5">
-            <h2 className="font-bold">Summary</h2>
-            <Row label="Subtotal" value={formatCurrency(num(order.subtotal))} />
+            <h2 className="font-bold">Payment summary</h2>
+            <Row label="Order amount (subtotal)" value={formatCurrency(num(order.subtotal))} />
+            {num(order.discount) > 0 && (
+              <Row label="Offer / discount" value={`− ${formatCurrency(num(order.discount))}`} accent="green" />
+            )}
             <Row label="Shipping" value={num(order.shipping_fee) === 0 ? 'Free' : formatCurrency(num(order.shipping_fee))} />
-            <Row label="Tax" value={formatCurrency(num(order.tax))} />
+            <Row label="GST / Tax" value={formatCurrency(num(order.tax))} />
             <div className="my-1 h-px bg-gray-100" />
             <Row label="Total" value={formatCurrency(num(order.total))} bold />
-            <p className="pt-2 text-xs text-ink-soft">
-              Method: {order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}
-            </p>
-            <p className="text-xs text-ink-soft">Payment: {order.payment?.status || 'pending'}</p>
+            <div className="mt-2 space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-ink-soft">
+              <div className="flex justify-between"><span>Payment method</span><span className="font-medium text-ink">{order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}</span></div>
+              <div className="flex justify-between"><span>Payment status</span><span className="font-medium capitalize text-ink">{order.payment?.status || 'pending'}</span></div>
+              <div className="flex justify-between"><span>Currency</span><span className="font-medium text-ink">{order.currency}</span></div>
+            </div>
           </div>
 
           <div className="card space-y-1 p-5 text-sm">
@@ -89,11 +105,11 @@ export default function OrderDetailPage() {
   );
 }
 
-function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+function Row({ label, value, bold, accent }: { label: string; value: string; bold?: boolean; accent?: 'green' }) {
   return (
     <div className={`flex justify-between text-sm ${bold ? 'text-base font-bold' : 'text-ink-soft'}`}>
       <span>{label}</span>
-      <span className={bold ? 'text-ink' : ''}>{value}</span>
+      <span className={accent === 'green' ? 'font-medium text-green-600' : bold ? 'text-ink' : ''}>{value}</span>
     </div>
   );
 }
