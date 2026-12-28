@@ -54,8 +54,24 @@ export function HeroSlider({
             >
               <div>
                 {s.badge && <span className="badge bg-white/20 text-white">{s.badge}</span>}
-                <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">{s.heading}</h1>
-                {s.subheading && <p className="mt-5 max-w-lg text-lg text-brand-100">{s.subheading}</p>}
+                <h1
+                  key={active ? `h-${i}` : `h-idle-${idx}`}
+                  className={`mt-4 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl ${
+                    active ? 'animate-[heroFadeUp_0.8s_ease-out_both]' : ''
+                  }`}
+                >
+                  {s.heading}
+                </h1>
+                {s.subheading && (
+                  <p
+                    key={active ? `p-${i}` : `p-idle-${idx}`}
+                    className={`mt-5 max-w-lg text-lg text-brand-100 ${
+                      active ? 'animate-[heroFadeUp_0.8s_ease-out_0.15s_both]' : ''
+                    }`}
+                  >
+                    {s.subheading}
+                  </p>
+                )}
                 <div className="mt-8 flex gap-3">
                   {s.primary_label && (
                     <Link href={s.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
