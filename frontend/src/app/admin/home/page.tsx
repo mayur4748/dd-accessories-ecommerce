@@ -47,13 +47,23 @@ const EMPTY_SLIDE: Slide = {
   bg_image: '',
 };
 
+interface CategoryBlock {
+  id: string;
+  count: number;
+  bg_color: string;
+  bg_image: string;
+}
+
 interface SectionCfg {
   enabled: boolean;
   count?: number;
   category_ids?: string[];
+  blocks?: CategoryBlock[];
   bg_color: string;
   bg_image: string;
 }
+
+const EMPTY_CATEGORY_BLOCK: Omit<CategoryBlock, 'id'> = { count: 8, bg_color: '', bg_image: '' };
 
 interface CategoryOption {
   id: string;
@@ -85,6 +95,7 @@ export default function AdminHomePage() {
   const [data, setData] = useState<Homepage | null>(null);
   const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'bg_image' } | null>(null);
   const [secPicker, setSecPicker] = useState<keyof Sections | null>(null);
+  const [blockPicker, setBlockPicker] = useState<number | null>(null);
   const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -121,6 +132,24 @@ export default function AdminHomePage() {
   };
   const setSection = (key: keyof Sections, patch: Partial<SectionCfg>) =>
     setData({ ...data, sections: { ...data.sections, [key]: { ...data.sections[key], ...patch } } });
+
+  // Per-category product blocks (the "Shop by category" section).
+  const catBlocks = data.sections.categories.blocks ?? [];
+  const setCatBlocks = (blocks: CategoryBlock[]) => setSection('categories', { blocks });
+  const addCatBlock = (id: string) => {
+    if (!id || catBlocks.some((b) => b.id === id)) return;
+    setCatBlocks([...catBlocks, { id, ...EMPTY_CATEGORY_BLOCK }]);
+  };
+  const setCatBlock = (idx: number, patch: Partial<CategoryBlock>) =>
+    setCatBlocks(catBlocks.map((b, i) => (i === idx ? { ...b, ...patch } : b)));
+  const removeCatBlock = (idx: number) => setCatBlocks(catBlocks.filter((_, i) => i !== idx));
+  const moveCatBlock = (idx: number, dir: -1 | 1) => {
+    const blocks = [...catBlocks];
+    const j = idx + dir;
+    if (j < 0 || j >= blocks.length) return;
+    [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]];
+    setCatBlocks(blocks);
+  };
 
   const save = async (payload: Partial<Homepage>) => {
     setSaving(true);
@@ -631,47 +660,98 @@ export default function AdminHomePage() {
 
                   {key === 'categories' && (
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                      <label className="label">Featured categories</label>
-                      <p className="mb-2 text-xs text-ink-soft">
-                        Pick specific categories to show, in order. Leave empty to auto-show the first N by “Items to show”.
+                      <label className="label">Category blocks</label>
+                      <p className="mb-3 text-xs text-ink-soft">
+                        Pick categories to feature, in order. Each becomes its own product row on the home page with its
+                        own item count and background. Leave empty to show the simple category grid above instead.
                       </p>
-                      {(sec.category_ids || []).length > 0 && (
-                        <div className="mb-2 flex flex-wrap gap-2">
-                          {(sec.category_ids || []).map((id) => {
-                            const cat = allCategories.find((c) => c.id === id);
+
+                      {catBlocks.length > 0 && (
+                        <div className="mb-3 space-y-3">
+                          {catBlocks.map((block, bi) => {
+                            const cat = allCategories.find((c) => c.id === block.id);
                             return (
-                              <span key={id} className="inline-flex items-center gap-1 rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-700">
-                                {cat?.name || 'Unknown category'}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setSection('categories', {
-                                      category_ids: (sec.category_ids || []).filter((x) => x !== id),
-                                    })
-                                  }
-                                  className="text-brand-700 hover:text-brand-900"
-                                  aria-label="Remove category"
-                                >
-                                  ✕
-                                </button>
-                              </span>
+                              <div key={block.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm font-semibold">{cat?.name || 'Unknown category'}</span>
+                                  <div className="flex items-center gap-1">
+                                    <button type="button" onClick={() => moveCatBlock(bi, -1)} disabled={bi === 0} className="btn-ghost px-2 disabled:opacity-30" aria-label="Move up">↑</button>
+                                    <button type="button" onClick={() => moveCatBlock(bi, 1)} disabled={bi === catBlocks.length - 1} className="btn-ghost px-2 disabled:opacity-30" aria-label="Move down">↓</button>
+                                    <button type="button" onClick={() => removeCatBlock(bi)} className="ml-1 text-sm text-red-600 hover:underline">Remove</button>
+                                  </div>
+                                </div>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                                  <div>
+                                    <label className="label">Products to show</label>
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      max={24}
+                                      className="input"
+                                      value={block.count}
+                                      onChange={(e) => setCatBlock(bi, { count: parseInt(e.target.value, 10) || 1 })}
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="label">Background color</label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="color"
+                                        className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
+                                        value={/^#[0-9a-fA-F]{6}$/.test(block.bg_color) ? block.bg_color : '#ffffff'}
+                                        onChange={(e) => setCatBlock(bi, { bg_color: e.target.value })}
+                                      />
+                                      <input
+                                        className="input"
+                                        value={block.bg_color}
+                                        onChange={(e) => setCatBlock(bi, { bg_color: e.target.value })}
+                                        placeholder="none"
+                                      />
+                                      {block.bg_color && (
+                                        <button type="button" onClick={() => setCatBlock(bi, { bg_color: '' })} className="shrink-0 text-sm text-ink-soft hover:underline">Clear</button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <label className="label">Background image</label>
+                                    <div className="flex items-center gap-3">
+                                      {block.bg_image ? (
+                                        <div className="relative h-10 w-16 overflow-hidden rounded border border-gray-200 bg-gray-100">
+                                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                                          <img src={block.bg_image} alt="" className="h-full w-full object-cover" />
+                                          <button
+                                            type="button"
+                                            onClick={() => setCatBlock(bi, { bg_image: '' })}
+                                            className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center bg-black/60 text-[10px] text-white"
+                                            aria-label="Remove background image"
+                                          >
+                                            ✕
+                                          </button>
+                                        </div>
+                                      ) : null}
+                                      <button type="button" onClick={() => setBlockPicker(bi)} className="btn-outline">
+                                        {block.bg_image ? 'Change' : 'Select'}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
                             );
                           })}
                         </div>
                       )}
+
                       <select
                         className="input"
                         value=""
                         onChange={(e) => {
-                          const id = e.target.value;
-                          if (id && !(sec.category_ids || []).includes(id)) {
-                            setSection('categories', { category_ids: [...(sec.category_ids || []), id] });
-                          }
+                          addCatBlock(e.target.value);
+                          e.target.value = '';
                         }}
                       >
                         <option value="">+ Add a category…</option>
                         {allCategories
-                          .filter((c) => !(sec.category_ids || []).includes(c.id))
+                          .filter((c) => !catBlocks.some((b) => b.id === c.id))
                           .map((c) => (
                             <option key={c.id} value={c.id}>
                               {c.name}
@@ -707,6 +787,15 @@ export default function AdminHomePage() {
           onClose={() => setSecPicker(null)}
           onSelect={(urls) => {
             if (urls[0]) setSection(secPicker, { bg_image: urls[0] });
+          }}
+        />
+      )}
+
+      {blockPicker !== null && (
+        <MediaPicker
+          onClose={() => setBlockPicker(null)}
+          onSelect={(urls) => {
+            if (urls[0]) setCatBlock(blockPicker, { bg_image: urls[0] });
           }}
         />
       )}

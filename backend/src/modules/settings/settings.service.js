@@ -111,7 +111,9 @@ const DEFAULTS = {
     sections: {
       // category_ids: specific categories to feature (in order). Empty = show
       // the first `count` categories automatically.
-      categories: { enabled: true, count: 6, category_ids: [], bg_color: '', bg_image: '' },
+      // blocks: when non-empty, each selected category becomes its own product
+      // row on the home page, with its own item count and background.
+      categories: { enabled: true, count: 6, category_ids: [], blocks: [], bg_color: '', bg_image: '' },
       featured: { enabled: true, count: 8, bg_color: '', bg_image: '' },
       new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '' },
       value_props: { enabled: true, bg_color: '', bg_image: '' },
@@ -147,6 +149,38 @@ const EMPTY_SLIDE = {
   bg_image: '', // full-bleed background image URL; overrides bg_color when set
 };
 
+const EMPTY_CATEGORY_BLOCK = {
+  id: '', // category id
+  count: 8, // products to show for this category
+  bg_color: '',
+  bg_image: '',
+};
+
+// Normalizes the "Shop by category" section. Each `blocks` entry turns a
+// category into its own product row with its own count/background. Legacy
+// `category_ids` are migrated into blocks (using the section count) the first
+// time, so older saved settings keep working.
+function normalizeCategoriesSection(sec) {
+  const defaults = DEFAULTS.homepage.sections.categories;
+  const merged = { ...defaults, ...(sec || {}) };
+  let blocks = Array.isArray(merged.blocks) ? merged.blocks : [];
+  if (blocks.length === 0 && Array.isArray(merged.category_ids) && merged.category_ids.length) {
+    blocks = merged.category_ids.map((id) => ({
+      ...EMPTY_CATEGORY_BLOCK,
+      id,
+      count: Number(merged.count) > 0 ? Number(merged.count) : EMPTY_CATEGORY_BLOCK.count,
+    }));
+  }
+  merged.blocks = blocks
+    .filter((b) => b && b.id)
+    .map((b) => ({
+      ...EMPTY_CATEGORY_BLOCK,
+      ...b,
+      count: Number(b.count) > 0 ? Number(b.count) : EMPTY_CATEGORY_BLOCK.count,
+    }));
+  return merged;
+}
+
 // Ensures homepage.hero always uses the slider shape, migrating the legacy
 // single-slide hero ({ heading, image_url, … }) into a one-item slides array.
 function normalizeHomepage(hp) {
@@ -180,6 +214,7 @@ function normalizeHomepage(hp) {
         ? { ...sectionDefaults[key], enabled: val }
         : { ...sectionDefaults[key], ...(val || {}) };
   }
+  sections.categories = normalizeCategoriesSection(sections.categories);
 
   return {
     ...hp,
