@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import type { Order } from '@/lib/types';
-import { formatCurrency, num } from '@/lib/format';
+import { formatCurrency, formatDate, num } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PageHeader } from '@/components/PageHeader';
 
@@ -43,7 +43,9 @@ export default function OrderDetailPage() {
           { label: 'My orders', href: '/dashboard/orders' },
         ]}
         actions={<StatusBadge status={order.status} />}
-      />
+      >
+        <p className="mt-2 text-sm text-ink-soft">Placed {formatDate(order.created_at)}</p>
+      </PageHeader>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="card divide-y divide-gray-100">
