@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -153,7 +155,9 @@ export default function CheckoutPage() {
   if (cart && cart.items.length === 0) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="text-2xl font-bold">Your cart is empty</h1>
+        <p className="text-5xl">🛒</p>
+        <h1 className="mt-4 text-2xl font-bold">Your cart is empty</h1>
+        <p className="mt-2 text-ink-soft">Add something before heading to checkout.</p>
         <button onClick={() => router.push('/products')} className="btn-primary mt-6">
           Shop products
         </button>
@@ -162,13 +166,40 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container-page py-8">
-      <h1 className="mb-6 text-2xl font-bold">Checkout</h1>
+    <div className="container-page py-10">
+      {/* Header */}
+      <header className="mb-8 border-b border-gray-100 pb-6">
+        <nav className="mb-2 text-sm text-ink-soft">
+          <Link href="/" className="hover:text-brand-700">
+            Home
+          </Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <Link href="/cart" className="hover:text-brand-700">
+            Cart
+          </Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <span className="text-ink">Checkout</span>
+        </nav>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Checkout</h1>
+        <div className="mt-4 flex items-center gap-2 text-sm">
+          <Step done>Cart</Step>
+          <StepDivider />
+          <Step active>Shipping &amp; payment</Step>
+          <StepDivider />
+          <Step>Confirmation</Step>
+        </div>
+      </header>
+
       {error && <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_340px]">
-        <div className="card space-y-4 p-6">
-          <h2 className="text-lg font-bold">Shipping address</h2>
+      <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="card space-y-5 p-6">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+              1
+            </span>
+            <h2 className="text-lg font-bold">Shipping address</h2>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" value={address.recipient} onChange={set('recipient')} required />
             <Field label="Phone" value={address.phone} onChange={set('phone')} required />
@@ -186,25 +217,45 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <aside className="card h-fit space-y-3 p-5">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card space-y-4 p-6">
           <h2 className="text-lg font-bold">Order summary</h2>
-          {cart?.items.map((i) => (
-            <div key={i.id} className="flex justify-between text-sm">
-              <span className="text-ink-soft">
-                {i.name} × {i.quantity}
-              </span>
-              <span>{formatCurrency(i.line_total)}</span>
-            </div>
-          ))}
-          <div className="my-2 h-px bg-gray-100" />
-          <Row label="Subtotal" value={formatCurrency(subtotal)} />
-          <Row label="Shipping" value={shipping === 0 ? 'Free' : formatCurrency(shipping)} />
-          <Row label="Tax (18% GST)" value={formatCurrency(tax)} />
-          <div className="my-2 h-px bg-gray-100" />
+          <div className="space-y-3">
+            {cart?.items.map((i) => (
+              <div key={i.id} className="flex items-center gap-3">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-100">
+                  <Image
+                    src={i.image || 'https://picsum.photos/seed/dd/120/120'}
+                    alt={i.name}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white">
+                    {i.quantity}
+                  </span>
+                </div>
+                <span className="line-clamp-2 flex-1 text-sm">{i.name}</span>
+                <span className="text-sm font-medium">{formatCurrency(i.line_total)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="h-px bg-gray-100" />
+          <div className="space-y-3">
+            <Row label="Subtotal" value={formatCurrency(subtotal)} />
+            <Row label="Shipping" value={shipping === 0 ? 'Free' : formatCurrency(shipping)} />
+            <Row label="Tax (18% GST)" value={formatCurrency(tax)} />
+          </div>
+          <div className="h-px bg-gray-100" />
           <Row label="Total" value={formatCurrency(total)} bold />
 
-          <div className="my-2 h-px bg-gray-100" />
-          <p className="text-sm font-semibold">Payment method</p>
+          <div className="h-px bg-gray-100" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+              2
+            </span>
+            <p className="text-sm font-bold">Payment method</p>
+          </div>
           <div className="space-y-2">
             {pay.razorpay && (
               <PayOption
@@ -234,7 +285,7 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={loading || (!pay.razorpay && !pay.cod)}
-            className="btn-primary mt-3 w-full"
+            className="btn-primary mt-2 w-full"
           >
             {loading
               ? 'Processing…'
@@ -242,13 +293,39 @@ export default function CheckoutPage() {
               ? `Place order · ${formatCurrency(total)}`
               : `Pay ${formatCurrency(total)}`}
           </button>
-          <p className="text-center text-xs text-ink-soft">
+          <p className="flex items-center justify-center gap-1.5 text-xs text-ink-soft">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
             {method === 'cod' ? 'Pay in cash on delivery' : 'Secured by Razorpay'}
           </p>
+          </div>
         </aside>
       </form>
     </div>
   );
+}
+
+function Step({ children, active, done }: { children: React.ReactNode; active?: boolean; done?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 font-medium ${
+        active ? 'text-brand-700' : done ? 'text-ink' : 'text-ink-soft'
+      }`}
+    >
+      {done && (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      )}
+      {children}
+    </span>
+  );
+}
+
+function StepDivider() {
+  return <span className="h-px w-6 bg-gray-200 sm:w-10" />;
 }
 
 function Field({
