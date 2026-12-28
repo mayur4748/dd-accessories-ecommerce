@@ -4,6 +4,7 @@ const express = require('express');
 const validate = require('../../middleware/validate');
 const { authenticate, authorize } = require('../../middleware/auth');
 const asyncHandler = require('../../utils/asyncHandler');
+const ApiError = require('../../utils/ApiError');
 const { ok, created } = require('../../utils/response');
 const settingsService = require('../settings/settings.service');
 const service = require('./contact.service');
@@ -17,7 +18,12 @@ router.post(
   '/',
   validate(schemas.submit),
   asyncHandler(async (req, res) => {
-    const { name, email, subject, message } = req.body;
+    const { name, email, subject, message, captcha_a, captcha_b, captcha_answer } = req.body;
+
+    // Verify the math captcha before doing anything else.
+    if (Number(captcha_answer) !== Number(captcha_a) + Number(captcha_b)) {
+      throw ApiError.badRequest('Captcha answer is incorrect. Please try again.');
+    }
 
     const saved = await service.create({
       name,

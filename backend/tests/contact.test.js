@@ -24,6 +24,9 @@ describe('Contact messages', () => {
         email: unique,
         subject: 'Need help',
         message: 'This is a test enquiry about an order.',
+        captcha_a: 3,
+        captcha_b: 4,
+        captcha_answer: 7,
       });
       expect(res.status).toBe(201);
       expect(res.body.data.id).toBeTruthy();
@@ -40,6 +43,34 @@ describe('Contact messages', () => {
         name: 'X',
         email: 'not-an-email',
         message: 'short',
+        captcha_a: 1,
+        captcha_b: 2,
+        captcha_answer: 3,
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects a wrong captcha answer', async () => {
+      const res = await api('post', '/contact').send({
+        name: 'Test User',
+        email: `test+captcha-${Date.now()}@example.com`,
+        message: 'This submission has a wrong captcha answer.',
+        captcha_a: 3,
+        captcha_b: 4,
+        captcha_answer: 99,
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects when the honeypot is filled', async () => {
+      const res = await api('post', '/contact').send({
+        name: 'Spam Bot',
+        email: `test+honeypot-${Date.now()}@example.com`,
+        message: 'This looks like a bot submission.',
+        company: 'definitely-a-bot',
+        captcha_a: 2,
+        captcha_b: 2,
+        captcha_answer: 4,
       });
       expect(res.status).toBe(400);
     });
