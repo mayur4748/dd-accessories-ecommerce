@@ -151,6 +151,7 @@ const EMPTY_SLIDE = {
 
 const EMPTY_CATEGORY_BLOCK = {
   id: '', // category id
+  label: '', // optional heading override; blank = use the category name
   count: 8, // products to show for this category
   bg_color: '',
   bg_image: '',

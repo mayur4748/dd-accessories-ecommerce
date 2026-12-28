@@ -16,6 +16,7 @@ interface Hero {
 }
 interface CategoryBlock {
   id: string;
+  label: string;
   count: number;
   bg_color: string;
   bg_image: string;
@@ -152,7 +153,7 @@ export default async function HomePage() {
           products.length ? (
             <ProductRow
               key={category.id}
-              title={category.name}
+              title={block.label || category.name}
               products={products}
               href={`/products?category=${category.slug}`}
               cfg={{ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image }}

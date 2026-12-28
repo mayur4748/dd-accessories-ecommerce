@@ -49,6 +49,7 @@ const EMPTY_SLIDE: Slide = {
 
 interface CategoryBlock {
   id: string;
+  label: string;
   count: number;
   bg_color: string;
   bg_image: string;
@@ -63,7 +64,7 @@ interface SectionCfg {
   bg_image: string;
 }
 
-const EMPTY_CATEGORY_BLOCK: Omit<CategoryBlock, 'id'> = { count: 8, bg_color: '', bg_image: '' };
+const EMPTY_CATEGORY_BLOCK: Omit<CategoryBlock, 'id'> = { label: '', count: 8, bg_color: '', bg_image: '' };
 
 interface CategoryOption {
   id: string;
@@ -680,6 +681,18 @@ export default function AdminHomePage() {
                                     <button type="button" onClick={() => removeCatBlock(bi)} className="ml-1 text-sm text-red-600 hover:underline">Remove</button>
                                   </div>
                                 </div>
+                                <div className="mt-3">
+                                  <label className="label">Heading label</label>
+                                  <input
+                                    className="input"
+                                    value={block.label}
+                                    onChange={(e) => setCatBlock(bi, { label: e.target.value })}
+                                    placeholder={cat?.name || 'Category name'}
+                                  />
+                                  <span className="mt-1 block text-xs text-ink-soft">
+                                    Shown as the row title on the home page. Leave blank to use the category name.
+                                  </span>
+                                </div>
                                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                                   <div>
                                     <label className="label">Products to show</label>
@@ -781,7 +794,7 @@ export default function AdminHomePage() {
                                   className="px-4 py-3"
                                 >
                                   <div className={`mb-2 flex items-center justify-between text-sm font-bold ${dark ? 'text-white' : 'text-ink'}`}>
-                                    <span>{cat?.name || 'Unknown category'}</span>
+                                    <span>{block.label || cat?.name || 'Unknown category'}</span>
                                     <span className={`text-xs font-medium ${dark ? 'text-white/80' : 'text-ink-soft'}`}>View all →</span>
                                   </div>
                                   <div className="flex gap-2">
