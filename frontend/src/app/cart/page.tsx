@@ -50,7 +50,7 @@ export default function CartPage() {
     <div className="container-page py-10">
       <PageHeader title="Shopping cart" />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 md:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           {items.map((item) => {
             const atMin = item.quantity <= 1;

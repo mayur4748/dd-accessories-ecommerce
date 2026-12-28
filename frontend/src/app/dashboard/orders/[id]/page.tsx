@@ -48,7 +48,7 @@ export default function OrderDetailPage() {
         <p className="mt-2 text-sm text-ink-soft">Placed {formatDate(order.created_at)}</p>
       </PageHeader>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="card divide-y divide-gray-100">
           {order.items?.map((it) => (
             <div key={it.id} className="flex items-center gap-4 p-4">
