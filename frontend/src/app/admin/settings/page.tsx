@@ -418,6 +418,13 @@ function NotificationsTab({ data, set }: any) {
 }
 
 function ApplicationTab({ data, set }: any) {
+  const badges: { title: string; hint: string; enabled: boolean }[] = Array.isArray(data.product_badges)
+    ? data.product_badges
+    : [];
+  const setBadges = (next: typeof badges) => set('product_badges', next);
+  const updateBadge = (i: number, patch: Partial<(typeof badges)[number]>) =>
+    setBadges(badges.map((b, idx) => (idx === i ? { ...b, ...patch } : b)));
+
   return (
     <SettingsForm
       title="Application"
@@ -429,6 +436,7 @@ function ApplicationTab({ data, set }: any) {
         shipping_fee: data.shipping_fee,
         free_shipping_threshold: data.free_shipping_threshold,
         tax_rate: data.tax_rate,
+        product_badges: badges,
       })}
     >
       <div className="grid gap-4 sm:grid-cols-3">
@@ -441,6 +449,57 @@ function ApplicationTab({ data, set }: any) {
         <Toggle label="Enable product reviews" value={data.enable_reviews} onChange={(v: boolean) => set('enable_reviews', v)} />
         <Toggle label="Enable wishlist" value={data.enable_wishlist} onChange={(v: boolean) => set('enable_wishlist', v)} />
       </div>
+
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p className="text-sm font-semibold">Product page trust badges</p>
+        <p className="mb-3 text-xs text-ink-soft">
+          The reassurance badges shown under the Add to cart button on every product page.
+        </p>
+        <div className="space-y-2">
+          {badges.map((b, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-white p-2">
+              <input
+                className="input flex-1"
+                placeholder="Title (e.g. Free shipping)"
+                value={b.title ?? ''}
+                onChange={(e) => updateBadge(i, { title: e.target.value })}
+              />
+              <input
+                className="input flex-1"
+                placeholder="Subtitle (e.g. On orders over ₹999)"
+                value={b.hint ?? ''}
+                onChange={(e) => updateBadge(i, { hint: e.target.value })}
+              />
+              <button
+                type="button"
+                onClick={() => updateBadge(i, { enabled: !b.enabled })}
+                className={`shrink-0 rounded-lg px-2.5 py-2 text-xs font-medium ${
+                  b.enabled ? 'bg-brand-100 text-brand-700' : 'bg-gray-200 text-gray-500'
+                }`}
+                aria-pressed={b.enabled}
+              >
+                {b.enabled ? 'Shown' : 'Hidden'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBadges(badges.filter((_, idx) => idx !== i))}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                aria-label="Remove badge"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setBadges([...badges, { title: '', hint: '', enabled: true }])}
+          className="mt-2 text-sm font-medium text-brand-700 hover:underline"
+        >
+          + Add badge
+        </button>
+      </div>
+
       <p className="text-xs text-ink-soft">Payment methods and gateway keys are managed in the Payments tab.</p>
     </SettingsForm>
   );

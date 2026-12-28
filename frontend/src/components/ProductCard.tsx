@@ -57,7 +57,7 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="card group flex flex-col overflow-hidden">
+    <div className="card group flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <Link href={`/product/${product.slug}`}>
           <Image

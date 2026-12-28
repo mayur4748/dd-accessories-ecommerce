@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { formatCurrency, num } from '@/lib/format';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function CartPage() {
   const router = useRouter();
@@ -25,9 +26,13 @@ export default function CartPage() {
 
   const items = cart?.items || [];
   const subtotal = cart?.summary.subtotal || 0;
-  const shipping = subtotal >= 999 || subtotal === 0 ? 0 : 49;
+  const FREE_SHIPPING_THRESHOLD = 999;
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 49;
   const tax = Number((subtotal * 0.18).toFixed(2));
   const total = subtotal + shipping + tax;
+  const itemCount = items.reduce((n, i) => n + i.quantity, 0);
+  const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const freeShippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   if (!loading && items.length === 0) {
     return (
@@ -43,62 +48,131 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container-page py-8">
-      <h1 className="mb-6 text-2xl font-bold">Shopping cart</h1>
-      <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+    <div className="container-page py-10">
+      <PageHeader
+        title="Shopping cart"
+        subtitle={`${itemCount} ${itemCount === 1 ? 'item' : 'items'} in your cart`}
+      />
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
-          {items.map((item) => (
-            <div key={item.id} className="card flex gap-4 p-4">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
-                <Image
-                  src={item.image || 'https://picsum.photos/seed/dd/200/200'}
-                  alt={item.name}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex flex-1 flex-col">
-                <Link href={`/product/${item.slug}`} className="font-medium hover:text-brand-700">
-                  {item.name}
+          {items.map((item) => {
+            const atMin = item.quantity <= 1;
+            const atMax = item.quantity >= item.stock;
+            return (
+              <div
+                key={item.id}
+                className="card flex gap-4 rounded-2xl p-4 transition hover:shadow-lg"
+              >
+                <Link
+                  href={`/product/${item.slug}`}
+                  className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-gray-100"
+                >
+                  <Image
+                    src={item.image || 'https://picsum.photos/seed/dd/200/200'}
+                    alt={item.name}
+                    fill
+                    sizes="112px"
+                    className="object-cover"
+                  />
                 </Link>
-                <span className="text-sm text-ink-soft">{formatCurrency(num(item.unit_price))} each</span>
-                <div className="mt-auto flex items-center justify-between">
-                  <div className="flex items-center rounded-lg border border-gray-300">
-                    <button className="px-2.5 py-1" onClick={() => update(item.id, Math.max(1, item.quantity - 1))}>
-                      −
-                    </button>
-                    <span className="w-9 text-center text-sm">{item.quantity}</span>
-                    <button
-                      className="px-2.5 py-1"
-                      onClick={() => update(item.id, Math.min(item.stock, item.quantity + 1))}
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/product/${item.slug}`}
+                      className="font-semibold leading-snug hover:text-brand-700"
                     >
-                      +
+                      {item.name}
+                    </Link>
+                    <button
+                      onClick={() => remove(item.id)}
+                      aria-label="Remove item"
+                      className="shrink-0 rounded-lg p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                        <line x1="10" y1="11" x2="10" y2="17" />
+                        <line x1="14" y1="11" x2="14" y2="17" />
+                      </svg>
                     </button>
                   </div>
-                  <span className="font-semibold">{formatCurrency(item.line_total)}</span>
+                  <span className="mt-0.5 text-sm text-ink-soft">
+                    {formatCurrency(num(item.unit_price))} each
+                  </span>
+                  <div className="mt-auto flex items-center justify-between pt-3">
+                    <div className="inline-flex items-center rounded-lg border border-gray-300">
+                      <button
+                        className="px-3 py-1.5 text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        onClick={() => update(item.id, Math.max(1, item.quantity - 1))}
+                        disabled={atMin}
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
+                      <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
+                      <button
+                        className="px-3 py-1.5 text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        onClick={() => update(item.id, Math.min(item.stock, item.quantity + 1))}
+                        disabled={atMax}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <span className="text-lg font-bold">{formatCurrency(item.line_total)}</span>
+                  </div>
                 </div>
               </div>
-              <button onClick={() => remove(item.id)} className="self-start text-sm text-red-500 hover:underline">
-                Remove
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        <aside className="card h-fit space-y-3 p-5">
-          <h2 className="text-lg font-bold">Order summary</h2>
-          <Row label="Subtotal" value={formatCurrency(subtotal)} />
-          <Row label="Shipping" value={shipping === 0 ? 'Free' : formatCurrency(shipping)} />
-          <Row label="Tax (18% GST)" value={formatCurrency(tax)} />
-          <div className="my-2 h-px bg-gray-100" />
-          <Row label="Total" value={formatCurrency(total)} bold />
-          <Link href="/checkout" className="btn-primary mt-3 w-full">
-            Proceed to checkout
-          </Link>
-          <Link href="/products" className="btn-ghost w-full">
-            Continue shopping
-          </Link>
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card space-y-4 p-6">
+            <h2 className="text-lg font-bold">Order summary</h2>
+
+            {/* Free shipping progress */}
+            {subtotal > 0 && (
+              <div className="rounded-xl bg-brand-50 p-3 text-sm">
+                {freeShippingRemaining > 0 ? (
+                  <p className="text-brand-800">
+                    Add <span className="font-semibold">{formatCurrency(freeShippingRemaining)}</span>{' '}
+                    more for free shipping
+                  </p>
+                ) : (
+                  <p className="font-medium text-green-700">🎉 You&apos;ve unlocked free shipping!</p>
+                )}
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
+                  <div
+                    className="h-full rounded-full bg-brand-600 transition-all"
+                    style={{ width: `${freeShippingProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <Row label="Subtotal" value={formatCurrency(subtotal)} />
+              <Row label="Shipping" value={shipping === 0 ? 'Free' : formatCurrency(shipping)} />
+              <Row label="Tax (18% GST)" value={formatCurrency(tax)} />
+            </div>
+            <div className="h-px bg-gray-100" />
+            <Row label="Total" value={formatCurrency(total)} bold />
+            <Link href="/checkout" className="btn-primary mt-2 w-full">
+              Proceed to checkout
+            </Link>
+            <Link href="/products" className="btn-ghost w-full">
+              Continue shopping
+            </Link>
+
+            <p className="flex items-center justify-center gap-1.5 pt-1 text-xs text-ink-soft">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Secure checkout
+            </p>
+          </div>
         </aside>
       </div>
     </div>

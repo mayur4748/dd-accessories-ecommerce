@@ -56,13 +56,20 @@ export function ProductDetailActions({ product }: { product: Product }) {
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium">Quantity</span>
         <div className="flex items-center rounded-lg border border-gray-300">
-          <button className="px-3 py-1.5 text-lg" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+          <button
+            className="px-3 py-1.5 text-lg text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            disabled={qty <= 1 || outOfStock}
+            aria-label="Decrease quantity"
+          >
             −
           </button>
-          <span className="w-10 text-center text-sm">{qty}</span>
+          <span className="w-10 text-center text-sm font-medium">{qty}</span>
           <button
-            className="px-3 py-1.5 text-lg"
+            className="px-3 py-1.5 text-lg text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => setQty((q) => Math.min(product.stock || 99, q + 1))}
+            disabled={outOfStock || qty >= (product.stock || 99)}
+            aria-label="Increase quantity"
           >
             +
           </button>
@@ -79,7 +86,13 @@ export function ProductDetailActions({ product }: { product: Product }) {
         <button onClick={() => add(true)} disabled={busy || outOfStock} className="btn-primary flex-1">
           Buy now
         </button>
-        <button onClick={toggleWishlist} className="btn-ghost border border-gray-300" aria-label="Wishlist">
+        <button
+          onClick={toggleWishlist}
+          className={`btn-ghost border text-lg ${
+            inWishlist ? 'border-brand-400 text-brand-600' : 'border-gray-300 text-gray-500'
+          }`}
+          aria-label="Wishlist"
+        >
           {inWishlist ? '♥' : '♡'}
         </button>
       </div>

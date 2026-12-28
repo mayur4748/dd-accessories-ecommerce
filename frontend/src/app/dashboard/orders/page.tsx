@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import type { Order } from '@/lib/types';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -18,7 +19,7 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">My orders</h1>
+      <PageHeader title="My orders" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} />
       {orders.length === 0 ? (
         <div className="card p-10 text-center text-ink-soft">
           You haven&apos;t placed any orders yet.

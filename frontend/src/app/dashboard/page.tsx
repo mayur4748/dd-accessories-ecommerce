@@ -7,6 +7,7 @@ import { useAuth } from '@/store/auth';
 import type { Order } from '@/lib/types';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function DashboardOverview() {
   const user = useAuth((s) => s.user);
@@ -22,7 +23,7 @@ export default function DashboardOverview() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Hello, {user?.name.split(' ')[0]} 👋</h1>
+      <PageHeader title="Dashboard" subtitle={`Welcome back, ${user?.name.split(' ')[0]} 👋`} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Total orders" value={String(orders.length)} />
         <Stat label="Amount spent" value={formatCurrency(spent)} />

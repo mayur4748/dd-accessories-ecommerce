@@ -58,6 +58,12 @@ const DEFAULTS = {
     shipping_fee: 49,
     free_shipping_threshold: 999,
     tax_rate: 18, // percent
+    // Trust badges shown on the product detail page.
+    product_badges: [
+      { title: 'Free shipping', hint: 'On orders over ₹999', enabled: true },
+      { title: 'Easy returns', hint: '7-day return policy', enabled: true },
+      { title: 'Secure checkout', hint: 'Protected payments', enabled: true },
+    ],
   },
   payments: {
     // Which checkout methods customers can use.
@@ -145,6 +151,7 @@ async function getPublic() {
       enable_wishlist: application.enable_wishlist,
       items_per_page: application.items_per_page,
       free_shipping_threshold: application.free_shipping_threshold,
+      product_badges: Array.isArray(application.product_badges) ? application.product_badges : [],
     },
     // Only the non-sensitive on/off flags — never the keys.
     payments: {

@@ -6,6 +6,11 @@ import type { Product, Category } from '@/lib/types';
 import { formatCurrency, num } from '@/lib/format';
 import { MediaPicker } from '@/components/MediaPicker';
 
+interface AttributeRow {
+  key: string;
+  value: string;
+}
+
 interface FormState {
   id?: string;
   name: string;
@@ -18,6 +23,7 @@ interface FormState {
   is_featured: boolean;
   is_active: boolean;
   images: string[];
+  attributes: AttributeRow[];
 }
 
 const EMPTY: FormState = {
@@ -31,6 +37,7 @@ const EMPTY: FormState = {
   is_featured: false,
   is_active: true,
   images: [],
+  attributes: [],
 };
 
 export default function AdminProducts() {
@@ -72,6 +79,9 @@ export default function AdminProducts() {
       is_featured: p.is_featured,
       is_active: p.is_active,
       images: (p.images && p.images.length ? p.images.map((i) => i.url) : p.primary_image ? [p.primary_image] : []),
+      attributes: p.attributes
+        ? Object.entries(p.attributes).map(([key, value]) => ({ key, value: String(value) }))
+        : [],
     });
   };
 
@@ -97,6 +107,12 @@ export default function AdminProducts() {
       is_primary: i === 0,
       sort_order: i,
     }));
+    // Build attributes object from the editor rows (skip blank keys).
+    payload.attributes = form.attributes.reduce<Record<string, string>>((acc, { key, value }) => {
+      const k = key.trim();
+      if (k) acc[k] = value.trim();
+      return acc;
+    }, {});
     try {
       if (form.id) await api.patch(`/products/${form.id}`, payload);
       else await api.post('/products', payload);
@@ -221,6 +237,55 @@ export default function AdminProducts() {
             <div>
               <label className="label">Description</label>
               <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">Attributes</label>
+              <div className="space-y-2">
+                {form.attributes.map((attr, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      className="input flex-1"
+                      placeholder="Name (e.g. Type)"
+                      value={attr.key}
+                      onChange={(e) => {
+                        const attributes = form.attributes.map((a, idx) =>
+                          idx === i ? { ...a, key: e.target.value } : a
+                        );
+                        setForm({ ...form, attributes });
+                      }}
+                    />
+                    <input
+                      className="input flex-1"
+                      placeholder="Value (e.g. USB-C)"
+                      value={attr.value}
+                      onChange={(e) => {
+                        const attributes = form.attributes.map((a, idx) =>
+                          idx === i ? { ...a, value: e.target.value } : a
+                        );
+                        setForm({ ...form, attributes });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({ ...form, attributes: form.attributes.filter((_, idx) => idx !== i) })
+                      }
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                      aria-label="Remove attribute"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, attributes: [...form.attributes, { key: '', value: '' }] })}
+                className="mt-2 text-sm font-medium text-brand-700 hover:underline"
+              >
+                + Add attribute
+              </button>
+              <p className="mt-1 text-xs text-ink-soft">Shown as specifications on the product page.</p>
             </div>
             <div className="flex gap-6">
               <label className="flex items-center gap-2 text-sm">

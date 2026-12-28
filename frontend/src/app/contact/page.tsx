@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { api } from '@/lib/api';
 import { ContactForm } from '@/components/ContactForm';
+import { PageHeader } from '@/components/PageHeader';
 
 export const revalidate = 60;
 
@@ -39,16 +40,13 @@ export default async function ContactPage() {
   ].filter((i) => i.value);
 
   return (
-    <div className="container-page py-12">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold">Contact Us</h1>
-        <p className="mx-auto mt-2 max-w-xl text-ink-soft">
-          Questions about an order, a product, or anything else? Send us a message and we&apos;ll get back
-          to you shortly.
-        </p>
-      </div>
+    <div className="container-page py-10">
+      <PageHeader
+        title="Contact Us"
+        subtitle="Questions about an order, a product, or anything else? Send us a message and we'll get back to you shortly."
+      />
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         {/* Info */}
         <div className="space-y-4">
           {info.map((item) => (
