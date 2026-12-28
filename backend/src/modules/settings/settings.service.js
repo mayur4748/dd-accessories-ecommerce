@@ -66,6 +66,14 @@ const DEFAULTS = {
     ],
   },
   homepage: {
+    // Thin announcement bar shown at the very top of the storefront.
+    announcement: {
+      enabled: false,
+      text: 'Free shipping on all orders over ₹999 🎉',
+      link_label: '',
+      link_href: '',
+      dismissible: true,
+    },
     // Storefront hero banner (top of the home page).
     hero: {
       enabled: true,
@@ -145,6 +153,7 @@ async function getPublic() {
   ]);
   return {
     homepage: {
+      announcement: homepage.announcement,
       hero: homepage.hero,
       sections: homepage.sections,
     },
