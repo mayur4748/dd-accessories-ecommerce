@@ -7,23 +7,14 @@ const { buildRazorpay } = require('../../config/razorpay');
 const orderService = require('../orders/orders.service');
 const settingsService = require('../settings/settings.service');
 
-// Best-effort "order confirmed" email, gated by the Notifications setting.
+// Best-effort "order confirmed" email, rendered from the editable template.
 async function notifyOrderPaid(order) {
   try {
-    const [notifications, user] = await Promise.all([
-      settingsService.get('notifications'),
-      db('users').select('email', 'name').where({ id: order.user_id }).first(),
-    ]);
-    if (!notifications.notify_order_placed || !user) return;
     const isCod = order.payment_method === 'cod';
     const paymentLine = isCod
       ? `It will be paid by Cash on Delivery. Amount due: ${order.currency} ${order.total}.`
       : `It has been paid online. Total: ${order.currency} ${order.total}.`;
-    await settingsService.sendMail({
-      to: user.email,
-      subject: `Order confirmed — ${order.order_number}`,
-      html: `<p>Hi ${user.name},</p><p>Your order <strong>${order.order_number}</strong> has been confirmed. ${paymentLine}</p><p>Thank you for shopping with DD Accessories!</p>`,
-    });
+    await require('../email/email.service').sendOrderConfirmed(order.id, paymentLine);
   } catch (_) {
     /* best-effort */
   }
