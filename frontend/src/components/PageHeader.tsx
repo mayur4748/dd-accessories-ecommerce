@@ -69,14 +69,14 @@ export function PageHeader({
 
   if (bleed) {
     return (
-      <header className="mb-8 border-y border-gray-100 bg-gray-50 mx-[calc(50%-50vw)]">
-        <div className="container-page py-6">{body}</div>
+      <header className="mb-8 -mt-10 border-b border-gray-200 bg-gray-100 mx-[calc(50%-50vw)]">
+        <div className="container-page py-7">{body}</div>
       </header>
     );
   }
 
   return (
-    <header className="mb-8 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-6 sm:px-8">
+    <header className="mb-8 rounded-2xl border border-gray-200 bg-gray-100 px-5 py-6 sm:px-8">
       {body}
     </header>
   );
