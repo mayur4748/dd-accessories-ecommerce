@@ -17,6 +17,7 @@ interface Hero {
 interface SectionCfg {
   enabled: boolean;
   count?: number;
+  category_ids?: string[];
   bg_color: string;
   bg_image: string;
 }
@@ -80,7 +81,10 @@ export default async function HomePage() {
   const featCfg = cfg('featured');
   const newCfg = cfg('new_arrivals');
   const vpCfg = cfg('value_props');
-  const shownCategories = categories.slice(0, catCfg.count ?? categories.length);
+  const selectedCatIds = catCfg.category_ids ?? [];
+  const shownCategories = selectedCatIds.length
+    ? (selectedCatIds.map((id) => categories.find((c) => c.id === id)).filter(Boolean) as Category[])
+    : categories.slice(0, catCfg.count ?? categories.length);
 
   return (
     <div>
