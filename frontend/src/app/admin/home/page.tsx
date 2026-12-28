@@ -21,6 +21,8 @@ interface Slide {
   secondary_label: string;
   secondary_href: string;
   image_url: string;
+  bg_color: string;
+  bg_image: string;
 }
 
 interface Hero {
@@ -39,6 +41,8 @@ const EMPTY_SLIDE: Slide = {
   secondary_label: '',
   secondary_href: '',
   image_url: '',
+  bg_color: '',
+  bg_image: '',
 };
 
 interface Sections {
@@ -65,7 +69,7 @@ const TABS: { key: TabKey; label: string; hint: string }[] = [
 export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
-  const [pickerSlide, setPickerSlide] = useState<number | null>(null);
+  const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'bg_image' } | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -351,7 +355,7 @@ export default function AdminHomePage() {
                         No image
                       </div>
                     )}
-                    <button type="button" onClick={() => setPickerSlide(idx)} className="btn-outline mt-2 w-40">
+                    <button type="button" onClick={() => setPicker({ idx, field: 'image_url' })} className="btn-outline mt-2 w-40">
                       {slide.image_url ? 'Change image' : 'Select image'}
                     </button>
                   </div>
@@ -374,6 +378,65 @@ export default function AdminHomePage() {
                     <label className="label">Secondary button link</label>
                     <input className="input" value={slide.secondary_href} onChange={(e) => setSlide(idx, { secondary_href: e.target.value })} placeholder="/products?featured=true" />
                   </div>
+                </div>
+
+                {/* Per-slide background */}
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="mb-2 text-sm font-semibold">Slide background</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="label">Background color</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
+                          value={/^#[0-9a-fA-F]{6}$/.test(slide.bg_color) ? slide.bg_color : '#7c3aed'}
+                          onChange={(e) => setSlide(idx, { bg_color: e.target.value })}
+                        />
+                        <input
+                          className="input"
+                          value={slide.bg_color}
+                          onChange={(e) => setSlide(idx, { bg_color: e.target.value })}
+                          placeholder="default gradient"
+                        />
+                        {slide.bg_color && (
+                          <button type="button" onClick={() => setSlide(idx, { bg_color: '' })} className="shrink-0 text-sm text-ink-soft hover:underline">
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="label">Background image</label>
+                      <div className="flex items-center gap-3">
+                        {slide.bg_image ? (
+                          <div className="relative h-14 w-24 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={slide.bg_image} alt="" className="h-full w-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setSlide(idx, { bg_image: '' })}
+                              className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                              aria-label="Remove background image"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex h-14 w-24 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
+                            None
+                          </div>
+                        )}
+                        <button type="button" onClick={() => setPicker({ idx, field: 'bg_image' })} className="btn-outline">
+                          {slide.bg_image ? 'Change' : 'Select image'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-ink-soft">
+                    A background image overrides the color. Leave both blank for the default brand gradient. Slide text is
+                    white, so use a dark colour or image.
+                  </p>
                 </div>
               </div>
             ))}
@@ -432,11 +495,11 @@ export default function AdminHomePage() {
         )}
       </div>
 
-      {pickerSlide !== null && (
+      {picker !== null && (
         <MediaPicker
-          onClose={() => setPickerSlide(null)}
+          onClose={() => setPicker(null)}
           onSelect={(urls) => {
-            if (urls[0]) setSlide(pickerSlide, { image_url: urls[0] });
+            if (urls[0]) setSlide(picker.idx, { [picker.field]: urls[0] });
           }}
         />
       )}

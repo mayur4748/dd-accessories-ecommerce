@@ -138,6 +138,8 @@ const EMPTY_SLIDE = {
   secondary_label: '',
   secondary_href: '',
   image_url: '',
+  bg_color: '', // solid background colour (hex); blank = default brand gradient
+  bg_image: '', // full-bleed background image URL; overrides bg_color when set
 };
 
 // Ensures homepage.hero always uses the slider shape, migrating the legacy
