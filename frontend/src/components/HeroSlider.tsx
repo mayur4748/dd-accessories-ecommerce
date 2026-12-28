@@ -88,35 +88,17 @@ export function HeroSlider({
         })}
 
         {count > 1 && (
-          <>
-            {/* Prev / next */}
-            <button
-              onClick={() => go(i - 1)}
-              aria-label="Previous slide"
-              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25"
-            >
-              ‹
-            </button>
-            <button
-              onClick={() => go(i + 1)}
-              aria-label="Next slide"
-              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25"
-            >
-              ›
-            </button>
-
-            {/* Dots */}
-            <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
-              {valid.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => go(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}`}
-                />
-              ))}
-            </div>
-          </>
+          /* Dots */
+          <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
+            {valid.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => go(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}`}
+              />
+            ))}
+          </div>
         )}
       </div>
     </section>
