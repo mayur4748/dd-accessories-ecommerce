@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { MediaPicker } from '@/components/MediaPicker';
 
+interface Announcement {
+  enabled: boolean;
+  text: string;
+  link_label: string;
+  link_href: string;
+  dismissible: boolean;
+}
+
 interface Hero {
   enabled: boolean;
   badge: string;
@@ -24,13 +32,15 @@ interface Sections {
 }
 
 interface Homepage {
+  announcement: Announcement;
   hero: Hero;
   sections: Sections;
 }
 
-type TabKey = 'hero' | 'sections';
+type TabKey = 'announcement' | 'hero' | 'sections';
 
 const TABS: { key: TabKey; label: string; hint: string }[] = [
+  { key: 'announcement', label: 'Announcement bar', hint: 'Thin bar at the very top' },
   { key: 'hero', label: 'Hero banner', hint: 'Top banner of the home page' },
   { key: 'sections', label: 'Sections', hint: 'Show or hide home-page blocks' },
 ];
@@ -53,6 +63,8 @@ export default function AdminHomePage() {
     return <p className="text-ink-soft">Loading…</p>;
   }
 
+  const setAnnouncement = (patch: Partial<Announcement>) =>
+    setData({ ...data, announcement: { ...data.announcement, ...patch } });
   const setHero = (patch: Partial<Hero>) => setData({ ...data, hero: { ...data.hero, ...patch } });
   const setSections = (patch: Partial<Sections>) =>
     setData({ ...data, sections: { ...data.sections, ...patch } });
@@ -107,6 +119,89 @@ export default function AdminHomePage() {
           >
             {message.text}
           </p>
+        )}
+
+        {tab === 'announcement' && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              save({ announcement: data.announcement });
+            }}
+            className="card space-y-4 p-6"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Announcement bar</h2>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={data.announcement.enabled}
+                  onChange={(e) => setAnnouncement({ enabled: e.target.checked })}
+                />
+                Show bar
+              </label>
+            </div>
+            <p className="text-sm text-ink-soft">A thin strip shown at the very top of every storefront page.</p>
+
+            <div>
+              <label className="label">Message</label>
+              <input
+                className="input"
+                value={data.announcement.text}
+                onChange={(e) => setAnnouncement({ text: e.target.value })}
+                placeholder="e.g. Free shipping on orders over ₹999 🎉"
+                required
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label">Link text (optional)</label>
+                <input
+                  className="input"
+                  value={data.announcement.link_label}
+                  onChange={(e) => setAnnouncement({ link_label: e.target.value })}
+                  placeholder="Shop now"
+                />
+              </div>
+              <div>
+                <label className="label">Link URL (optional)</label>
+                <input
+                  className="input"
+                  value={data.announcement.link_href}
+                  onChange={(e) => setAnnouncement({ link_href: e.target.value })}
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={data.announcement.dismissible}
+                onChange={(e) => setAnnouncement({ dismissible: e.target.checked })}
+              />
+              Let visitors dismiss it (✕)
+            </label>
+
+            {/* Preview */}
+            {data.announcement.enabled && data.announcement.text && (
+              <div className="relative rounded-lg bg-brand-700 px-10 py-2 text-center text-sm font-medium text-white">
+                <span>{data.announcement.text}</span>
+                {data.announcement.link_label && data.announcement.link_href && (
+                  <span className="ml-2 underline underline-offset-2">{data.announcement.link_label}</span>
+                )}
+                {data.announcement.dismissible && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/80">✕</span>
+                )}
+              </div>
+            )}
+
+            <div className="flex justify-end">
+              <button type="submit" className="btn-primary" disabled={saving}>
+                {saving ? 'Saving…' : 'Save announcement'}
+              </button>
+            </div>
+          </form>
         )}
 
         {tab === 'hero' && (
