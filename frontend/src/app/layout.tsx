@@ -35,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: { default: title, template: `%s | ${siteName}` },
     description,
+    icons: general.favicon_url ? { icon: general.favicon_url } : undefined,
     keywords: seo.meta_keywords ? String(seo.meta_keywords).split(',').map((k: string) => k.trim()) : undefined,
     openGraph: {
       title,
