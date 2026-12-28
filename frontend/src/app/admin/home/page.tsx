@@ -47,11 +47,17 @@ const EMPTY_SLIDE: Slide = {
   bg_image: '',
 };
 
+interface SectionCfg {
+  enabled: boolean;
+  count?: number;
+  bg_color: string;
+  bg_image: string;
+}
 interface Sections {
-  categories: boolean;
-  featured: boolean;
-  new_arrivals: boolean;
-  value_props: boolean;
+  categories: SectionCfg;
+  featured: SectionCfg;
+  new_arrivals: SectionCfg;
+  value_props: SectionCfg;
 }
 
 interface Homepage {
@@ -72,6 +78,7 @@ export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
   const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'bg_image' } | null>(null);
+  const [secPicker, setSecPicker] = useState<keyof Sections | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -101,8 +108,8 @@ export default function AdminHomePage() {
     [slides[idx], slides[j]] = [slides[j], slides[idx]];
     setHero({ slides });
   };
-  const setSections = (patch: Partial<Sections>) =>
-    setData({ ...data, sections: { ...data.sections, ...patch } });
+  const setSection = (key: keyof Sections, patch: Partial<SectionCfg>) =>
+    setData({ ...data, sections: { ...data.sections, [key]: { ...data.sections[key], ...patch } } });
 
   const save = async (payload: Partial<Homepage>) => {
     setSaving(true);
@@ -519,29 +526,100 @@ export default function AdminHomePage() {
             className="card space-y-4 p-6"
           >
             <h2 className="text-lg font-bold">Home-page sections</h2>
-            <p className="text-sm text-ink-soft">Toggle which blocks appear on the storefront home page.</p>
+            <p className="text-sm text-ink-soft">
+              Show or hide each block, set how many items it shows, and give it a background colour or image. Section text
+              is dark, so pick light backgrounds.
+            </p>
 
             {(
               [
-                ['categories', 'Shop by category', 'Grid of product categories'],
-                ['featured', 'Featured products', 'Row of featured products'],
-                ['new_arrivals', 'New arrivals', 'Row of the newest products'],
-                ['value_props', 'Value props', 'Free shipping / secure payments / returns strip'],
-              ] as [keyof Sections, string, string][]
-            ).map(([key, label, hint]) => (
-              <label key={key} className="flex items-start gap-3 rounded-lg border border-gray-100 p-3">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={data.sections[key]}
-                  onChange={(e) => setSections({ [key]: e.target.checked } as Partial<Sections>)}
-                />
-                <span>
-                  <span className="block text-sm font-medium">{label}</span>
-                  <span className="block text-xs text-ink-soft">{hint}</span>
-                </span>
-              </label>
-            ))}
+                ['categories', 'Shop by category', 'Grid of product categories', 'categories'],
+                ['featured', 'Featured products', 'Row of featured products', 'products'],
+                ['new_arrivals', 'New arrivals', 'Row of the newest products', 'products'],
+                ['value_props', 'Value props', 'Free shipping / secure payments / returns strip', ''],
+              ] as [keyof Sections, string, string, string][]
+            ).map(([key, label, hint, unit]) => {
+              const sec = data.sections[key];
+              return (
+                <div key={key} className="rounded-lg border border-gray-100 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="block text-sm font-medium">{label}</span>
+                      <span className="block text-xs text-ink-soft">{hint}</span>
+                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={sec.enabled}
+                        onChange={(e) => setSection(key, { enabled: e.target.checked })}
+                      />
+                      Show
+                    </label>
+                  </div>
+
+                  <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                    {unit && (
+                      <div>
+                        <label className="label">Items to show</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={24}
+                          className="input"
+                          value={sec.count ?? 0}
+                          onChange={(e) => setSection(key, { count: parseInt(e.target.value, 10) || 1 })}
+                        />
+                        <span className="mt-1 block text-xs text-ink-soft">Number of {unit}</span>
+                      </div>
+                    )}
+                    <div>
+                      <label className="label">Background color</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
+                          value={/^#[0-9a-fA-F]{6}$/.test(sec.bg_color) ? sec.bg_color : '#ffffff'}
+                          onChange={(e) => setSection(key, { bg_color: e.target.value })}
+                        />
+                        <input
+                          className="input"
+                          value={sec.bg_color}
+                          onChange={(e) => setSection(key, { bg_color: e.target.value })}
+                          placeholder="none"
+                        />
+                        {sec.bg_color && (
+                          <button type="button" onClick={() => setSection(key, { bg_color: '' })} className="shrink-0 text-sm text-ink-soft hover:underline">
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="label">Background image</label>
+                      <div className="flex items-center gap-3">
+                        {sec.bg_image ? (
+                          <div className="relative h-10 w-16 overflow-hidden rounded border border-gray-200 bg-gray-100">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={sec.bg_image} alt="" className="h-full w-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setSection(key, { bg_image: '' })}
+                              className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center bg-black/60 text-[10px] text-white"
+                              aria-label="Remove background image"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : null}
+                        <button type="button" onClick={() => setSecPicker(key)} className="btn-outline">
+                          {sec.bg_image ? 'Change' : 'Select'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
 
             <div className="flex justify-end">
               <button type="submit" className="btn-primary" disabled={saving}>
@@ -557,6 +635,15 @@ export default function AdminHomePage() {
           onClose={() => setPicker(null)}
           onSelect={(urls) => {
             if (urls[0]) setSlide(picker.idx, { [picker.field]: urls[0] });
+          }}
+        />
+      )}
+
+      {secPicker !== null && (
+        <MediaPicker
+          onClose={() => setSecPicker(null)}
+          onSelect={(urls) => {
+            if (urls[0]) setSection(secPicker, { bg_image: urls[0] });
           }}
         />
       )}
