@@ -7,7 +7,7 @@ import { CatalogFilters, SortSelect } from '@/components/CatalogFilters';
 import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
-  title: 'Shop all accessories',
+  title: 'Shop',
   description: 'Browse the full DD Accessories catalog with search, filters and sorting.',
 };
 
@@ -56,7 +56,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <div className="container-page py-10">
-      <PageHeader title="Shop all accessories" />
+      <PageHeader title="Shop" />
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <CatalogFilters categories={categories} />
