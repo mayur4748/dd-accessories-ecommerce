@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import type { Page } from '@/lib/types';
 import { formatDate } from '@/lib/format';
+import { PageHeader } from '@/components/PageHeader';
 
 export const revalidate = 60;
 
@@ -33,15 +34,14 @@ export default async function CmsPage({ params }: { params: { slug: string } }) 
   if (!page) notFound();
 
   return (
-    <div className="container-page py-12">
-      <article className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
-        <p className="mt-2 text-sm text-ink-soft">Last updated {formatDate(page.updated_at)}</p>
-        <div
-          className="cms-content mt-8 space-y-4 leading-relaxed text-ink-soft"
+    <div className="container-page py-10">
+      <div className="mx-auto max-w-3xl">
+        <PageHeader title={page.title} subtitle={`Last updated ${formatDate(page.updated_at)}`} />
+        <article
+          className="cms-content space-y-4 leading-relaxed text-ink-soft"
           dangerouslySetInnerHTML={{ __html: page.content }}
         />
-      </article>
+      </div>
     </div>
   );
 }
