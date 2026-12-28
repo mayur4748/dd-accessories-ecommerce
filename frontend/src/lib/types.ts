@@ -119,6 +119,7 @@ export interface Order {
   order_number: string;
   status: string;
   subtotal: string | number;
+  discount?: string | number;
   shipping_fee: string | number;
   tax: string | number;
   total: string | number;
