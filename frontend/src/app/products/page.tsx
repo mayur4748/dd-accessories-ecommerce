@@ -50,26 +50,57 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     return `/products?${qs.toString()}`;
   };
 
-  return (
-    <div className="container-page py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Shop</h1>
-          <p className="text-sm text-ink-soft">{meta.total} products</p>
-        </div>
-        <SortSelect />
-      </div>
+  const start = products.length ? (page - 1) * meta.limit + 1 : 0;
+  const end = (page - 1) * meta.limit + products.length;
 
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
+  return (
+    <div className="container-page py-10">
+      {/* Hero header */}
+      <header className="mb-8 border-b border-gray-100 pb-6">
+        <nav className="mb-2 text-sm text-ink-soft">
+          <Link href="/" className="hover:text-brand-700">
+            Home
+          </Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <span className="text-ink">Shop</span>
+        </nav>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Shop all accessories</h1>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          Browse the full DD Accessories catalog — find your perfect fit with search, filters and
+          sorting.
+        </p>
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <CatalogFilters categories={categories} />
 
         <div>
+          {/* Toolbar */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink-soft">
+              {meta.total > 0 ? (
+                <>
+                  Showing <span className="font-semibold text-ink">{start}–{end}</span> of{' '}
+                  <span className="font-semibold text-ink">{meta.total}</span> products
+                </>
+              ) : (
+                'No products found'
+              )}
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-ink-soft">Sort by</span>
+              <SortSelect />
+            </div>
+          </div>
+
           {products.length === 0 ? (
-            <div className="card p-12 text-center text-ink-soft">
-              No products match your filters.
+            <div className="card flex flex-col items-center gap-2 p-16 text-center">
+              <span className="text-4xl">🔍</span>
+              <p className="font-semibold">No products match your filters</p>
+              <p className="text-sm text-ink-soft">Try clearing some filters to see more.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -77,20 +108,26 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           )}
 
           {totalPages > 1 && (
-            <nav className="mt-8 flex items-center justify-center gap-2">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <Link
-                  key={p}
-                  href={pageHref(p)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm ${
-                    p === page
-                      ? 'border-brand-600 bg-brand-600 text-white'
-                      : 'border-gray-200 bg-white hover:bg-gray-50'
-                  }`}
-                >
-                  {p}
+            <nav className="mt-10 flex items-center justify-center gap-4">
+              {page > 1 ? (
+                <Link href={pageHref(page - 1)} className="btn-outline">
+                  ← Previous
                 </Link>
-              ))}
+              ) : (
+                <span className="btn-outline pointer-events-none opacity-50">← Previous</span>
+              )}
+
+              <span className="text-sm font-medium text-ink-soft">
+                Page {page} of {totalPages}
+              </span>
+
+              {page < totalPages ? (
+                <Link href={pageHref(page + 1)} className="btn-outline">
+                  Next →
+                </Link>
+              ) : (
+                <span className="btn-outline pointer-events-none opacity-50">Next →</span>
+              )}
             </nav>
           )}
         </div>
