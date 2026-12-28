@@ -52,9 +52,21 @@ export default function AdminOrderDetail() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="card divide-y divide-gray-100">
           {order.items?.map((it) => (
-            <div key={it.id} className="flex justify-between p-4">
-              <div>
-                <p className="font-medium">{it.product_name}</p>
+            <div key={it.id} className="flex items-center gap-4 p-4">
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                {it.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={it.image_url} alt={it.product_name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-gray-300">
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16l5-5 4 4 3-3 5 5M4 6h16v12H4z" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{it.product_name}</p>
                 <p className="text-sm text-ink-soft">{formatCurrency(num(it.unit_price))} × {it.quantity}</p>
               </div>
               <span className="font-semibold">{formatCurrency(num(it.line_total))}</span>

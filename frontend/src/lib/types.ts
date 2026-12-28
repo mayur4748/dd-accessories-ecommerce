@@ -111,6 +111,7 @@ export interface OrderItem {
   unit_price: string | number;
   quantity: number;
   line_total: string | number;
+  image_url?: string | null;
 }
 
 export interface Order {

@@ -89,12 +89,32 @@ async function listForUser(userId) {
   return db('orders').where({ user_id: userId }).orderBy('created_at', 'desc');
 }
 
+// Attach a thumbnail (primary product image, else first) to each order item.
+// Products may have been deleted (product_id null) — those items get image_url null.
+async function attachItemImages(items) {
+  if (!items.length) return items;
+  const ids = [...new Set(items.map((i) => i.product_id).filter(Boolean))];
+  if (!ids.length) return items.map((i) => ({ ...i, image_url: null }));
+  const images = await db('product_images').whereIn('product_id', ids).orderBy('sort_order');
+  const byProduct = images.reduce((acc, img) => {
+    (acc[img.product_id] = acc[img.product_id] || []).push(img);
+    return acc;
+  }, {});
+  return items.map((i) => ({
+    ...i,
+    image_url:
+      (byProduct[i.product_id] || []).find((x) => x.is_primary)?.url ||
+      (byProduct[i.product_id] || [])[0]?.url ||
+      null,
+  }));
+}
+
 async function getForUser(userId, orderId, isAdmin = false) {
   const query = db('orders').where({ id: orderId });
   if (!isAdmin) query.andWhere({ user_id: userId });
   const order = await query.first();
   if (!order) throw ApiError.notFound('Order not found');
-  const items = await db('order_items').where({ order_id: order.id });
+  const items = await attachItemImages(await db('order_items').where({ order_id: order.id }));
   const payment = await db('payments').where({ order_id: order.id }).first();
   return { ...order, items, payment: payment || null };
 }
