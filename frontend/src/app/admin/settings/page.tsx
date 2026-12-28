@@ -254,6 +254,21 @@ function GeneralTab({ data, set }: any) {
             Shown in the storefront header. Recommended ~200×60px (displayed 36px tall), PNG/SVG with a transparent
             background. Leave blank for the text logo.
           </p>
+          {/* Header preview — how the logo appears in the storefront header */}
+          <div className="mt-2">
+            <span className="mb-1 block text-xs font-semibold text-ink-soft">Header preview</span>
+            <div className="flex h-16 items-center justify-center rounded-lg border border-gray-200 bg-white">
+              {data.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={data.logo_url} alt="Logo preview" className="h-9 w-auto object-contain" />
+              ) : (
+                <span className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">DD</span>
+                  <span>Accessories</span>
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         <div>
           <ImageField label="Favicon" value={data.favicon_url} onChange={(v: string) => set('favicon_url', v)} />
