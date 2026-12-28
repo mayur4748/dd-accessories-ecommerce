@@ -50,8 +50,14 @@ const EMPTY_SLIDE: Slide = {
 interface SectionCfg {
   enabled: boolean;
   count?: number;
+  category_ids?: string[];
   bg_color: string;
   bg_image: string;
+}
+
+interface CategoryOption {
+  id: string;
+  name: string;
 }
 interface Sections {
   categories: SectionCfg;
@@ -79,6 +85,7 @@ export default function AdminHomePage() {
   const [data, setData] = useState<Homepage | null>(null);
   const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'bg_image' } | null>(null);
   const [secPicker, setSecPicker] = useState<keyof Sections | null>(null);
+  const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -87,6 +94,10 @@ export default function AdminHomePage() {
       .get<{ settings: { homepage: Homepage } }>('/settings')
       .then((d) => setData(d.settings.homepage))
       .catch(() => setMessage({ kind: 'err', text: 'Could not load home-page settings.' }));
+    api
+      .get<{ categories: CategoryOption[] }>('/categories', { auth: false })
+      .then((d) => setAllCategories(d.categories))
+      .catch(() => {});
   }, []);
 
   if (!data) {
@@ -617,6 +628,58 @@ export default function AdminHomePage() {
                       </div>
                     </div>
                   </div>
+
+                  {key === 'categories' && (
+                    <div className="mt-4 border-t border-gray-100 pt-4">
+                      <label className="label">Featured categories</label>
+                      <p className="mb-2 text-xs text-ink-soft">
+                        Pick specific categories to show, in order. Leave empty to auto-show the first N by “Items to show”.
+                      </p>
+                      {(sec.category_ids || []).length > 0 && (
+                        <div className="mb-2 flex flex-wrap gap-2">
+                          {(sec.category_ids || []).map((id) => {
+                            const cat = allCategories.find((c) => c.id === id);
+                            return (
+                              <span key={id} className="inline-flex items-center gap-1 rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-700">
+                                {cat?.name || 'Unknown category'}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSection('categories', {
+                                      category_ids: (sec.category_ids || []).filter((x) => x !== id),
+                                    })
+                                  }
+                                  className="text-brand-700 hover:text-brand-900"
+                                  aria-label="Remove category"
+                                >
+                                  ✕
+                                </button>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <select
+                        className="input"
+                        value=""
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (id && !(sec.category_ids || []).includes(id)) {
+                            setSection('categories', { category_ids: [...(sec.category_ids || []), id] });
+                          }
+                        }}
+                      >
+                        <option value="">+ Add a category…</option>
+                        {allCategories
+                          .filter((c) => !(sec.category_ids || []).includes(c.id))
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
               );
             })}

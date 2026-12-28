@@ -109,7 +109,9 @@ const DEFAULTS = {
     // Home-page sections: each can be shown/hidden, given a background
     // (colour or image) and, where it lists items, a display count.
     sections: {
-      categories: { enabled: true, count: 6, bg_color: '', bg_image: '' },
+      // category_ids: specific categories to feature (in order). Empty = show
+      // the first `count` categories automatically.
+      categories: { enabled: true, count: 6, category_ids: [], bg_color: '', bg_image: '' },
       featured: { enabled: true, count: 8, bg_color: '', bg_image: '' },
       new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '' },
       value_props: { enabled: true, bg_color: '', bg_image: '' },
