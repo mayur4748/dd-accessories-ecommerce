@@ -83,7 +83,7 @@ export default function CartPage() {
                     <button
                       onClick={() => remove(item.id)}
                       aria-label="Remove item"
-                      className="shrink-0 rounded-lg p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
@@ -98,7 +98,7 @@ export default function CartPage() {
                   <div className="mt-auto flex items-center justify-between pt-3">
                     <div className="inline-flex items-center rounded-lg border border-gray-300">
                       <button
-                        className="px-3 py-1.5 text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center text-lg text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
                         onClick={() => update(item.id, Math.max(1, item.quantity - 1))}
                         disabled={atMin}
                         aria-label="Decrease quantity"
@@ -107,7 +107,7 @@ export default function CartPage() {
                       </button>
                       <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
                       <button
-                        className="px-3 py-1.5 text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center text-lg text-ink-soft transition hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
                         onClick={() => update(item.id, Math.min(item.stock, item.quantity + 1))}
                         disabled={atMax}
                         aria-label="Increase quantity"

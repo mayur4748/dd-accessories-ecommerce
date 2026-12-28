@@ -64,7 +64,7 @@ export function HeroSlider({
           >
             {/* Dark overlay keeps text readable over a background image. */}
             {hasBgImage && <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />}
-            <div className="container-page relative grid items-center gap-10 py-20 lg:grid-cols-2 lg:py-32">
+            <div className="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:py-32">
               <div>
                 {s.badge && <span className="badge bg-white/20 text-white">{s.badge}</span>}
                 <h1
@@ -87,7 +87,7 @@ export function HeroSlider({
                 )}
                 <div
                   key={active ? `btns-${i}` : `btns-idle-${idx}`}
-                  className={`mt-8 flex gap-3 ${active ? 'animate-[heroFadeUp_0.8s_ease-out_0.3s_both]' : ''}`}
+                  className={`mt-8 flex flex-wrap gap-3 ${active ? 'animate-[heroFadeUp_0.8s_ease-out_0.3s_both]' : ''}`}
                 >
                   {s.primary_label && (
                     <Link href={s.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
@@ -129,14 +129,20 @@ export function HeroSlider({
 
         {count > 1 && (
           /* Dots */
-          <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
             {valid.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => go(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}`}
-              />
+                className="group grid place-items-center p-2"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all ${
+                    idx === i ? 'w-6 bg-white' : 'w-2 bg-white/50 group-hover:bg-white/80'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}
