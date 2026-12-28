@@ -19,10 +19,7 @@ export default function AboutPage() {
   return (
     <div>
       <div className="container-page pt-10">
-        <PageHeader
-          title="About DD Accessories"
-          subtitle="We believe the right accessory completes your style. Since day one, our mission has been to bring you premium watches, bags, sunglasses, and jewellery — curated for everyday life."
-        />
+        <PageHeader title="About DD Accessories" />
       </div>
 
       {/* Story */}

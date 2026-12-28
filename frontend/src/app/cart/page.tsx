@@ -30,7 +30,6 @@ export default function CartPage() {
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 49;
   const tax = Number((subtotal * 0.18).toFixed(2));
   const total = subtotal + shipping + tax;
-  const itemCount = items.reduce((n, i) => n + i.quantity, 0);
   const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const freeShippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
@@ -49,10 +48,7 @@ export default function CartPage() {
 
   return (
     <div className="container-page py-10">
-      <PageHeader
-        title="Shopping cart"
-        subtitle={`${itemCount} ${itemCount === 1 ? 'item' : 'items'} in your cart`}
-      />
+      <PageHeader title="Shopping cart" />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">

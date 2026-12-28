@@ -32,31 +32,26 @@ export function Breadcrumbs({ crumbs = [], current }: { crumbs?: Crumb[]; curren
 }
 
 /**
- * Unified page header used across storefront and account pages:
- * breadcrumb trail, title, optional subtitle, and an optional actions slot
- * on the right. `children` renders below (e.g. a step indicator).
+ * Unified page header used across storefront and account pages: a soft gray
+ * band with the breadcrumb trail, title, and an optional actions slot on the
+ * right. `children` renders below (e.g. a step indicator).
  */
 export function PageHeader({
   title,
-  subtitle,
   crumbs = [],
   actions,
   children,
 }: {
   title: string;
-  subtitle?: ReactNode;
   crumbs?: Crumb[];
   actions?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <header className="mb-8 border-b border-gray-100 pb-6">
+    <header className="mb-8 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-6 sm:px-8">
       <Breadcrumbs crumbs={crumbs} current={title} />
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-          {subtitle && <div className="mt-2 text-ink-soft">{subtitle}</div>}
-        </div>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
       {children}

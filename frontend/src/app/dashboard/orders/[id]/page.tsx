@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import type { Order } from '@/lib/types';
-import { formatCurrency, formatDate, num } from '@/lib/format';
+import { formatCurrency, num } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PageHeader } from '@/components/PageHeader';
 
@@ -42,7 +42,6 @@ export default function OrderDetailPage() {
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'My orders', href: '/dashboard/orders' },
         ]}
-        subtitle={`Placed ${formatDate(order.created_at)}`}
         actions={<StatusBadge status={order.status} />}
       />
 

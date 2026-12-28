@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import type { Page } from '@/lib/types';
-import { formatDate } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 
 export const revalidate = 60;
@@ -36,7 +35,7 @@ export default async function CmsPage({ params }: { params: { slug: string } }) 
   return (
     <div className="container-page py-10">
       <div className="mx-auto max-w-3xl">
-        <PageHeader title={page.title} subtitle={`Last updated ${formatDate(page.updated_at)}`} />
+        <PageHeader title={page.title} />
         <article
           className="cms-content space-y-4 leading-relaxed text-ink-soft"
           dangerouslySetInnerHTML={{ __html: page.content }}
