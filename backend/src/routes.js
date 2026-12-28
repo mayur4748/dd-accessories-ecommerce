@@ -13,6 +13,7 @@ const paymentRoutes = require('./modules/payments/payments.routes');
 const reviewRoutes = require('./modules/reviews/reviews.routes');
 const mediaRoutes = require('./modules/media/media.routes');
 const settingsRoutes = require('./modules/settings/settings.routes');
+const contactRoutes = require('./modules/contact/contact.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 
 const router = express.Router();
@@ -28,6 +29,7 @@ router.use('/payments', paymentRoutes);
 router.use('/reviews', reviewRoutes);
 router.use('/media', mediaRoutes);
 router.use('/settings', settingsRoutes);
+router.use('/contact', contactRoutes);
 router.use('/admin', adminRoutes);
 
 module.exports = router;

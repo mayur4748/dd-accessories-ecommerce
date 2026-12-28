@@ -30,10 +30,11 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-sm font-semibold">Help</h4>
+          <h4 className="mb-3 text-sm font-semibold">Company</h4>
           <ul className="space-y-2 text-sm text-ink-soft">
+            <li><Link href="/about" className="hover:text-brand-700">About Us</Link></li>
+            <li><Link href="/contact" className="hover:text-brand-700">Contact Us</Link></li>
             <li><span>Secure checkout via Razorpay</span></li>
-            <li><span>Free shipping over ₹999</span></li>
             <li><span>support@ddaccessories.com</span></li>
           </ul>
         </div>
