@@ -23,7 +23,7 @@ export default function DashboardOverview() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" />
+      <PageHeader title="Dashboard" bleed={false} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Total orders" value={String(orders.length)} />
         <Stat label="Amount spent" value={formatCurrency(spent)} />

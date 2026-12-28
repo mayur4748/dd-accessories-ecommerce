@@ -34,13 +34,11 @@ export default async function CmsPage({ params }: { params: { slug: string } }) 
 
   return (
     <div className="container-page py-10">
-      <div className="mx-auto max-w-3xl">
-        <PageHeader title={page.title} />
-        <article
-          className="cms-content space-y-4 leading-relaxed text-ink-soft"
-          dangerouslySetInnerHTML={{ __html: page.content }}
-        />
-      </div>
+      <PageHeader title={page.title} />
+      <article
+        className="cms-content mx-auto max-w-3xl space-y-4 leading-relaxed text-ink-soft"
+        dangerouslySetInnerHTML={{ __html: page.content }}
+      />
     </div>
   );
 }
