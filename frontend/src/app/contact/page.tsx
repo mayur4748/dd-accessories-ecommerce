@@ -43,7 +43,7 @@ export default async function ContactPage() {
     <div className="container-page py-10">
       <PageHeader title="Contact Us" />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-8 md:grid-cols-[1fr_1.2fr]">
         {/* Info */}
         <div className="space-y-4">
           {info.map((item) => (

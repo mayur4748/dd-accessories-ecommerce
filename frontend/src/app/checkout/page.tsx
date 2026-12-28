@@ -179,7 +179,7 @@ export default function CheckoutPage() {
 
       {error && <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <form onSubmit={onSubmit} className="grid gap-8 md:grid-cols-[1fr_380px]">
         <div className="card space-y-5 p-6">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">

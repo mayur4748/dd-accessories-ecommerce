@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         />
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-10 md:grid-cols-2">
         {/* Gallery */}
         <ProductGallery images={images} productName={product.name} off={off} soldOut={product.stock <= 0} />
 

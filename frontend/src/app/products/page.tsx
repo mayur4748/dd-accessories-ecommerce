@@ -58,7 +58,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <div className="container-page py-10">
       <PageHeader title="Shop" />
 
-      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+      <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[260px_1fr]">
         <CatalogFilters categories={categories} />
 
         <div>
@@ -87,7 +87,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <p className="text-sm text-ink-soft">Try clearing some filters to see more.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

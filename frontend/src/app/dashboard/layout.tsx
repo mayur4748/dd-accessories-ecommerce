@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!user) return null;
 
   return (
-    <div className="container-page grid gap-8 py-8 lg:grid-cols-[250px_1fr]">
+    <div className="container-page grid gap-8 py-8 md:grid-cols-[220px_1fr] lg:grid-cols-[250px_1fr]">
       <aside className="card h-fit overflow-hidden">
         <div className="flex items-center gap-3 border-b border-gray-100 bg-gray-50 p-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
