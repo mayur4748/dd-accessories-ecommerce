@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/store/auth';
+import { Breadcrumbs } from '@/components/PageHeader';
 
 function LoginForm() {
   const router = useRouter();
@@ -31,8 +32,10 @@ function LoginForm() {
   };
 
   return (
-    <div className="container-page flex justify-center py-16">
-      <div className="card w-full max-w-md p-8">
+    <div className="container-page py-10">
+      <Breadcrumbs current="Sign in" />
+      <div className="mt-6 flex justify-center">
+        <div className="card w-full max-w-md p-8">
         <h1 className="text-2xl font-bold">Welcome back</h1>
         <p className="mt-1 text-sm text-ink-soft">Sign in to your DD Accessories account.</p>
 
@@ -60,6 +63,7 @@ function LoginForm() {
         </p>
         <div className="mt-4 rounded-lg bg-gray-50 p-3 text-center text-xs text-ink-soft">
           Demo: customer@ddaccessories.com / Customer@123
+        </div>
         </div>
       </div>
     </div>
