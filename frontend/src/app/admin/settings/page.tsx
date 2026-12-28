@@ -250,11 +250,16 @@ function GeneralTab({ data, set }: any) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <ImageField label="Logo" value={data.logo_url} onChange={(v: string) => set('logo_url', v)} />
-          <p className="mt-1 text-xs text-ink-soft">Shown in the storefront header. Leave blank for the text logo.</p>
+          <p className="mt-1 text-xs text-ink-soft">
+            Shown in the storefront header. Recommended ~200×60px (displayed 36px tall), PNG/SVG with a transparent
+            background. Leave blank for the text logo.
+          </p>
         </div>
         <div>
           <ImageField label="Favicon" value={data.favicon_url} onChange={(v: string) => set('favicon_url', v)} />
-          <p className="mt-1 text-xs text-ink-soft">Browser tab icon. Use a square image (PNG/ICO/SVG).</p>
+          <p className="mt-1 text-xs text-ink-soft">
+            Browser tab icon. Use a square image, recommended 32×32px or 64×64px (PNG/ICO/SVG).
+          </p>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
