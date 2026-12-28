@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+**/.env
+**/.env.local
+
+# Build output
+.next/
+out/
+build/
+dist/
+
+# Logs
+*.log
+logs/
+
+# Misc
+.DS_Store
+coverage/
+uploads/

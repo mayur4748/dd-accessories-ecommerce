@@ -1,0 +1,90 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import type { Product } from '@/lib/types';
+import { useAuth } from '@/store/auth';
+import { useCart } from '@/store/cart';
+import { useWishlist } from '@/store/wishlist';
+
+export function ProductDetailActions({ product }: { product: Product }) {
+  const router = useRouter();
+  const user = useAuth((s) => s.user);
+  const addToCart = useCart((s) => s.add);
+  const wishlistHas = useWishlist((s) => s.has);
+  const wishAdd = useWishlist((s) => s.add);
+  const wishRemove = useWishlist((s) => s.remove);
+
+  const [qty, setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const outOfStock = product.stock <= 0;
+  const inWishlist = wishlistHas(product.id);
+
+  const guard = () => {
+    if (!user) {
+      router.push(`/login?redirect=/product/${product.slug}`);
+      return false;
+    }
+    return true;
+  };
+
+  const add = async (goToCart: boolean) => {
+    if (!guard()) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await addToCart(product.id, qty);
+      if (goToCart) router.push('/cart');
+      else setMsg('Added to cart');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Could not add to cart');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleWishlist = async () => {
+    if (!guard()) return;
+    if (inWishlist) await wishRemove(product.id);
+    else await wishAdd(product.id);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium">Quantity</span>
+        <div className="flex items-center rounded-lg border border-gray-300">
+          <button className="px-3 py-1.5 text-lg" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+            −
+          </button>
+          <span className="w-10 text-center text-sm">{qty}</span>
+          <button
+            className="px-3 py-1.5 text-lg"
+            onClick={() => setQty((q) => Math.min(product.stock || 99, q + 1))}
+          >
+            +
+          </button>
+        </div>
+        <span className="text-sm text-ink-soft">
+          {outOfStock ? 'Out of stock' : `${product.stock} available`}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button onClick={() => add(false)} disabled={busy || outOfStock} className="btn-outline flex-1">
+          {busy ? 'Adding…' : 'Add to cart'}
+        </button>
+        <button onClick={() => add(true)} disabled={busy || outOfStock} className="btn-primary flex-1">
+          Buy now
+        </button>
+        <button onClick={toggleWishlist} className="btn-ghost border border-gray-300" aria-label="Wishlist">
+          {inWishlist ? '♥' : '♡'}
+        </button>
+      </div>
+
+      {msg && <p className="text-sm text-brand-700">{msg}</p>}
+    </div>
+  );
+}
