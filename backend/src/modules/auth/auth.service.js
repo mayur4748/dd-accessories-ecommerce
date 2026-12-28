@@ -22,23 +22,26 @@ function msFromExpires(expires) {
   return n * unit;
 }
 
-async function persistRefreshToken(userId, token) {
+async function persistRefreshToken(userId, token, meta = {}) {
   const expiresAt = new Date(Date.now() + msFromExpires(env.jwt.refreshExpires));
   await db('refresh_tokens').insert({
     user_id: userId,
     token_hash: hashToken(token),
     expires_at: expiresAt,
+    user_agent: (meta.userAgent || '').slice(0, 400) || null,
+    ip: meta.ip || null,
+    last_used_at: db.fn.now(),
   });
 }
 
-async function issueTokens(user) {
+async function issueTokens(user, meta = {}) {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
-  await persistRefreshToken(user.id, refreshToken);
+  await persistRefreshToken(user.id, refreshToken, meta);
   return { accessToken, refreshToken };
 }
 
-async function register({ name, email, password, phone }) {
+async function register({ name, email, password, phone }, meta = {}) {
   const existing = await db('users').where({ email }).first();
   if (existing) throw ApiError.conflict('Email is already registered');
 
@@ -47,24 +50,24 @@ async function register({ name, email, password, phone }) {
     .insert({ name, email, password_hash, phone: phone || null })
     .returning(PUBLIC_FIELDS);
 
-  const tokens = await issueTokens(user);
+  const tokens = await issueTokens(user, meta);
   return { user, ...tokens };
 }
 
-async function login({ email, password }) {
+async function login({ email, password }, meta = {}) {
   const user = await db('users').where({ email }).first();
   if (!user || !user.is_active) throw ApiError.unauthorized('Invalid credentials');
 
   const match = await bcrypt.compare(password, user.password_hash);
   if (!match) throw ApiError.unauthorized('Invalid credentials');
 
-  const tokens = await issueTokens(user);
+  const tokens = await issueTokens(user, meta);
   const safe = {};
   PUBLIC_FIELDS.forEach((f) => { safe[f] = user[f]; });
   return { user: safe, ...tokens };
 }
 
-async function refresh(oldToken) {
+async function refresh(oldToken, meta = {}) {
   if (!oldToken) throw ApiError.unauthorized('Refresh token required');
 
   let payload;
@@ -88,7 +91,7 @@ async function refresh(oldToken) {
 
   // Rotate: revoke old, issue new.
   await db('refresh_tokens').where({ id: record.id }).update({ revoked: true });
-  const tokens = await issueTokens(user);
+  const tokens = await issueTokens(user, meta);
   return { user, ...tokens };
 }
 

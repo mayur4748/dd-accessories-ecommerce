@@ -7,6 +7,10 @@ const service = require('./auth.service');
 
 const REFRESH_COOKIE = 'dd_refresh';
 
+function reqMeta(req) {
+  return { userAgent: req.headers['user-agent'] || '', ip: req.ip };
+}
+
 function setRefreshCookie(res, token) {
   res.cookie(REFRESH_COOKIE, token, {
     httpOnly: true,
@@ -18,20 +22,20 @@ function setRefreshCookie(res, token) {
 }
 
 const register = asyncHandler(async (req, res) => {
-  const { user, accessToken, refreshToken } = await service.register(req.body);
+  const { user, accessToken, refreshToken } = await service.register(req.body, reqMeta(req));
   setRefreshCookie(res, refreshToken);
   return created(res, { user, accessToken });
 });
 
 const login = asyncHandler(async (req, res) => {
-  const { user, accessToken, refreshToken } = await service.login(req.body);
+  const { user, accessToken, refreshToken } = await service.login(req.body, reqMeta(req));
   setRefreshCookie(res, refreshToken);
   return ok(res, { user, accessToken });
 });
 
 const refresh = asyncHandler(async (req, res) => {
   const token = req.cookies[REFRESH_COOKIE] || req.body.refreshToken;
-  const { user, accessToken, refreshToken } = await service.refresh(token);
+  const { user, accessToken, refreshToken } = await service.refresh(token, reqMeta(req));
   setRefreshCookie(res, refreshToken);
   return ok(res, { user, accessToken });
 });

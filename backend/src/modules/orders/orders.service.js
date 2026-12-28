@@ -2,10 +2,7 @@
 
 const db = require('../../db/knex');
 const ApiError = require('../../utils/ApiError');
-
-const SHIPPING_FLAT = 49; // INR, free above threshold
-const FREE_SHIPPING_THRESHOLD = 999;
-const TAX_RATE = 0.18; // 18% GST on subtotal
+const settingsService = require('../settings/settings.service');
 
 function generateOrderNumber() {
   const rand = Math.floor(100000 + Math.random() * 900000);
@@ -52,8 +49,9 @@ async function createFromCart(userId, { shipping_address, billing_address, notes
     }
 
     subtotal = Number(subtotal.toFixed(2));
-    const shipping_fee = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT;
-    const tax = Number((subtotal * TAX_RATE).toFixed(2));
+    const { shippingFee, freeShippingThreshold, taxRate } = await settingsService.getCommerce();
+    const shipping_fee = subtotal >= freeShippingThreshold ? 0 : shippingFee;
+    const tax = Number((subtotal * taxRate).toFixed(2));
     const total = Number((subtotal + shipping_fee + tax).toFixed(2));
 
     const [order] = await trx('orders')

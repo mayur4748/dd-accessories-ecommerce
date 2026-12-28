@@ -6,6 +6,25 @@ const env = require('../../config/env');
 const ApiError = require('../../utils/ApiError');
 const { getRazorpay } = require('../../config/razorpay');
 const orderService = require('../orders/orders.service');
+const settingsService = require('../settings/settings.service');
+
+// Best-effort "order confirmed" email, gated by the Notifications setting.
+async function notifyOrderPaid(order) {
+  try {
+    const [notifications, user] = await Promise.all([
+      settingsService.get('notifications'),
+      db('users').select('email', 'name').where({ id: order.user_id }).first(),
+    ]);
+    if (!notifications.notify_order_placed || !user) return;
+    await settingsService.sendMail({
+      to: user.email,
+      subject: `Order confirmed — ${order.order_number}`,
+      html: `<p>Hi ${user.name},</p><p>Your order <strong>${order.order_number}</strong> has been confirmed and paid. Total: ${order.currency} ${order.total}.</p><p>Thank you for shopping with DD Accessories!</p>`,
+    });
+  } catch (_) {
+    /* best-effort */
+  }
+}
 
 // Create (or reuse) a Razorpay order for one of our orders and persist a payment row.
 async function createPaymentOrder(userId, orderId) {
@@ -94,6 +113,7 @@ async function confirmPayment(userId, payload) {
     await orderService.markPaid(order.id, trx);
   });
 
+  notifyOrderPaid(order); // fire-and-forget
   return orderService.getForUser(userId, order.id);
 }
 

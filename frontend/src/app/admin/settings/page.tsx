@@ -1,0 +1,424 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '@/lib/api';
+import { formatDate } from '@/lib/format';
+import { MediaPicker } from '@/components/MediaPicker';
+
+type TabKey = 'general' | 'email' | 'seo' | 'notifications' | 'sessions' | 'application';
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'general', label: 'General & Branding' },
+  { key: 'email', label: 'SMTP / Email' },
+  { key: 'seo', label: 'SEO & Meta' },
+  { key: 'notifications', label: 'Notifications' },
+  { key: 'sessions', label: 'Sessions' },
+  { key: 'application', label: 'Application' },
+];
+
+export default function AdminSettings() {
+  const [active, setActive] = useState<TabKey>('general');
+  const [settings, setSettings] = useState<Record<string, any> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const data = await api.get<{ settings: Record<string, any> }>('/settings');
+      setSettings(data.settings);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load settings');
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const setField = (cat: string, key: string, value: any) =>
+    setSettings((s) => (s ? { ...s, [cat]: { ...s[cat], [key]: value } } : s));
+
+  if (error) return <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>;
+  if (!settings) return <p className="text-ink-soft">Loading…</p>;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <nav className="card h-fit p-2">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setActive(t.key)}
+            className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
+              active === t.key ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-gray-50'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      <div>
+        {active === 'general' && <GeneralTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
+        {active === 'email' && <EmailTab data={settings.email} set={(k: string, v: any) => setField('email', k, v)} />}
+        {active === 'seo' && <SeoTab data={settings.seo} set={(k: string, v: any) => setField('seo', k, v)} />}
+        {active === 'notifications' && (
+          <NotificationsTab data={settings.notifications} set={(k: string, v: any) => setField('notifications', k, v)} />
+        )}
+        {active === 'application' && (
+          <ApplicationTab data={settings.application} set={(k: string, v: any) => setField('application', k, v)} />
+        )}
+        {active === 'sessions' && <SessionsTab />}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- shared field components ---------- */
+
+function Text({ label, value, onChange, type = 'text', placeholder, hint }: any) {
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <input type={type} className="input" value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+    </div>
+  );
+}
+
+function NumberField({ label, value, onChange, hint, suffix }: any) {
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <div className="flex items-center gap-2">
+        <input type="number" className="input" value={value ?? 0} onChange={(e) => onChange(Number(e.target.value))} />
+        {suffix && <span className="text-sm text-ink-soft">{suffix}</span>}
+      </div>
+      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+    </div>
+  );
+}
+
+function Textarea({ label, value, onChange, rows = 3 }: any) {
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <textarea className="input" rows={rows} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+function Toggle({ label, value, onChange, hint }: any) {
+  return (
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-200 p-3">
+      <span>
+        <span className="block text-sm font-medium">{label}</span>
+        {hint && <span className="block text-xs text-ink-soft">{hint}</span>}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(!value)}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${value ? 'bg-brand-600' : 'bg-gray-300'}`}
+        aria-pressed={value}
+      >
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${value ? 'left-[22px]' : 'left-0.5'}`} />
+      </button>
+    </label>
+  );
+}
+
+function ImageField({ label, value, onChange }: any) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <div className="flex items-center gap-3">
+        {value ? (
+          <div className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={value} alt="" className="h-full w-full object-cover" />
+            <button type="button" onClick={() => onChange('')} className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white">✕</button>
+          </div>
+        ) : null}
+        <button type="button" onClick={() => setOpen(true)} className="btn-outline">
+          {value ? 'Change' : 'Select image'}
+        </button>
+      </div>
+      {open && <MediaPicker onClose={() => setOpen(false)} onSelect={(urls) => onChange(urls[0])} />}
+    </div>
+  );
+}
+
+// A card wrapper with a Save button bound to a category.
+function SettingsForm({ title, category, buildPayload, children }: any) {
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const save = async () => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      await api.put(`/settings/${category}`, buildPayload());
+      setMsg('Saved');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Save failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="card p-6">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold">{title}</h2>
+        {msg && <span className="text-sm text-brand-700">{msg}</span>}
+      </div>
+      <div className="space-y-4">{children}</div>
+      <div className="mt-6 flex justify-end">
+        <button onClick={save} disabled={saving} className="btn-primary">
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- tabs ---------- */
+
+function GeneralTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="General & Branding"
+      category="general"
+      buildPayload={() => ({
+        site_name: data.site_name,
+        tagline: data.tagline,
+        logo_url: data.logo_url,
+        support_email: data.support_email,
+        support_phone: data.support_phone,
+        address: data.address,
+        currency: data.currency,
+        currency_symbol: data.currency_symbol,
+        maintenance_mode: data.maintenance_mode,
+        maintenance_message: data.maintenance_message,
+      })}
+    >
+      <ImageField label="Logo" value={data.logo_url} onChange={(v: string) => set('logo_url', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="Site name" value={data.site_name} onChange={(v: string) => set('site_name', v)} />
+        <Text label="Tagline" value={data.tagline} onChange={(v: string) => set('tagline', v)} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="Support email" value={data.support_email} onChange={(v: string) => set('support_email', v)} />
+        <Text label="Support phone" value={data.support_phone} onChange={(v: string) => set('support_phone', v)} />
+      </div>
+      <Textarea label="Business address" value={data.address} onChange={(v: string) => set('address', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="Currency code" value={data.currency} onChange={(v: string) => set('currency', v)} hint="e.g. INR, USD" />
+        <Text label="Currency symbol" value={data.currency_symbol} onChange={(v: string) => set('currency_symbol', v)} />
+      </div>
+      <Toggle label="Maintenance mode" hint="Shows a maintenance banner on the storefront." value={data.maintenance_mode} onChange={(v: boolean) => set('maintenance_mode', v)} />
+      <Textarea label="Maintenance message" value={data.maintenance_message} onChange={(v: string) => set('maintenance_message', v)} />
+    </SettingsForm>
+  );
+}
+
+function EmailTab({ data, set }: any) {
+  const [testTo, setTestTo] = useState('');
+  const [testMsg, setTestMsg] = useState<string | null>(null);
+  const sendTest = async () => {
+    setTestMsg(null);
+    try {
+      await api.post('/settings/email/test', { to: testTo });
+      setTestMsg(`Sent to ${testTo}`);
+    } catch (e) {
+      setTestMsg(e instanceof Error ? e.message : 'Failed');
+    }
+  };
+  return (
+    <SettingsForm
+      title="SMTP / Email"
+      category="email"
+      buildPayload={() => {
+        const p: any = {
+          enabled: data.enabled,
+          smtp_host: data.smtp_host,
+          smtp_port: data.smtp_port,
+          smtp_secure: data.smtp_secure,
+          smtp_user: data.smtp_user,
+          from_name: data.from_name,
+          from_email: data.from_email,
+        };
+        if (data.smtp_password) p.smtp_password = data.smtp_password; // only send if changed
+        return p;
+      }}
+    >
+      <Toggle label="Enable transactional emails" hint="Order confirmations and notifications." value={data.enabled} onChange={(v: boolean) => set('enabled', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="SMTP host" value={data.smtp_host} onChange={(v: string) => set('smtp_host', v)} placeholder="smtp.yourhost.com" />
+        <NumberField label="SMTP port" value={data.smtp_port} onChange={(v: number) => set('smtp_port', v)} hint="587 (TLS) or 465 (SSL)" />
+      </div>
+      <Toggle label="Use SSL/TLS (secure)" value={data.smtp_secure} onChange={(v: boolean) => set('smtp_secure', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="SMTP username" value={data.smtp_user} onChange={(v: string) => set('smtp_user', v)} />
+        <Text
+          label="SMTP password"
+          type="password"
+          value={data.smtp_password}
+          onChange={(v: string) => set('smtp_password', v)}
+          placeholder={data.smtp_password_set ? '•••••• (unchanged)' : ''}
+          hint={data.smtp_password_set ? 'Leave blank to keep the current password.' : undefined}
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="From name" value={data.from_name} onChange={(v: string) => set('from_name', v)} />
+        <Text label="From email" value={data.from_email} onChange={(v: string) => set('from_email', v)} />
+      </div>
+
+      <div className="rounded-lg bg-gray-50 p-4">
+        <p className="mb-2 text-sm font-medium">Send a test email</p>
+        <div className="flex flex-wrap gap-2">
+          <input className="input flex-1" placeholder="you@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
+          <button type="button" onClick={sendTest} disabled={!testTo} className="btn-outline">Send test</button>
+        </div>
+        {testMsg && <p className="mt-2 text-sm text-brand-700">{testMsg}</p>}
+        <p className="mt-2 text-xs text-ink-soft">Save your SMTP settings first. Uses the stored configuration.</p>
+      </div>
+    </SettingsForm>
+  );
+}
+
+function SeoTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="SEO & Meta"
+      category="seo"
+      buildPayload={() => ({
+        meta_title: data.meta_title,
+        meta_description: data.meta_description,
+        meta_keywords: data.meta_keywords,
+        og_image: data.og_image,
+        twitter_handle: data.twitter_handle,
+        google_analytics_id: data.google_analytics_id,
+        robots_index: data.robots_index,
+      })}
+    >
+      <Text label="Default meta title" value={data.meta_title} onChange={(v: string) => set('meta_title', v)} />
+      <Textarea label="Default meta description" value={data.meta_description} onChange={(v: string) => set('meta_description', v)} />
+      <Text label="Meta keywords" value={data.meta_keywords} onChange={(v: string) => set('meta_keywords', v)} hint="Comma-separated" />
+      <ImageField label="Open Graph / social share image" value={data.og_image} onChange={(v: string) => set('og_image', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text label="Twitter handle" value={data.twitter_handle} onChange={(v: string) => set('twitter_handle', v)} placeholder="@brand" />
+        <Text label="Google Analytics ID" value={data.google_analytics_id} onChange={(v: string) => set('google_analytics_id', v)} placeholder="G-XXXXXXX" />
+      </div>
+      <Toggle label="Allow search engines to index the site" value={data.robots_index} onChange={(v: boolean) => set('robots_index', v)} />
+    </SettingsForm>
+  );
+}
+
+function NotificationsTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="Notifications"
+      category="notifications"
+      buildPayload={() => ({
+        notify_order_placed: data.notify_order_placed,
+        notify_order_shipped: data.notify_order_shipped,
+        notify_low_stock: data.notify_low_stock,
+        low_stock_threshold: data.low_stock_threshold,
+        admin_notification_email: data.admin_notification_email,
+      })}
+    >
+      <Toggle label="Email customer on order confirmation" value={data.notify_order_placed} onChange={(v: boolean) => set('notify_order_placed', v)} />
+      <Toggle label="Email customer when order ships" value={data.notify_order_shipped} onChange={(v: boolean) => set('notify_order_shipped', v)} />
+      <Toggle label="Low-stock alerts" value={data.notify_low_stock} onChange={(v: boolean) => set('notify_low_stock', v)} />
+      <NumberField label="Low-stock threshold" value={data.low_stock_threshold} onChange={(v: number) => set('low_stock_threshold', v)} suffix="units" />
+      <Text label="Admin notification email" value={data.admin_notification_email} onChange={(v: string) => set('admin_notification_email', v)} hint="Where admin alerts are sent." />
+    </SettingsForm>
+  );
+}
+
+function ApplicationTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="Application"
+      category="application"
+      buildPayload={() => ({
+        items_per_page: data.items_per_page,
+        enable_reviews: data.enable_reviews,
+        enable_wishlist: data.enable_wishlist,
+        enable_cod: data.enable_cod,
+        shipping_fee: data.shipping_fee,
+        free_shipping_threshold: data.free_shipping_threshold,
+        tax_rate: data.tax_rate,
+      })}
+    >
+      <div className="grid gap-4 sm:grid-cols-3">
+        <NumberField label="Products per page" value={data.items_per_page} onChange={(v: number) => set('items_per_page', v)} />
+        <NumberField label="Shipping fee" value={data.shipping_fee} onChange={(v: number) => set('shipping_fee', v)} suffix="₹" />
+        <NumberField label="Free shipping above" value={data.free_shipping_threshold} onChange={(v: number) => set('free_shipping_threshold', v)} suffix="₹" />
+      </div>
+      <NumberField label="Tax rate" value={data.tax_rate} onChange={(v: number) => set('tax_rate', v)} suffix="% GST" hint="Applied to the order subtotal at checkout." />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Toggle label="Enable product reviews" value={data.enable_reviews} onChange={(v: boolean) => set('enable_reviews', v)} />
+        <Toggle label="Enable wishlist" value={data.enable_wishlist} onChange={(v: boolean) => set('enable_wishlist', v)} />
+        <Toggle label="Enable Cash on Delivery" value={data.enable_cod} onChange={(v: boolean) => set('enable_cod', v)} />
+      </div>
+    </SettingsForm>
+  );
+}
+
+function SessionsTab() {
+  const [sessions, setSessions] = useState<any[] | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    api.get<{ sessions: any[] }>('/settings/sessions/list').then((d) => setSessions(d.sessions)).catch(() => setSessions([]));
+  }, []);
+  useEffect(() => load(), [load]);
+
+  const revoke = async (id: string) => {
+    await api.del(`/settings/sessions/${id}`);
+    load();
+  };
+  const revokeAll = async () => {
+    const r = await api.post<{ message: string }>('/settings/sessions/revoke-all');
+    setMsg(r.message);
+    load();
+  };
+
+  return (
+    <div className="card p-6">
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold">Active sessions</h2>
+          <p className="text-sm text-ink-soft">Devices currently signed in to your account.</p>
+        </div>
+        <button onClick={revokeAll} className="btn-outline">Sign out other sessions</button>
+      </div>
+      {msg && <p className="mb-3 text-sm text-brand-700">{msg}</p>}
+      {sessions === null ? (
+        <p className="text-ink-soft">Loading…</p>
+      ) : sessions.length === 0 ? (
+        <p className="text-ink-soft">No active sessions.</p>
+      ) : (
+        <div className="divide-y divide-gray-100">
+          {sessions.map((s) => (
+            <div key={s.id} className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">
+                  {s.user_agent || 'Unknown device'}
+                  {s.current && <span className="badge ml-2 bg-green-100 text-green-700">This device</span>}
+                </p>
+                <p className="text-xs text-ink-soft">
+                  IP {s.ip || '—'} · started {formatDate(s.created_at)}
+                </p>
+              </div>
+              {!s.current && (
+                <button onClick={() => revoke(s.id)} className="text-sm text-red-600 hover:underline">
+                  Revoke
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

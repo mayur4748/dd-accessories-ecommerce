@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { api } from '@/lib/api';
 import { Providers } from '@/components/Providers';
 import { SiteChrome } from '@/components/SiteChrome';
 
@@ -8,24 +9,44 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: 'DD Accessories — Premium Lifestyle Accessories',
-    template: '%s | DD Accessories',
-  },
-  description:
-    'Shop premium watches, bags, sunglasses, jewellery and more at DD Accessories. Fast shipping, secure checkout, and curated style.',
-  keywords: ['accessories', 'watches', 'bags', 'sunglasses', 'jewellery', 'online shopping'],
-  openGraph: {
-    title: 'DD Accessories',
-    description: 'Premium lifestyle accessories, curated for everyday style.',
-    url: siteUrl,
-    siteName: 'DD Accessories',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+// Build metadata from the admin-managed SEO & Branding settings (with fallbacks).
+export async function generateMetadata(): Promise<Metadata> {
+  let seo: any = {};
+  let general: any = {};
+  try {
+    const data = await api.get<{ settings: any }>('/settings/public', {
+      auth: false,
+      next: { revalidate: 60 },
+    });
+    seo = data.settings.seo || {};
+    general = data.settings.general || {};
+  } catch {
+    /* fall back to defaults below */
+  }
+
+  const siteName = general.site_name || 'DD Accessories';
+  const title = seo.meta_title || `${siteName} — Premium Lifestyle Accessories`;
+  const description =
+    seo.meta_description ||
+    'Shop premium watches, bags, sunglasses, jewellery and more at DD Accessories.';
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: `%s | ${siteName}` },
+    description,
+    keywords: seo.meta_keywords ? String(seo.meta_keywords).split(',').map((k: string) => k.trim()) : undefined,
+    openGraph: {
+      title,
+      description,
+      url: siteUrl,
+      siteName,
+      images: seo.og_image ? [seo.og_image] : [],
+      type: 'website',
+    },
+    twitter: seo.twitter_handle ? { card: 'summary_large_image', site: seo.twitter_handle } : undefined,
+    robots: { index: seo.robots_index !== false, follow: seo.robots_index !== false },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
