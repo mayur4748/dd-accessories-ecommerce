@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { MediaPicker } from '@/components/MediaPicker';
@@ -9,6 +9,7 @@ type TabKey =
   | 'general'
   | 'contact'
   | 'email'
+  | 'emailTemplates'
   | 'seo'
   | 'notifications'
   | 'sessions'
@@ -20,6 +21,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'contact', label: 'Contact Info' },
   { key: 'payments', label: 'Payments' },
   { key: 'email', label: 'SMTP / Email' },
+  { key: 'emailTemplates', label: 'Email Templates' },
   { key: 'seo', label: 'SEO & Meta' },
   { key: 'notifications', label: 'Notifications' },
   { key: 'sessions', label: 'Sessions' },
@@ -70,6 +72,9 @@ export default function AdminSettings() {
         {active === 'general' && <GeneralTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
         {active === 'contact' && <ContactTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
         {active === 'email' && <EmailTab data={settings.email} set={(k: string, v: any) => setField('email', k, v)} />}
+        {active === 'emailTemplates' && (
+          <EmailTemplatesTab data={settings.email_templates} setField={setField} />
+        )}
         {active === 'seo' && <SeoTab data={settings.seo} set={(k: string, v: any) => setField('seo', k, v)} />}
         {active === 'notifications' && (
           <NotificationsTab data={settings.notifications} set={(k: string, v: any) => setField('notifications', k, v)} />
@@ -379,6 +384,226 @@ function EmailTab({ data, set }: any) {
         <p className="mt-2 text-xs text-ink-soft">Save your SMTP settings first. Uses the stored configuration.</p>
       </div>
     </SettingsForm>
+  );
+}
+
+/* ---------- Email templates ---------- */
+
+const TEMPLATE_META: { key: string; label: string; to: string; hint: string }[] = [
+  { key: 'order_placed', label: 'Order placed', to: 'Customer', hint: 'Sent the moment an order is placed.' },
+  { key: 'admin_new_order', label: 'New order (admin)', to: 'Store / admin email', hint: 'Alert to you when an order comes in.' },
+  { key: 'order_confirmed', label: 'Order confirmed / paid', to: 'Customer', hint: 'Sent when payment succeeds or COD is confirmed.' },
+  { key: 'order_shipped', label: 'Order shipped', to: 'Customer', hint: 'Sent when an order is marked shipped.' },
+];
+
+// Tokens offered as insertable chips (shared across the order emails).
+const PLACEHOLDERS = [
+  'customer_name', 'customer_email', 'order_number', 'order_total', 'order_subtotal',
+  'order_shipping', 'order_tax', 'order_status', 'order_date', 'order_items',
+  'shipping_address', 'payment_method', 'payment_line', 'site_name', 'support_email',
+];
+
+// Sample data for the live preview — mirrors the backend's sampleVars().
+const SAMPLE: Record<string, string> = {
+  site_name: 'DD Accessories',
+  support_email: 'support@ddaccessories.com',
+  customer_name: 'Asha Verma',
+  customer_email: 'asha@example.com',
+  order_number: 'DD-SAMPLE-123456',
+  order_status: 'paid',
+  order_date: new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }),
+  order_subtotal: '₹1,997.00',
+  order_shipping: 'Free',
+  order_tax: '₹359.46',
+  order_total: '₹2,356.46',
+  shipping_address: 'Asha Verma, 12 MG Road, Pune, Maharashtra, 411001, India',
+  payment_method: 'Online (Razorpay)',
+  payment_line: 'It has been paid online. Total: ₹2,356.46.',
+  order_items:
+    '<table style="border-collapse:collapse;width:100%;max-width:520px;margin:12px 0;font-size:14px">' +
+    '<thead><tr><th style="padding:6px 10px;text-align:left;border-bottom:2px solid #ddd">Item</th>' +
+    '<th style="padding:6px 10px;text-align:center;border-bottom:2px solid #ddd">Qty</th>' +
+    '<th style="padding:6px 10px;text-align:right;border-bottom:2px solid #ddd">Total</th></tr></thead><tbody>' +
+    '<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">Aviator Sunglasses</td><td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:center">×1</td><td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:right">₹1,299.00</td></tr>' +
+    '<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">Fast Charging Cable</td><td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:center">×2</td><td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:right">₹698.00</td></tr>' +
+    '</tbody></table>',
+};
+
+function fillPreview(str: string): string {
+  return String(str || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (k in SAMPLE ? SAMPLE[k] : ''));
+}
+
+function EmailTemplatesTab({ data, setField }: { data: any; setField: (c: string, k: string, v: any) => void }) {
+  const [activeKey, setActiveKey] = useState(TEMPLATE_META[0].key);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [testTo, setTestTo] = useState('');
+  const [testMsg, setTestMsg] = useState<string | null>(null);
+  // Last-focused editable field, so placeholder chips insert at the cursor.
+  const focused = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  const tpl = data?.[activeKey] || { enabled: true, subject: '', body: '' };
+  const set = (patch: any) => setField('email_templates', activeKey, { ...tpl, ...patch });
+
+  const insert = (token: string) => {
+    const el = focused.current;
+    const text = `{{${token}}}`;
+    if (!el) {
+      set({ body: (tpl.body || '') + text });
+      return;
+    }
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    const next = el.value.slice(0, start) + text + el.value.slice(end);
+    if (el.name === 'subject') set({ subject: next });
+    else set({ body: next });
+    // restore caret after React re-render
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + text.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const payload: any = {};
+      TEMPLATE_META.forEach((t) => (payload[t.key] = data[t.key]));
+      await api.put('/settings/email_templates', payload);
+      setMsg('Saved');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Save failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const sendTest = async () => {
+    setTestMsg(null);
+    try {
+      await api.post('/settings/email-templates/test', { key: activeKey, to: testTo });
+      setTestMsg(`Test sent to ${testTo}`);
+    } catch (e) {
+      setTestMsg(e instanceof Error ? e.message : 'Failed — is SMTP configured?');
+    }
+  };
+
+  const meta = TEMPLATE_META.find((t) => t.key === activeKey)!;
+
+  return (
+    <div className="card p-6">
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold">Email Templates</h2>
+          <p className="text-sm text-ink-soft">Edit the transactional emails and preview them with sample data.</p>
+        </div>
+        {msg && <span className="text-sm text-brand-700">{msg}</span>}
+      </div>
+
+      {/* Template chooser */}
+      <div className="mb-5 flex flex-wrap gap-2">
+        {TEMPLATE_META.map((t) => {
+          const on = data?.[t.key]?.enabled !== false;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => { setActiveKey(t.key); setTestMsg(null); }}
+              className={`rounded-lg border px-3 py-2 text-left text-sm transition ${
+                activeKey === t.key ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              <span className="block font-medium">{t.label}</span>
+              <span className="block text-xs text-ink-soft">→ {t.to} {on ? '' : '· off'}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Editor */}
+        <div className="space-y-4">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={tpl.enabled !== false} onChange={(e) => set({ enabled: e.target.checked })} />
+            Send this email
+          </label>
+          <p className="text-xs text-ink-soft">{meta.hint}</p>
+
+          <div>
+            <label className="label">Subject</label>
+            <input
+              name="subject"
+              className="input"
+              value={tpl.subject ?? ''}
+              onFocus={(e) => (focused.current = e.currentTarget)}
+              onChange={(e) => set({ subject: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="label">Body (HTML)</label>
+            <textarea
+              name="body"
+              className="input font-mono text-xs"
+              rows={12}
+              spellCheck={false}
+              value={tpl.body ?? ''}
+              onFocus={(e) => (focused.current = e.currentTarget)}
+              onChange={(e) => set({ body: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <p className="mb-1 text-xs font-semibold text-ink-soft">Insert placeholder</p>
+            <div className="flex flex-wrap gap-1.5">
+              {PLACEHOLDERS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => insert(p)}
+                  className="rounded-md bg-gray-100 px-2 py-1 font-mono text-xs text-ink-soft hover:bg-brand-100 hover:text-brand-700"
+                >
+                  {`{{${p}}}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-gray-50 p-3">
+            <p className="mb-2 text-sm font-medium">Send a test of this email</p>
+            <div className="flex flex-wrap gap-2">
+              <input className="input flex-1" placeholder="you@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
+              <button type="button" onClick={sendTest} disabled={!testTo} className="btn-outline">Send test</button>
+            </div>
+            {testMsg && <p className="mt-2 text-sm text-brand-700">{testMsg}</p>}
+            <p className="mt-2 text-xs text-ink-soft">Rendered with sample data. Requires SMTP configured in the SMTP / Email tab.</p>
+          </div>
+        </div>
+
+        {/* Preview */}
+        <div>
+          <p className="mb-2 text-xs font-semibold text-ink-soft">Preview (sample data)</p>
+          <div className="overflow-hidden rounded-lg border border-gray-200">
+            <div className="border-b border-gray-200 bg-gray-50 px-4 py-2 text-sm">
+              <span className="text-ink-soft">Subject: </span>
+              <span className="font-medium">{fillPreview(tpl.subject) || <em className="text-ink-soft">(empty)</em>}</span>
+            </div>
+            <div
+              className="max-h-[520px] overflow-auto bg-white p-4 text-sm leading-relaxed [&_p]:my-2"
+              dangerouslySetInnerHTML={{ __html: fillPreview(tpl.body) }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 flex justify-end">
+        <button onClick={save} disabled={saving} className="btn-primary">
+          {saving ? 'Saving…' : 'Save all templates'}
+        </button>
+      </div>
+    </div>
   );
 }
 

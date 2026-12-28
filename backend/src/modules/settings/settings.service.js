@@ -120,6 +120,53 @@ const DEFAULTS = {
       value_props: { enabled: true, bg_color: '', bg_image: '' },
     },
   },
+  // Editable transactional email templates. Each has an on/off switch, a
+  // subject and an HTML body; both support {{placeholder}} tokens that are
+  // filled in when the email is sent (see email.service.js).
+  email_templates: {
+    order_placed: {
+      enabled: true,
+      subject: 'We’ve received your order {{order_number}}',
+      body:
+        '<p>Hi {{customer_name}},</p>\n' +
+        '<p>Thanks for your order! We’ve received <strong>{{order_number}}</strong> and will email you again once it ships.</p>\n' +
+        '{{order_items}}\n' +
+        '<p><strong>Total: {{order_total}}</strong> &middot; Payment: {{payment_method}}</p>\n' +
+        '<p>Shipping to: {{shipping_address}}</p>\n' +
+        '<p>Questions? Reply to this email or write to {{support_email}}.</p>\n' +
+        '<p>— {{site_name}}</p>',
+    },
+    admin_new_order: {
+      enabled: true,
+      subject: 'New order {{order_number}} — {{order_total}}',
+      body:
+        '<p>A new order has come in.</p>\n' +
+        '<p><strong>{{order_number}}</strong> from {{customer_name}} ({{customer_email}})</p>\n' +
+        '{{order_items}}\n' +
+        '<p>Total: {{order_total}} &middot; Payment: {{payment_method}}</p>\n' +
+        '<p>Ship to: {{shipping_address}}</p>',
+    },
+    order_confirmed: {
+      enabled: true,
+      subject: 'Order confirmed — {{order_number}}',
+      body:
+        '<p>Hi {{customer_name}},</p>\n' +
+        '<p>Your order <strong>{{order_number}}</strong> has been confirmed. {{payment_line}}</p>\n' +
+        '{{order_items}}\n' +
+        '<p><strong>Total: {{order_total}}</strong></p>\n' +
+        '<p>Thank you for shopping with {{site_name}}!</p>',
+    },
+    order_shipped: {
+      enabled: true,
+      subject: 'Your order {{order_number}} has shipped',
+      body:
+        '<p>Hi {{customer_name}},</p>\n' +
+        '<p>Good news — your order <strong>{{order_number}}</strong> is on its way! 🚚</p>\n' +
+        '{{order_items}}\n' +
+        '<p>Shipping to: {{shipping_address}}</p>\n' +
+        '<p>— {{site_name}}</p>',
+    },
+  },
   payments: {
     // Which checkout methods customers can use.
     razorpay_enabled: true,
@@ -231,10 +278,23 @@ function normalizeHomepage(hp) {
   };
 }
 
+// Fill any missing sub-fields of each email template from the defaults, so a
+// partially-saved template still has enabled/subject/body.
+function normalizeEmailTemplates(et) {
+  const defaults = DEFAULTS.email_templates;
+  const out = {};
+  for (const key of Object.keys(defaults)) {
+    out[key] = { ...defaults[key], ...(et && et[key] ? et[key] : {}) };
+  }
+  return out;
+}
+
 async function getRaw(category) {
   const row = await db('settings').where({ category }).first();
   const merged = { ...DEFAULTS[category], ...(row ? row.data : {}) };
-  return category === 'homepage' ? normalizeHomepage(merged) : merged;
+  if (category === 'homepage') return normalizeHomepage(merged);
+  if (category === 'email_templates') return normalizeEmailTemplates(merged);
+  return merged;
 }
 
 // Full settings for a given category, including secrets (internal use only).

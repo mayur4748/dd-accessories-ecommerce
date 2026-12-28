@@ -82,6 +82,12 @@ async function createFromCart(userId, { shipping_address, billing_address, notes
     await trx('cart_items').where({ cart_id: cart.id }).del();
 
     return order;
+  }).then((order) => {
+    // Best-effort notifications once the order is committed.
+    const email = require('../email/email.service');
+    email.sendOrderPlaced(order.id).catch(() => {});
+    email.sendAdminNewOrder(order.id).catch(() => {});
+    return order;
   });
 }
 
@@ -127,6 +133,9 @@ async function updateStatus(orderId, status) {
     .update({ status, updated_at: db.fn.now() })
     .returning('*');
   if (!order) throw ApiError.notFound('Order not found');
+  if (status === 'shipped') {
+    require('../email/email.service').sendOrderShipped(order.id).catch(() => {});
+  }
   return order;
 }
 

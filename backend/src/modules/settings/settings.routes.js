@@ -57,6 +57,21 @@ router.post(
   })
 );
 
+// Send a test of one transactional template, rendered with sample data.
+router.post(
+  '/email-templates/test',
+  validate(
+    Joi.object({
+      key: Joi.string().valid('order_placed', 'admin_new_order', 'order_confirmed', 'order_shipped').required(),
+      to: Joi.string().email().required(),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    await require('../email/email.service').sendTest(req.body.key, req.body.to);
+    return ok(res, { message: `Test email sent to ${req.body.to}` });
+  })
+);
+
 // --- Active sessions (current admin user) ---
 router.get(
   '/sessions/list',
