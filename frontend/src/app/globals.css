@@ -80,3 +80,15 @@ body {
 .cms-content strong {
   @apply font-semibold text-ink;
 }
+/* Keep admin-authored media from overflowing the viewport on small screens. */
+.cms-content img,
+.cms-content video,
+.cms-content iframe {
+  @apply h-auto max-w-full rounded-lg;
+}
+.cms-content pre {
+  @apply overflow-x-auto;
+}
+.cms-content table {
+  @apply block w-full overflow-x-auto;
+}

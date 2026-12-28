@@ -59,7 +59,7 @@ export default function WishlistPage() {
                 {item.name}
               </Link>
               <span className="mt-1 text-lg font-bold">{formatCurrency(num(item.price))}</span>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <button
                   className="btn-primary flex-1"
                   disabled={busy === item.product_id || item.stock <= 0}
@@ -74,7 +74,11 @@ export default function WishlistPage() {
                 >
                   {item.stock <= 0 ? 'Sold out' : 'Add to cart'}
                 </button>
-                <button onClick={() => remove(item.product_id)} className="btn-outline" aria-label="Remove">
+                <button
+                  onClick={() => remove(item.product_id)}
+                  className="btn-outline shrink-0 sm:w-11 sm:px-0"
+                  aria-label="Remove"
+                >
                   ✕
                 </button>
               </div>

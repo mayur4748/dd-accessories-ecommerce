@@ -168,7 +168,7 @@ export default function CheckoutPage() {
   return (
     <div className="container-page py-10">
       <PageHeader title="Checkout" crumbs={[{ label: 'Cart', href: '/cart' }]}>
-        <div className="mt-4 flex items-center gap-2 text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <Step done>Cart</Step>
           <StepDivider />
           <Step active>Shipping &amp; payment</Step>

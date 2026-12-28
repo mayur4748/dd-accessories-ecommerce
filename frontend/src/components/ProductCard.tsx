@@ -77,7 +77,7 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           onClick={onWishlist}
           aria-label="Toggle wishlist"
-          className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border bg-white/90 text-base shadow-sm transition ${
+          className={`absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full border bg-white/90 text-base shadow-sm transition sm:h-9 sm:w-9 ${
             inWishlist ? 'border-brand-400 text-brand-600' : 'border-gray-200 text-gray-500'
           }`}
         >
