@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -6,6 +5,7 @@ import { api, ApiError } from '@/lib/api';
 import type { Product } from '@/lib/types';
 import { formatCurrency, num, discountPercent, formatDate } from '@/lib/format';
 import { ProductDetailActions } from '@/components/ProductDetailActions';
+import { ProductGallery } from '@/components/ProductGallery';
 
 export const revalidate = 60;
 
@@ -19,6 +19,25 @@ async function getProduct(slug: string): Promise<Product | null> {
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     return null;
+  }
+}
+
+interface Badge {
+  title: string;
+  hint: string;
+  enabled?: boolean;
+}
+
+async function getBadges(): Promise<Badge[]> {
+  try {
+    const data = await api.get<{ settings: { application?: { product_badges?: Badge[] } } }>(
+      '/settings/public',
+      { auth: false, next: { revalidate: 60 } }
+    );
+    const badges = data.settings?.application?.product_badges;
+    return Array.isArray(badges) ? badges.filter((b) => b.enabled !== false && b.title) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -40,7 +59,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const product = await getProduct(params.slug);
+  const [product, badges] = await Promise.all([getProduct(params.slug), getBadges()]);
   if (!product) notFound();
 
   const price = num(product.price);
@@ -98,24 +117,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
       <div className="grid gap-10 lg:grid-cols-2">
         {/* Gallery */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-gray-100 bg-gray-100">
-            <Image src={images[0].url} alt={images[0].alt || product.name} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" priority />
-            {off && <span className="badge absolute left-3 top-3 bg-red-500 text-white">-{off}%</span>}
-            {product.stock <= 0 && (
-              <span className="badge absolute right-3 top-3 bg-gray-800 text-white">Sold out</span>
-            )}
-          </div>
-          {images.length > 1 && (
-            <div className="mt-4 grid grid-cols-4 gap-3">
-              {images.map((img) => (
-                <div key={img.id} className="relative aspect-square cursor-pointer overflow-hidden rounded-xl border border-gray-100 bg-gray-100 transition hover:ring-2 hover:ring-brand-400">
-                  <Image src={img.url} alt={img.alt || product.name} fill sizes="120px" className="object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery images={images} productName={product.name} off={off} soldOut={product.stock <= 0} />
 
         {/* Info */}
         <div>
@@ -182,11 +184,13 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <ProductDetailActions product={product} />
 
           {/* Trust features */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Feature title="Free shipping" hint="On orders over ₹999" />
-            <Feature title="Easy returns" hint="7-day return policy" />
-            <Feature title="Secure checkout" hint="Protected payments" />
-          </div>
+          {badges.length > 0 && (
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {badges.map((b, i) => (
+                <Feature key={i} title={b.title} hint={b.hint} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
