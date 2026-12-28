@@ -10,6 +10,8 @@ interface Announcement {
   link_label: string;
   link_href: string;
   dismissible: boolean;
+  bg_color: string;
+  text_color: string;
 }
 
 // Thin bar at the very top of the storefront, managed from admin → Home page →
@@ -47,10 +49,18 @@ export function AnnouncementBar() {
   };
 
   return (
-    <div className="relative bg-brand-700 px-10 py-2 text-center text-sm font-medium text-white">
+    <div
+      style={{
+        backgroundColor: a.bg_color || undefined,
+        color: a.text_color || undefined,
+      }}
+      className={`relative px-10 py-2 text-center text-sm font-medium ${
+        a.bg_color ? '' : 'bg-brand-700'
+      } ${a.text_color ? '' : 'text-white'}`}
+    >
       <span>{a.text}</span>
       {a.link_label && a.link_href && (
-        <Link href={a.link_href} className="ml-2 underline underline-offset-2 hover:text-brand-100">
+        <Link href={a.link_href} className="ml-2 underline underline-offset-2 hover:opacity-80">
           {a.link_label}
         </Link>
       )}
@@ -58,7 +68,7 @@ export function AnnouncementBar() {
         <button
           onClick={close}
           aria-label="Dismiss announcement"
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-white/80 hover:text-white"
+          className="absolute right-3 top-1/2 -translate-y-1/2 opacity-80 hover:opacity-100"
         >
           ✕
         </button>

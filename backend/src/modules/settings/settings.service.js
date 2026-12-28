@@ -73,6 +73,8 @@ const DEFAULTS = {
       link_label: '',
       link_href: '',
       dismissible: true,
+      bg_color: '', // hex; blank = default brand colour
+      text_color: '', // hex; blank = white
     },
     // Storefront hero slider (top of the home page). One or more slides that
     // auto-rotate; see normalizeHomepage() for legacy single-hero migration.
@@ -165,6 +167,7 @@ function normalizeHomepage(hp) {
   slides = slides.map((s) => ({ ...EMPTY_SLIDE, ...s }));
   return {
     ...hp,
+    announcement: { ...DEFAULTS.homepage.announcement, ...(hp.announcement || {}) },
     hero: {
       enabled: hero.enabled !== false,
       autoplay: hero.autoplay !== false,
