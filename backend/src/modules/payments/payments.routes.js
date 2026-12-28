@@ -11,6 +11,7 @@ const service = require('./payments.service');
 const router = express.Router();
 
 const createSchema = Joi.object({ order_id: Joi.string().uuid().required() });
+const codSchema = Joi.object({ order_id: Joi.string().uuid().required() });
 const confirmSchema = Joi.object({
   razorpay_order_id: Joi.string().required(),
   razorpay_payment_id: Joi.string().allow('', null),
@@ -24,6 +25,16 @@ router.post(
   validate(createSchema),
   asyncHandler(async (req, res) =>
     ok(res, { payment: await service.createPaymentOrder(req.user.id, req.body.order_id) })
+  )
+);
+
+// Place a Cash on Delivery order (no online payment handshake).
+router.post(
+  '/cod',
+  authenticate,
+  validate(codSchema),
+  asyncHandler(async (req, res) =>
+    ok(res, { order: await service.placeCodOrder(req.user.id, req.body.order_id) })
   )
 );
 

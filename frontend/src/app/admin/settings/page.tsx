@@ -5,10 +5,11 @@ import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { MediaPicker } from '@/components/MediaPicker';
 
-type TabKey = 'general' | 'email' | 'seo' | 'notifications' | 'sessions' | 'application';
+type TabKey = 'general' | 'email' | 'seo' | 'notifications' | 'sessions' | 'application' | 'payments';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'general', label: 'General & Branding' },
+  { key: 'payments', label: 'Payments' },
   { key: 'email', label: 'SMTP / Email' },
   { key: 'seo', label: 'SEO & Meta' },
   { key: 'notifications', label: 'Notifications' },
@@ -65,6 +66,9 @@ export default function AdminSettings() {
         )}
         {active === 'application' && (
           <ApplicationTab data={settings.application} set={(k: string, v: any) => setField('application', k, v)} />
+        )}
+        {active === 'payments' && (
+          <PaymentsTab data={settings.payments} set={(k: string, v: any) => setField('payments', k, v)} />
         )}
         {active === 'sessions' && <SessionsTab />}
       </div>
@@ -138,6 +142,26 @@ function Toggle({ label, value, onChange, hint }: any) {
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${value ? 'left-[22px]' : 'left-0.5'}`} />
       </button>
     </label>
+  );
+}
+
+// Active / Inactive radio pair for enabling a payment method.
+function ActiveRadio({ label, hint, value, onChange }: any) {
+  return (
+    <div className="rounded-lg border border-gray-200 p-3">
+      <p className="text-sm font-medium">{label}</p>
+      {hint && <p className="mb-2 text-xs text-ink-soft">{hint}</p>}
+      <div className="mt-2 flex gap-5">
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="radio" checked={value === true} onChange={() => onChange(true)} className="h-4 w-4 accent-brand-600" />
+          <span className="font-medium text-green-700">Active</span>
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="radio" checked={value === false} onChange={() => onChange(false)} className="h-4 w-4 accent-gray-500" />
+          <span className="font-medium text-ink-soft">Inactive</span>
+        </label>
+      </div>
+    </div>
   );
 }
 
@@ -374,7 +398,6 @@ function ApplicationTab({ data, set }: any) {
         items_per_page: data.items_per_page,
         enable_reviews: data.enable_reviews,
         enable_wishlist: data.enable_wishlist,
-        enable_cod: data.enable_cod,
         shipping_fee: data.shipping_fee,
         free_shipping_threshold: data.free_shipping_threshold,
         tax_rate: data.tax_rate,
@@ -389,7 +412,82 @@ function ApplicationTab({ data, set }: any) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Toggle label="Enable product reviews" value={data.enable_reviews} onChange={(v: boolean) => set('enable_reviews', v)} />
         <Toggle label="Enable wishlist" value={data.enable_wishlist} onChange={(v: boolean) => set('enable_wishlist', v)} />
-        <Toggle label="Enable Cash on Delivery" value={data.enable_cod} onChange={(v: boolean) => set('enable_cod', v)} />
+      </div>
+      <p className="text-xs text-ink-soft">Payment methods and gateway keys are managed in the Payments tab.</p>
+    </SettingsForm>
+  );
+}
+
+function PaymentsTab({ data, set }: any) {
+  return (
+    <SettingsForm
+      title="Payments"
+      category="payments"
+      buildPayload={() => {
+        const p: any = {
+          razorpay_enabled: data.razorpay_enabled,
+          cod_enabled: data.cod_enabled,
+          razorpay_key_id: data.razorpay_key_id,
+        };
+        // Only send secrets when the admin typed a new value.
+        if (data.razorpay_key_secret) p.razorpay_key_secret = data.razorpay_key_secret;
+        if (data.razorpay_webhook_secret) p.razorpay_webhook_secret = data.razorpay_webhook_secret;
+        return p;
+      }}
+    >
+      <div>
+        <p className="mb-1 text-sm font-semibold">Payment methods</p>
+        <p className="mb-3 text-xs text-ink-soft">Turn each checkout method on or off. At least one should stay active.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ActiveRadio
+            label="Razorpay (online)"
+            hint="UPI, cards, netbanking."
+            value={data.razorpay_enabled !== false}
+            onChange={(v: boolean) => set('razorpay_enabled', v)}
+          />
+          <ActiveRadio
+            label="Cash on Delivery (COD)"
+            hint="Pay in cash on delivery."
+            value={Boolean(data.cod_enabled)}
+            onChange={(v: boolean) => set('cod_enabled', v)}
+          />
+        </div>
+      </div>
+
+      <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p className="text-sm font-semibold">Razorpay API keys</p>
+        <p className="mb-3 text-xs text-ink-soft">
+          From your Razorpay Dashboard → Settings → API Keys. Leave blank to use server environment variables.
+          When keys are missing, online checkout runs in demo (mock) mode.
+        </p>
+        <div className="space-y-4">
+          <Text
+            label="Key ID"
+            value={data.razorpay_key_id}
+            onChange={(v: string) => set('razorpay_key_id', v)}
+            placeholder="rzp_test_xxxxxxxxxxxxx"
+          />
+          <Text
+            label="Key Secret"
+            type="password"
+            value={data.razorpay_key_secret}
+            onChange={(v: string) => set('razorpay_key_secret', v)}
+            placeholder={data.razorpay_key_secret_set ? '•••••• (unchanged)' : ''}
+            hint={data.razorpay_key_secret_set ? 'Leave blank to keep the current secret.' : undefined}
+          />
+          <Text
+            label="Webhook Secret"
+            type="password"
+            value={data.razorpay_webhook_secret}
+            onChange={(v: string) => set('razorpay_webhook_secret', v)}
+            placeholder={data.razorpay_webhook_secret_set ? '•••••• (unchanged)' : ''}
+            hint={
+              data.razorpay_webhook_secret_set
+                ? 'Leave blank to keep the current secret.'
+                : 'Used to verify Razorpay webhook calls.'
+            }
+          />
+        </div>
       </div>
     </SettingsForm>
   );
