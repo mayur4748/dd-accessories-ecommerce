@@ -33,25 +33,73 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   next?: NextFetchRequestConfig;
 }
 
+// --- Silent access-token refresh ---------------------------------------
+// The access token is short-lived (15m). When a request comes back 401, we
+// transparently refresh it using the httpOnly refresh cookie and retry once,
+// so sessions don't break mid-use. Concurrent 401s share one refresh call.
+let refreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessToken(): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+    });
+    if (!res.ok) return null;
+    const payload = await res.json().catch(() => null);
+    const token = (payload?.data?.accessToken as string | undefined) ?? null;
+    setAccessToken(token);
+    return token;
+  } catch {
+    return null;
+  }
+}
+
+function getFreshToken(): Promise<string | null> {
+  if (!refreshPromise) {
+    refreshPromise = refreshAccessToken().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+}
+
+// Performs a fetch with the bearer token attached. On a 401 for an authed
+// request, refreshes the token once and retries. Returns the raw Response.
+async function apiFetch(path: string, init: RequestInit, auth: boolean): Promise<Response> {
+  const build = (token: string | null): RequestInit => {
+    const headers = new Headers(init.headers as HeadersInit);
+    if (auth && token) headers.set('Authorization', `Bearer ${token}`);
+    return { ...init, headers, credentials: 'include' };
+  };
+
+  let res = await fetch(`${API_URL}${path}`, build(auth ? getAccessToken() : null));
+
+  if (res.status === 401 && auth && typeof window !== 'undefined') {
+    const token = await getFreshToken();
+    if (token) {
+      res = await fetch(`${API_URL}${path}`, build(token));
+    } else {
+      setAccessToken(null);
+    }
+  }
+
+  return res;
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, auth = true, headers, ...rest } = options;
 
-  const finalHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(headers as Record<string, string>),
-  };
-
-  if (auth) {
-    const token = getAccessToken();
-    if (token) finalHeaders.Authorization = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`${API_URL}${path}`, {
-    ...rest,
-    headers: finalHeaders,
-    credentials: 'include',
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const res = await apiFetch(
+    path,
+    {
+      ...rest,
+      headers: { 'Content-Type': 'application/json', ...(headers as Record<string, string>) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    },
+    auth
+  );
 
   let payload: any = null;
   const text = await res.text();
@@ -77,20 +125,17 @@ async function requestWithMeta<T>(
   options: RequestOptions = {}
 ): Promise<{ data: T; meta: any }> {
   const { body, auth = true, headers, ...rest } = options;
-  const finalHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(headers as Record<string, string>),
-  };
-  if (auth) {
-    const token = getAccessToken();
-    if (token) finalHeaders.Authorization = `Bearer ${token}`;
-  }
-  const res = await fetch(`${API_URL}${path}`, {
-    ...rest,
-    headers: finalHeaders,
-    credentials: 'include',
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+
+  const res = await apiFetch(
+    path,
+    {
+      ...rest,
+      headers: { 'Content-Type': 'application/json', ...(headers as Record<string, string>) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    },
+    auth
+  );
+
   const payload = await res.json().catch(() => null);
   if (!res.ok) {
     throw new ApiError(res.status, payload?.error?.message || 'Request failed', payload?.error?.details);
@@ -100,16 +145,7 @@ async function requestWithMeta<T>(
 
 // Multipart upload — do NOT set Content-Type (the browser adds the boundary).
 async function upload<T>(path: string, formData: FormData): Promise<T> {
-  const headers: Record<string, string> = {};
-  const token = getAccessToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(`${API_URL}${path}`, {
-    method: 'POST',
-    headers,
-    credentials: 'include',
-    body: formData,
-  });
+  const res = await apiFetch(path, { method: 'POST', headers: {}, body: formData }, true);
   const payload = await res.json().catch(() => null);
   if (!res.ok) {
     throw new ApiError(res.status, payload?.error?.message || 'Upload failed', payload?.error?.details);
