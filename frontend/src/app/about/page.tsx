@@ -1,85 +1,45 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { api, ApiError } from '@/lib/api';
+import type { Page } from '@/lib/types';
 import { PageHeader } from '@/components/PageHeader';
 
-export const metadata: Metadata = {
-  title: 'About Us',
-  description:
-    'Learn about DD Accessories — our story, our mission, and why thousands trust us for premium lifestyle accessories.',
-};
+export const revalidate = 60;
 
-const VALUES = [
-  { icon: '✨', title: 'Curated quality', text: 'Every product is hand-picked and quality-checked before it reaches you.' },
-  { icon: '💛', title: 'Customer first', text: 'Friendly support, easy returns, and a shopping experience built around you.' },
-  { icon: '🌿', title: 'Honest pricing', text: 'Premium accessories at fair prices — no inflated markups, ever.' },
-  { icon: '🚚', title: 'Fast delivery', text: 'Quick, reliable shipping with free delivery on orders over ₹999.' },
-];
+// The About page content is managed from the CMS (admin → Pages, slug "about").
+async function getAbout(): Promise<Page | null> {
+  try {
+    const data = await api.get<{ page: Page }>('/pages/about', {
+      auth: false,
+      next: { revalidate: 60 },
+    });
+    return data.page;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    return null;
+  }
+}
 
-export default function AboutPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getAbout();
+  if (!page) return { title: 'About Us' };
+  return {
+    title: page.meta_title || page.title,
+    description: page.meta_description || undefined,
+  };
+}
+
+export default async function AboutPage() {
+  const page = await getAbout();
+  if (!page) notFound();
+
   return (
-    <div>
-      <div className="container-page pt-10">
-        <PageHeader title="About DD Accessories" />
-      </div>
-
-      {/* Story */}
-      <section className="container-page grid gap-10 pb-14 lg:grid-cols-2 lg:items-center">
-        <div>
-          <h2 className="text-2xl font-bold">Our story</h2>
-          <p className="mt-4 text-ink-soft">
-            DD Accessories started with a simple idea: great accessories shouldn&apos;t cost a fortune or
-            compromise on quality. What began as a small collection has grown into a trusted destination
-            for thousands of customers who care about craftsmanship and style.
-          </p>
-          <p className="mt-4 text-ink-soft">
-            Today we offer a carefully curated catalog across watches, bags &amp; wallets, sunglasses,
-            jewellery, belts, and phone accessories — each chosen to blend durability with timeless design.
-          </p>
-          <Link href="/products" className="btn-primary mt-6 inline-flex">
-            Explore the collection
-          </Link>
-        </div>
-        <div className="grid grid-cols-3 gap-4 text-center">
-          {[
-            ['10k+', 'Happy customers'],
-            ['6', 'Categories'],
-            ['4.8★', 'Average rating'],
-            ['7-day', 'Easy returns'],
-            ['100%', 'Secure checkout'],
-            ['₹999+', 'Free shipping'],
-          ].map(([stat, label]) => (
-            <div key={label} className="card p-5">
-              <p className="text-2xl font-extrabold text-brand-700">{stat}</p>
-              <p className="mt-1 text-xs text-ink-soft">{label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="bg-white">
-        <div className="container-page py-14">
-          <h2 className="text-center text-2xl font-bold">What we stand for</h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map((v) => (
-              <div key={v.title} className="card p-6">
-                <p className="text-3xl">{v.icon}</p>
-                <h3 className="mt-3 font-semibold">{v.title}</h3>
-                <p className="mt-1 text-sm text-ink-soft">{v.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="container-page py-14 text-center">
-        <h2 className="text-2xl font-bold">Have a question?</h2>
-        <p className="mt-2 text-ink-soft">We&apos;d love to hear from you.</p>
-        <Link href="/contact" className="btn-outline mt-6 inline-flex">
-          Contact us
-        </Link>
-      </section>
+    <div className="container-page py-10">
+      <PageHeader title={page.title} />
+      <article
+        className="cms-content mx-auto max-w-3xl space-y-4 leading-relaxed text-ink-soft"
+        dangerouslySetInnerHTML={{ __html: page.content }}
+      />
     </div>
   );
 }

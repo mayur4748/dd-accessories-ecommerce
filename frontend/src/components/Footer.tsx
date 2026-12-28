@@ -16,7 +16,8 @@ export function Footer() {
   useEffect(() => {
     api
       .get<{ pages: FooterPage[] }>('/pages', { auth: false })
-      .then((d) => setPages(d.pages || []))
+      // "about" is linked separately under Company, so keep it out of this list.
+      .then((d) => setPages((d.pages || []).filter((p) => p.slug !== 'about')))
       .catch(() => setPages([]));
   }, []);
 

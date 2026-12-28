@@ -4,6 +4,32 @@
 
 const PAGES = [
   {
+    slug: 'about',
+    title: 'About DD Accessories',
+    meta_title: 'About Us — DD Accessories',
+    meta_description:
+      'Learn about DD Accessories — our story, our mission, and why thousands trust us for premium lifestyle accessories.',
+    sort_order: 0,
+    content: `<p>DD Accessories started with a simple idea: great accessories shouldn't cost a fortune or compromise on quality. What began as a small collection has grown into a trusted destination for thousands of customers who care about craftsmanship and style.</p>
+<p>Today we offer a carefully curated catalog across watches, bags &amp; wallets, sunglasses, jewellery, belts, and phone accessories — each chosen to blend durability with timeless design.</p>
+<h2>What we stand for</h2>
+<ul>
+<li><strong>Curated quality</strong> — every product is hand-picked and quality-checked before it reaches you.</li>
+<li><strong>Customer first</strong> — friendly support, easy returns, and a shopping experience built around you.</li>
+<li><strong>Honest pricing</strong> — premium accessories at fair prices, with no inflated markups.</li>
+<li><strong>Fast delivery</strong> — quick, reliable shipping with free delivery on orders over ₹999.</li>
+</ul>
+<h2>By the numbers</h2>
+<ul>
+<li>10k+ happy customers</li>
+<li>6 curated categories</li>
+<li>4.8★ average rating</li>
+<li>7-day easy returns</li>
+</ul>
+<h2>Have a question?</h2>
+<p>We'd love to hear from you. Visit our <a href="/contact">Contact page</a> and our team will get back to you shortly.</p>`,
+  },
+  {
     slug: 'privacy-policy',
     title: 'Privacy Policy',
     meta_title: 'Privacy Policy — DD Accessories',
