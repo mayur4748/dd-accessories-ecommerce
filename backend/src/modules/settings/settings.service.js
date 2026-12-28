@@ -74,18 +74,35 @@ const DEFAULTS = {
       link_href: '',
       dismissible: true,
     },
-    // Storefront hero banner (top of the home page).
+    // Storefront hero slider (top of the home page). One or more slides that
+    // auto-rotate; see normalizeHomepage() for legacy single-hero migration.
     hero: {
       enabled: true,
-      badge: 'New season · 2026',
-      heading: 'Accessories that complete your style.',
-      subheading:
-        'Discover curated watches, bags, sunglasses, and jewellery. Premium quality, honest prices, secure checkout.',
-      primary_label: 'Shop now',
-      primary_href: '/products',
-      secondary_label: 'View featured',
-      secondary_href: '/products?featured=true',
-      image_url: 'https://picsum.photos/seed/dd-hero/900/700',
+      autoplay: true,
+      interval: 5, // seconds between slides
+      slides: [
+        {
+          badge: 'New season · 2026',
+          heading: 'Accessories that complete your style.',
+          subheading:
+            'Discover curated watches, bags, sunglasses, and jewellery. Premium quality, honest prices, secure checkout.',
+          primary_label: 'Shop now',
+          primary_href: '/products',
+          secondary_label: 'View featured',
+          secondary_href: '/products?featured=true',
+          image_url: 'https://picsum.photos/seed/dd-hero/900/700',
+        },
+        {
+          badge: 'Free shipping',
+          heading: 'Premium looks, honest prices.',
+          subheading: 'Free delivery on orders over ₹999, with easy 7-day returns on everything.',
+          primary_label: 'Shop best value',
+          primary_href: '/products?sort=price_asc',
+          secondary_label: '',
+          secondary_href: '',
+          image_url: 'https://picsum.photos/seed/dd-hero-2/900/700',
+        },
+      ],
     },
     // Which home-page sections are shown.
     sections: {
@@ -112,9 +129,53 @@ const SECRET_KEYS = {
   payments: ['razorpay_key_secret', 'razorpay_webhook_secret'],
 };
 
+const EMPTY_SLIDE = {
+  badge: '',
+  heading: '',
+  subheading: '',
+  primary_label: '',
+  primary_href: '',
+  secondary_label: '',
+  secondary_href: '',
+  image_url: '',
+};
+
+// Ensures homepage.hero always uses the slider shape, migrating the legacy
+// single-slide hero ({ heading, image_url, … }) into a one-item slides array.
+function normalizeHomepage(hp) {
+  const hero = hp.hero || {};
+  let slides = Array.isArray(hero.slides) ? hero.slides : null;
+  if (!slides) {
+    slides = [
+      {
+        ...EMPTY_SLIDE,
+        badge: hero.badge || '',
+        heading: hero.heading || '',
+        subheading: hero.subheading || '',
+        primary_label: hero.primary_label || '',
+        primary_href: hero.primary_href || '',
+        secondary_label: hero.secondary_label || '',
+        secondary_href: hero.secondary_href || '',
+        image_url: hero.image_url || '',
+      },
+    ];
+  }
+  slides = slides.map((s) => ({ ...EMPTY_SLIDE, ...s }));
+  return {
+    ...hp,
+    hero: {
+      enabled: hero.enabled !== false,
+      autoplay: hero.autoplay !== false,
+      interval: Number(hero.interval) > 0 ? Number(hero.interval) : 5,
+      slides,
+    },
+  };
+}
+
 async function getRaw(category) {
   const row = await db('settings').where({ category }).first();
-  return { ...DEFAULTS[category], ...(row ? row.data : {}) };
+  const merged = { ...DEFAULTS[category], ...(row ? row.data : {}) };
+  return category === 'homepage' ? normalizeHomepage(merged) : merged;
 }
 
 // Full settings for a given category, including secrets (internal use only).
