@@ -65,6 +65,28 @@ const DEFAULTS = {
       { title: 'Secure checkout', hint: 'Protected payments', enabled: true },
     ],
   },
+  homepage: {
+    // Storefront hero banner (top of the home page).
+    hero: {
+      enabled: true,
+      badge: 'New season · 2026',
+      heading: 'Accessories that complete your style.',
+      subheading:
+        'Discover curated watches, bags, sunglasses, and jewellery. Premium quality, honest prices, secure checkout.',
+      primary_label: 'Shop now',
+      primary_href: '/products',
+      secondary_label: 'View featured',
+      secondary_href: '/products?featured=true',
+      image_url: 'https://picsum.photos/seed/dd-hero/900/700',
+    },
+    // Which home-page sections are shown.
+    sections: {
+      categories: true,
+      featured: true,
+      new_arrivals: true,
+      value_props: true,
+    },
+  },
   payments: {
     // Which checkout methods customers can use.
     razorpay_enabled: true,
@@ -114,13 +136,18 @@ async function getAllMasked() {
 
 // Public, non-sensitive subset for the storefront.
 async function getPublic() {
-  const [general, seo, application, payments] = await Promise.all([
+  const [general, seo, application, payments, homepage] = await Promise.all([
     getRaw('general'),
     getRaw('seo'),
     getRaw('application'),
     getRaw('payments'),
+    getRaw('homepage'),
   ]);
   return {
+    homepage: {
+      hero: homepage.hero,
+      sections: homepage.sections,
+    },
     general: {
       site_name: general.site_name,
       tagline: general.tagline,
