@@ -3,11 +3,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '@/lib/api';
 import type { Category } from '@/lib/types';
+import { MediaPicker } from '@/components/MediaPicker';
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState<{ id?: string; name: string; description: string; image_url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const load = useCallback(async () => {
     const c = await api.get<{ categories: Category[] }>('/categories?all=true');
@@ -80,8 +82,37 @@ export default function AdminCategories() {
               <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             </div>
             <div>
-              <label className="label">Image URL</label>
-              <input className="input" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              <label className="label">Image</label>
+              <div className="flex items-center gap-3">
+                {form.image_url ? (
+                  <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={form.image_url} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, image_url: '' })}
+                      className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                      aria-label="Remove image"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                    className="flex h-20 w-20 flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-xs text-ink-soft hover:border-brand-400 hover:text-brand-600"
+                  >
+                    <span className="text-xl leading-none">+</span>
+                    Media
+                  </button>
+                )}
+                {form.image_url && (
+                  <button type="button" onClick={() => setPickerOpen(true)} className="btn-outline">
+                    Change
+                  </button>
+                )}
+              </div>
             </div>
             <div>
               <label className="label">Description</label>
@@ -93,6 +124,13 @@ export default function AdminCategories() {
             </div>
           </form>
         </div>
+      )}
+
+      {form && pickerOpen && (
+        <MediaPicker
+          onClose={() => setPickerOpen(false)}
+          onSelect={(urls) => setForm((f) => (f ? { ...f, image_url: urls[0] } : f))}
+        />
       )}
     </div>
   );

@@ -5,12 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/store/auth';
 
-type IconName = 'dashboard' | 'products' | 'categories' | 'orders' | 'users';
+type IconName = 'dashboard' | 'products' | 'categories' | 'orders' | 'users' | 'media';
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: '/admin', label: 'Dashboard', icon: 'dashboard' },
   { href: '/admin/products', label: 'Products', icon: 'products' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+  { href: '/admin/media', label: 'Media', icon: 'media' },
   { href: '/admin/orders', label: 'Orders', icon: 'orders' },
   { href: '/admin/users', label: 'Users', icon: 'users' },
 ];
@@ -21,6 +22,7 @@ const ICONS: Record<IconName, JSX.Element> = {
   categories: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h10" />,
   orders: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />,
   users: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4z" />,
+  media: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 12l4-5 3 3 2-2 3 4M9 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />,
 };
 
 function Icon({ name }: { name: IconName }) {
@@ -51,7 +53,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!user || user.role !== 'admin') return null;
 
-  const current = NAV.find((n) => n.href === pathname) || (pathname.startsWith('/admin/orders') ? NAV[3] : null);
+  // Exact match first, then the deepest nav item whose path prefixes the route
+  // (so /admin/orders/:id still shows "Orders").
+  const current =
+    NAV.find((n) => n.href === pathname) ||
+    [...NAV]
+      .filter((n) => n.href !== '/admin' && pathname.startsWith(n.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
   const pageTitle = current?.label || 'Admin';
 
   const SidebarContent = (

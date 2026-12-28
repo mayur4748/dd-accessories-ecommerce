@@ -130,6 +130,16 @@ export interface Order {
   payment?: { status: string } | null;
 }
 
+export interface MediaItem {
+  id: string;
+  filename: string;
+  original_name?: string | null;
+  url: string;
+  mime_type?: string | null;
+  size: number;
+  created_at: string;
+}
+
 export interface Paginated<T> {
   items: T[];
   meta: { total: number; page: number; limit: number; totalPages?: number };

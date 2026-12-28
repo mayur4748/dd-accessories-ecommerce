@@ -1,5 +1,6 @@
 'use strict';
 
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -15,7 +16,16 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 const app = express();
 
 app.set('trust proxy', 1);
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+// Serve uploaded media files (images) with long-lived caching.
+app.use(
+  '/uploads',
+  express.static(path.resolve(__dirname, '../uploads'), {
+    maxAge: '7d',
+    setHeaders: (res) => res.set('Access-Control-Allow-Origin', '*'),
+  })
+);
 app.use(
   cors({
     origin: env.clientUrl,

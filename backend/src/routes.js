@@ -11,6 +11,7 @@ const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
 const orderRoutes = require('./modules/orders/orders.routes');
 const paymentRoutes = require('./modules/payments/payments.routes');
 const reviewRoutes = require('./modules/reviews/reviews.routes');
+const mediaRoutes = require('./modules/media/media.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 
 const router = express.Router();
@@ -24,6 +25,7 @@ router.use('/wishlist', wishlistRoutes);
 router.use('/orders', orderRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/reviews', reviewRoutes);
+router.use('/media', mediaRoutes);
 router.use('/admin', adminRoutes);
 
 module.exports = router;

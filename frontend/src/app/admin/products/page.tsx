@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 import { formatCurrency, num } from '@/lib/format';
+import { MediaPicker } from '@/components/MediaPicker';
 
 interface FormState {
   id?: string;
@@ -16,7 +17,7 @@ interface FormState {
   description: string;
   is_featured: boolean;
   is_active: boolean;
-  image_url: string;
+  images: string[];
 }
 
 const EMPTY: FormState = {
@@ -29,7 +30,7 @@ const EMPTY: FormState = {
   description: '',
   is_featured: false,
   is_active: true,
-  image_url: '',
+  images: [],
 };
 
 export default function AdminProducts() {
@@ -37,6 +38,7 @@ export default function AdminProducts() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [p, c] = await Promise.all([
@@ -69,7 +71,7 @@ export default function AdminProducts() {
       description: p.description || '',
       is_featured: p.is_featured,
       is_active: p.is_active,
-      image_url: p.primary_image || p.images?.[0]?.url || '',
+      images: (p.images && p.images.length ? p.images.map((i) => i.url) : p.primary_image ? [p.primary_image] : []),
     });
   };
 
@@ -88,9 +90,13 @@ export default function AdminProducts() {
       is_featured: form.is_featured,
       is_active: form.is_active,
     };
-    if (form.image_url) {
-      payload.images = [{ url: form.image_url, alt: form.name, is_primary: true, sort_order: 0 }];
-    }
+    // Always send images so removals persist; first image is the primary.
+    payload.images = form.images.map((url, i) => ({
+      url,
+      alt: form.name,
+      is_primary: i === 0,
+      sort_order: i,
+    }));
     try {
       if (form.id) await api.patch(`/products/${form.id}`, payload);
       else await api.post('/products', payload);
@@ -182,8 +188,35 @@ export default function AdminProducts() {
               <input className="input" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
             </div>
             <div>
-              <label className="label">Image URL</label>
-              <input className="input" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://…" />
+              <label className="label">Images</label>
+              <div className="flex flex-wrap gap-2">
+                {form.images.map((url, i) => (
+                  <div key={url} className="relative h-20 w-20 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="h-full w-full object-cover" />
+                    {i === 0 && (
+                      <span className="absolute left-0 top-0 bg-brand-600 px-1 text-[9px] font-semibold text-white">Main</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, images: form.images.filter((u) => u !== url) })}
+                      className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                      aria-label="Remove image"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="flex h-20 w-20 flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-xs text-ink-soft hover:border-brand-400 hover:text-brand-600"
+                >
+                  <span className="text-xl leading-none">+</span>
+                  Media
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-ink-soft">First image is the main thumbnail.</p>
             </div>
             <div>
               <label className="label">Description</label>
@@ -203,6 +236,16 @@ export default function AdminProducts() {
             </div>
           </form>
         </div>
+      )}
+
+      {form && pickerOpen && (
+        <MediaPicker
+          multiple
+          onClose={() => setPickerOpen(false)}
+          onSelect={(urls) =>
+            setForm((f) => (f ? { ...f, images: Array.from(new Set([...f.images, ...urls])) } : f))
+          }
+        />
       )}
     </div>
   );

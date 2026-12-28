@@ -98,10 +98,30 @@ async function requestWithMeta<T>(
   return { data: payload?.data as T, meta: payload?.meta };
 }
 
+// Multipart upload — do NOT set Content-Type (the browser adds the boundary).
+async function upload<T>(path: string, formData: FormData): Promise<T> {
+  const headers: Record<string, string> = {};
+  const token = getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    body: formData,
+  });
+  const payload = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new ApiError(res.status, payload?.error?.message || 'Upload failed', payload?.error?.details);
+  }
+  return payload?.data as T;
+}
+
 export const api = {
   get: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: 'GET' }),
   getWithMeta: <T>(path: string, options?: RequestOptions) =>
     requestWithMeta<T>(path, { ...options, method: 'GET' }),
+  upload,
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'POST', body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>

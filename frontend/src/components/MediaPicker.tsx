@@ -1,0 +1,193 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api } from '@/lib/api';
+import type { MediaItem } from '@/lib/types';
+
+interface Props {
+  multiple?: boolean;
+  onClose: () => void;
+  onSelect: (urls: string[]) => void;
+}
+
+type Tab = 'library' | 'upload';
+
+export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
+  const [tab, setTab] = useState<Tab>('library');
+  const [media, setMedia] = useState<MediaItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const loadLibrary = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.getWithMeta<{ media: MediaItem[] }>('/media?limit=60');
+      setMedia(data.media);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load media');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadLibrary();
+  }, [loadLibrary]);
+
+  const toggle = (url: string) => {
+    setSelected((cur) => {
+      if (cur.includes(url)) return cur.filter((u) => u !== url);
+      return multiple ? [...cur, url] : [url];
+    });
+  };
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || !files.length) return;
+    setError(null);
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      Array.from(files).forEach((f) => fd.append('files', f));
+      const data = await api.upload<{ media: MediaItem[] }>('/media/upload', fd);
+      const urls = data.media.map((m) => m.url);
+      await loadLibrary();
+      setSelected((cur) => (multiple ? [...cur, ...urls] : [urls[0]]));
+      setTab('library');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const confirmSelection = () => {
+    if (!selected.length) return;
+    onSelect(selected);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+        {/* Header + tabs */}
+        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
+          <h2 className="text-lg font-bold">Media</h2>
+          <button onClick={onClose} aria-label="Close" className="btn-ghost text-xl leading-none">
+            ✕
+          </button>
+        </div>
+        <div className="flex gap-1 border-b border-gray-100 px-5">
+          {(['library', 'upload'] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium ${
+                tab === t ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-soft hover:text-ink'
+              }`}
+            >
+              {t === 'library' ? 'Media Library' : 'Upload new'}
+            </button>
+          ))}
+        </div>
+
+        {error && <div className="mx-5 mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-5">
+          {tab === 'library' ? (
+            loading ? (
+              <p className="py-12 text-center text-ink-soft">Loading…</p>
+            ) : media.length === 0 ? (
+              <div className="py-12 text-center text-ink-soft">
+                No media yet.{' '}
+                <button onClick={() => setTab('upload')} className="font-medium text-brand-700 hover:underline">
+                  Upload your first image
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                {media.map((m) => {
+                  const isSel = selected.includes(m.url);
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => toggle(m.url)}
+                      className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-gray-100 ${
+                        isSel ? 'border-brand-600 ring-2 ring-brand-200' : 'border-transparent hover:border-gray-300'
+                      }`}
+                      title={m.original_name || m.filename}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.url} alt={m.original_name || ''} className="h-full w-full object-cover" />
+                      {isSel && (
+                        <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-xs text-white">
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )
+          ) : (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                handleFiles(e.dataTransfer.files);
+              }}
+              className={`flex min-h-[260px] flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center ${
+                dragOver ? 'border-brand-500 bg-brand-50' : 'border-gray-300'
+              }`}
+            >
+              <p className="text-4xl">🖼️</p>
+              <p className="mt-3 font-medium">Drag &amp; drop images here</p>
+              <p className="text-sm text-ink-soft">PNG, JPG, WEBP, GIF or SVG · up to 5MB each</p>
+              <button
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="btn-primary mt-4"
+              >
+                {uploading ? 'Uploading…' : 'Select files'}
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                multiple={multiple}
+                className="hidden"
+                onChange={(e) => handleFiles(e.target.files)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
+          <span className="text-sm text-ink-soft">
+            {selected.length > 0 ? `${selected.length} selected` : multiple ? 'Select one or more images' : 'Select an image'}
+          </span>
+          <div className="flex gap-2">
+            <button onClick={onClose} className="btn-outline">
+              Cancel
+            </button>
+            <button onClick={confirmSelection} disabled={!selected.length} className="btn-primary">
+              Insert {multiple && selected.length > 1 ? `${selected.length} images` : 'image'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
