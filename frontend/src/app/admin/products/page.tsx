@@ -109,8 +109,7 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Products</h1>
+      <div className="mb-6 flex items-center justify-end">
         <button onClick={openCreate} className="btn-primary">+ New product</button>
       </div>
 

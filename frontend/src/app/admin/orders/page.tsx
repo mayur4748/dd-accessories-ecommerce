@@ -20,8 +20,7 @@ export default function AdminOrders() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Orders</h1>
+      <div className="mb-6 flex items-center justify-end">
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="input w-auto">
           {STATUSES.map((s) => (
             <option key={s} value={s}>{s === '' ? 'All statuses' : s}</option>

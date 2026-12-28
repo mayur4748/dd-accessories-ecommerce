@@ -28,7 +28,6 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Users</h1>
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-gray-100 text-ink-soft">

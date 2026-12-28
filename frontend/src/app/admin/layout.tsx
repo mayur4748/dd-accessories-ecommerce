@@ -2,21 +2,41 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/store/auth';
 
-const NAV = [
-  { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/products', label: 'Products' },
-  { href: '/admin/categories', label: 'Categories' },
-  { href: '/admin/orders', label: 'Orders' },
-  { href: '/admin/users', label: 'Users' },
+type IconName = 'dashboard' | 'products' | 'categories' | 'orders' | 'users';
+
+const NAV: { href: string; label: string; icon: IconName }[] = [
+  { href: '/admin', label: 'Dashboard', icon: 'dashboard' },
+  { href: '/admin/products', label: 'Products', icon: 'products' },
+  { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+  { href: '/admin/orders', label: 'Orders', icon: 'orders' },
+  { href: '/admin/users', label: 'Users', icon: 'users' },
 ];
+
+const ICONS: Record<IconName, JSX.Element> = {
+  dashboard: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12l9-9 9 9M5 10v10h14V10" />,
+  products: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />,
+  categories: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h10" />,
+  orders: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />,
+  users: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4z" />,
+};
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, initialized } = useAuth();
+  const { user, initialized, logout } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!initialized) return;
@@ -24,31 +44,119 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     else if (user.role !== 'admin') router.push('/');
   }, [initialized, user, router]);
 
+  // Close the mobile drawer whenever the route changes.
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
   if (!user || user.role !== 'admin') return null;
 
-  return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[200px_1fr]">
-        <aside className="card h-fit p-3">
-          <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">Admin</p>
-          <nav className="space-y-1">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`block rounded-lg px-3 py-2 text-sm ${
-                  pathname === item.href ? 'bg-brand-600 font-medium text-white' : 'hover:bg-gray-50'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/" className="mt-2 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-gray-50">
-              ← Back to store
+  const current = NAV.find((n) => n.href === pathname) || (pathname.startsWith('/admin/orders') ? NAV[3] : null);
+  const pageTitle = current?.label || 'Admin';
+
+  const SidebarContent = (
+    <div className="flex h-full flex-col">
+      <Link href="/admin" className="flex items-center gap-2 px-5 py-5 text-lg font-extrabold text-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600">DD</span>
+        <span>Admin</span>
+      </Link>
+
+      <nav className="flex-1 space-y-1 px-3 py-2">
+        {NAV.map((item) => {
+          const active = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                active ? 'bg-brand-600 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <Icon name={item.icon} />
+              {item.label}
             </Link>
-          </nav>
-        </aside>
-        <section>{children}</section>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-white/10 p-3">
+        <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white">
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to store
+        </Link>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 hidden w-64 bg-ink lg:block">{SidebarContent}</aside>
+
+      {/* Mobile drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-64 bg-ink">{SidebarContent}</aside>
+        </div>
+      )}
+
+      {/* Main column */}
+      <div className="flex min-h-screen flex-1 flex-col lg:pl-64">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-gray-200 bg-white px-4 sm:px-6">
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="btn-ghost -ml-2 lg:hidden"
+            aria-label="Open menu"
+          >
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <h1 className="text-lg font-bold">{pageTitle}</h1>
+
+          <div className="relative ml-auto">
+            <button onClick={() => setMenuOpen((o) => !o)} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm hover:bg-gray-50">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline">{user.name}</span>
+              <svg className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            {menuOpen && (
+              <div
+                className="absolute right-0 mt-2 w-52 overflow-hidden rounded-lg border border-gray-100 bg-white shadow-card"
+                onMouseLeave={() => setMenuOpen(false)}
+              >
+                <div className="border-b border-gray-100 px-4 py-3">
+                  <p className="text-sm font-semibold">{user.name}</p>
+                  <p className="truncate text-xs text-ink-soft">{user.email}</p>
+                </div>
+                <Link href="/dashboard" className="block px-4 py-2.5 text-sm hover:bg-gray-50" onClick={() => setMenuOpen(false)}>
+                  Customer view
+                </Link>
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    logout();
+                    router.push('/');
+                  }}
+                  className="block w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-gray-50"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );
