@@ -3,19 +3,15 @@ import Image from 'next/image';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
+import { HeroSlider, type HeroSlide } from '@/components/HeroSlider';
 
 export const revalidate = 60;
 
 interface Hero {
   enabled: boolean;
-  badge: string;
-  heading: string;
-  subheading: string;
-  primary_label: string;
-  primary_href: string;
-  secondary_label: string;
-  secondary_href: string;
-  image_url: string;
+  autoplay: boolean;
+  interval: number;
+  slides: HeroSlide[];
 }
 interface Sections {
   categories: boolean;
@@ -58,46 +54,9 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Hero */}
-      {(!hero || hero.enabled) && (
-        <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 text-white">
-          <div className="container-page grid items-center gap-8 py-16 lg:grid-cols-2 lg:py-24">
-            <div>
-              {hero?.badge && <span className="badge bg-white/20 text-white">{hero.badge}</span>}
-              <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">
-                {hero?.heading || 'Accessories that complete your style.'}
-              </h1>
-              <p className="mt-4 max-w-md text-brand-100">
-                {hero?.subheading ||
-                  'Discover curated watches, bags, sunglasses, and jewellery. Premium quality, honest prices, secure checkout.'}
-              </p>
-              <div className="mt-8 flex gap-3">
-                {(hero?.primary_label ?? 'Shop now') && (
-                  <Link href={hero?.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
-                    {hero?.primary_label || 'Shop now'}
-                  </Link>
-                )}
-                {(hero?.secondary_label ?? 'View featured') && (
-                  <Link
-                    href={hero?.secondary_href || '/products?featured=true'}
-                    className="btn border border-white/40 text-white hover:bg-white/10"
-                  >
-                    {hero?.secondary_label || 'View featured'}
-                  </Link>
-                )}
-              </div>
-            </div>
-            <div className="relative hidden h-80 lg:block">
-              <Image
-                src={hero?.image_url || 'https://picsum.photos/seed/dd-hero/900/700'}
-                alt="DD Accessories collection"
-                fill
-                className="rounded-2xl object-cover shadow-2xl"
-                priority
-              />
-            </div>
-          </div>
-        </section>
+      {/* Hero slider */}
+      {hero?.enabled && hero.slides?.length > 0 && (
+        <HeroSlider slides={hero.slides} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 
       {/* Categories */}

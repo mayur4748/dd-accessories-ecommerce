@@ -12,8 +12,7 @@ interface Announcement {
   dismissible: boolean;
 }
 
-interface Hero {
-  enabled: boolean;
+interface Slide {
   badge: string;
   heading: string;
   subheading: string;
@@ -23,6 +22,24 @@ interface Hero {
   secondary_href: string;
   image_url: string;
 }
+
+interface Hero {
+  enabled: boolean;
+  autoplay: boolean;
+  interval: number;
+  slides: Slide[];
+}
+
+const EMPTY_SLIDE: Slide = {
+  badge: '',
+  heading: '',
+  subheading: '',
+  primary_label: '',
+  primary_href: '',
+  secondary_label: '',
+  secondary_href: '',
+  image_url: '',
+};
 
 interface Sections {
   categories: boolean;
@@ -41,14 +58,14 @@ type TabKey = 'announcement' | 'hero' | 'sections';
 
 const TABS: { key: TabKey; label: string; hint: string }[] = [
   { key: 'announcement', label: 'Announcement bar', hint: 'Thin bar at the very top' },
-  { key: 'hero', label: 'Hero banner', hint: 'Top banner of the home page' },
+  { key: 'hero', label: 'Hero slider', hint: 'Rotating banner slides' },
   { key: 'sections', label: 'Sections', hint: 'Show or hide home-page blocks' },
 ];
 
 export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerSlide, setPickerSlide] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -66,6 +83,18 @@ export default function AdminHomePage() {
   const setAnnouncement = (patch: Partial<Announcement>) =>
     setData({ ...data, announcement: { ...data.announcement, ...patch } });
   const setHero = (patch: Partial<Hero>) => setData({ ...data, hero: { ...data.hero, ...patch } });
+  const setSlide = (idx: number, patch: Partial<Slide>) =>
+    setHero({ slides: data.hero.slides.map((s, i) => (i === idx ? { ...s, ...patch } : s)) });
+  const addSlide = () => setHero({ slides: [...data.hero.slides, { ...EMPTY_SLIDE }] });
+  const removeSlide = (idx: number) =>
+    setHero({ slides: data.hero.slides.filter((_, i) => i !== idx) });
+  const moveSlide = (idx: number, dir: -1 | 1) => {
+    const slides = [...data.hero.slides];
+    const j = idx + dir;
+    if (j < 0 || j >= slides.length) return;
+    [slides[idx], slides[j]] = [slides[j], slides[idx]];
+    setHero({ slides });
+  };
   const setSections = (patch: Partial<Sections>) =>
     setData({ ...data, sections: { ...data.sections, ...patch } });
 
@@ -210,96 +239,152 @@ export default function AdminHomePage() {
               e.preventDefault();
               save({ hero: data.hero });
             }}
-            className="card space-y-4 p-6"
+            className="space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">Hero banner</h2>
-              <label className="flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={data.hero.enabled}
-                  onChange={(e) => setHero({ enabled: e.target.checked })}
-                />
-                Show banner
-              </label>
-            </div>
-
-            <div>
-              <label className="label">Badge</label>
-              <input className="input" value={data.hero.badge} onChange={(e) => setHero({ badge: e.target.value })} placeholder="e.g. New season · 2026" />
-            </div>
-            <div>
-              <label className="label">Heading</label>
-              <input className="input" value={data.hero.heading} onChange={(e) => setHero({ heading: e.target.value })} required />
-            </div>
-            <div>
-              <label className="label">Subheading</label>
-              <textarea className="input" rows={3} value={data.hero.subheading} onChange={(e) => setHero({ subheading: e.target.value })} />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="label">Primary button text</label>
-                <input className="input" value={data.hero.primary_label} onChange={(e) => setHero({ primary_label: e.target.value })} placeholder="Shop now" />
+            {/* Slider controls */}
+            <div className="card space-y-4 p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">Hero slider</h2>
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={data.hero.enabled}
+                    onChange={(e) => setHero({ enabled: e.target.checked })}
+                  />
+                  Show slider
+                </label>
               </div>
-              <div>
-                <label className="label">Primary button link</label>
-                <input className="input" value={data.hero.primary_href} onChange={(e) => setHero({ primary_href: e.target.value })} placeholder="/products" />
-              </div>
-              <div>
-                <label className="label">Secondary button text</label>
-                <input className="input" value={data.hero.secondary_label} onChange={(e) => setHero({ secondary_label: e.target.value })} placeholder="View featured" />
-              </div>
-              <div>
-                <label className="label">Secondary button link</label>
-                <input className="input" value={data.hero.secondary_href} onChange={(e) => setHero({ secondary_href: e.target.value })} placeholder="/products?featured=true" />
+              <div className="flex flex-wrap items-center gap-6">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={data.hero.autoplay}
+                    onChange={(e) => setHero({ autoplay: e.target.checked })}
+                  />
+                  Auto-rotate slides
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  Every
+                  <input
+                    type="number"
+                    min={2}
+                    max={30}
+                    className="input w-20"
+                    value={data.hero.interval}
+                    onChange={(e) => setHero({ interval: parseInt(e.target.value, 10) || 5 })}
+                    disabled={!data.hero.autoplay}
+                  />
+                  seconds
+                </label>
               </div>
             </div>
 
-            <div>
-              <label className="label">Hero image</label>
-              <div className="flex items-center gap-3">
-                {data.hero.image_url ? (
-                  <div className="relative h-20 w-28 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={data.hero.image_url} alt="" className="h-full w-full object-cover" />
+            {/* Slides */}
+            {data.hero.slides.map((slide, idx) => (
+              <div key={idx} className="card space-y-4 p-6">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                  <h3 className="font-bold">Slide {idx + 1}</h3>
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setHero({ image_url: '' })}
-                      className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
-                      aria-label="Remove image"
+                      onClick={() => moveSlide(idx, -1)}
+                      disabled={idx === 0}
+                      className="btn-ghost px-2 disabled:opacity-30"
+                      aria-label="Move up"
                     >
-                      ✕
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSlide(idx, 1)}
+                      disabled={idx === data.hero.slides.length - 1}
+                      className="btn-ghost px-2 disabled:opacity-30"
+                      aria-label="Move down"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeSlide(idx)}
+                      disabled={data.hero.slides.length <= 1}
+                      className="ml-1 text-sm text-red-600 hover:underline disabled:opacity-30"
+                    >
+                      Remove
                     </button>
                   </div>
-                ) : (
-                  <div className="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
-                    No image
-                  </div>
-                )}
-                <button type="button" onClick={() => setPickerOpen(true)} className="btn-outline">
-                  {data.hero.image_url ? 'Change image' : 'Select image'}
-                </button>
-              </div>
-              <p className="mt-1 text-xs text-ink-soft">Pick from the Media library or upload a new image. Leave button text blank to hide a button.</p>
-            </div>
+                </div>
 
-            {/* Preview */}
-            {data.hero.enabled && (
-              <div className="overflow-hidden rounded-xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 p-6 text-white">
-                {data.hero.badge && <span className="badge bg-white/20 text-white">{data.hero.badge}</span>}
-                <p className="mt-3 text-2xl font-extrabold leading-tight">{data.hero.heading || 'Heading'}</p>
-                <p className="mt-2 max-w-md text-sm text-brand-100">{data.hero.subheading}</p>
-                <div className="mt-4 flex gap-2">
-                  {data.hero.primary_label && <span className="btn bg-white text-brand-700">{data.hero.primary_label}</span>}
-                  {data.hero.secondary_label && <span className="btn border border-white/40 text-white">{data.hero.secondary_label}</span>}
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="label">Badge</label>
+                      <input className="input" value={slide.badge} onChange={(e) => setSlide(idx, { badge: e.target.value })} placeholder="e.g. New season · 2026" />
+                    </div>
+                    <div>
+                      <label className="label">Heading</label>
+                      <input className="input" value={slide.heading} onChange={(e) => setSlide(idx, { heading: e.target.value })} required />
+                    </div>
+                    <div>
+                      <label className="label">Subheading</label>
+                      <textarea className="input" rows={2} value={slide.subheading} onChange={(e) => setSlide(idx, { subheading: e.target.value })} />
+                    </div>
+                  </div>
+
+                  {/* Image */}
+                  <div>
+                    <label className="label">Image</label>
+                    {slide.image_url ? (
+                      <div className="relative h-28 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={slide.image_url} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setSlide(idx, { image_url: '' })}
+                          className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                          aria-label="Remove image"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex h-28 w-40 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
+                        No image
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setPickerSlide(idx)} className="btn-outline mt-2 w-40">
+                      {slide.image_url ? 'Change image' : 'Select image'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Primary button text</label>
+                    <input className="input" value={slide.primary_label} onChange={(e) => setSlide(idx, { primary_label: e.target.value })} placeholder="Shop now" />
+                  </div>
+                  <div>
+                    <label className="label">Primary button link</label>
+                    <input className="input" value={slide.primary_href} onChange={(e) => setSlide(idx, { primary_href: e.target.value })} placeholder="/products" />
+                  </div>
+                  <div>
+                    <label className="label">Secondary button text</label>
+                    <input className="input" value={slide.secondary_label} onChange={(e) => setSlide(idx, { secondary_label: e.target.value })} placeholder="View featured" />
+                  </div>
+                  <div>
+                    <label className="label">Secondary button link</label>
+                    <input className="input" value={slide.secondary_href} onChange={(e) => setSlide(idx, { secondary_href: e.target.value })} placeholder="/products?featured=true" />
+                  </div>
                 </div>
               </div>
-            )}
+            ))}
 
-            <div className="flex justify-end">
+            <button type="button" onClick={addSlide} className="btn-outline w-full">
+              + Add slide
+            </button>
+
+            <div className="sticky bottom-0 flex justify-end bg-gray-100/80 py-3 backdrop-blur">
               <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? 'Saving…' : 'Save hero'}
+                {saving ? 'Saving…' : 'Save slider'}
               </button>
             </div>
           </form>
@@ -347,11 +432,11 @@ export default function AdminHomePage() {
         )}
       </div>
 
-      {pickerOpen && (
+      {pickerSlide !== null && (
         <MediaPicker
-          onClose={() => setPickerOpen(false)}
+          onClose={() => setPickerSlide(null)}
           onSelect={(urls) => {
-            if (urls[0]) setHero({ image_url: urls[0] });
+            if (urls[0]) setSlide(pickerSlide, { image_url: urls[0] });
           }}
         />
       )}
