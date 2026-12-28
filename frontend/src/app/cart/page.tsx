@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { formatCurrency, num } from '@/lib/format';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function CartPage() {
   const router = useRouter();
@@ -48,20 +49,10 @@ export default function CartPage() {
 
   return (
     <div className="container-page py-10">
-      {/* Header */}
-      <header className="mb-8 border-b border-gray-100 pb-6">
-        <nav className="mb-2 text-sm text-ink-soft">
-          <Link href="/" className="hover:text-brand-700">
-            Home
-          </Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <span className="text-ink">Cart</span>
-        </nav>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Shopping cart</h1>
-        <p className="mt-2 text-ink-soft">
-          {itemCount} {itemCount === 1 ? 'item' : 'items'} in your cart
-        </p>
-      </header>
+      <PageHeader
+        title="Shopping cart"
+        subtitle={`${itemCount} ${itemCount === 1 ? 'item' : 'items'} in your cart`}
+      />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">

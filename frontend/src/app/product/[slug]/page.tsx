@@ -6,6 +6,7 @@ import type { Product } from '@/lib/types';
 import { formatCurrency, num, discountPercent, formatDate } from '@/lib/format';
 import { ProductDetailActions } from '@/components/ProductDetailActions';
 import { ProductGallery } from '@/components/ProductGallery';
+import { Breadcrumbs } from '@/components/PageHeader';
 
 export const revalidate = 60;
 
@@ -99,21 +100,17 @@ export default async function ProductPage({ params }: { params: { slug: string }
     <div className="container-page py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav className="mb-6 text-sm text-ink-soft">
-        <Link href="/" className="hover:text-brand-700">Home</Link>
-        <span className="mx-2 text-gray-300">/</span>
-        <Link href="/products" className="hover:text-brand-700">Shop</Link>
-        {product.category_name && (
-          <>
-            <span className="mx-2 text-gray-300">/</span>
-            <Link href={`/products?category=${product.category_slug}`} className="hover:text-brand-700">
-              {product.category_name}
-            </Link>
-          </>
-        )}
-        <span className="mx-2 text-gray-300">/</span>
-        <span className="text-ink">{product.name}</span>
-      </nav>
+      <div className="mb-6">
+        <Breadcrumbs
+          crumbs={[
+            { label: 'Shop', href: '/products' },
+            ...(product.category_name
+              ? [{ label: product.category_name, href: `/products?category=${product.category_slug}` }]
+              : []),
+          ]}
+          current={product.name}
+        />
+      </div>
 
       <div className="grid gap-10 lg:grid-cols-2">
         {/* Gallery */}

@@ -1,12 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import type { Order } from '@/lib/types';
 import { formatCurrency, formatDate, num } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,15 +36,15 @@ export default function OrderDetailPage() {
         </div>
       )}
 
-      <Link href="/dashboard/orders" className="text-sm text-brand-700 hover:underline">
-        ← Back to orders
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{order.order_number}</h1>
-        <StatusBadge status={order.status} />
-      </div>
-      <p className="text-sm text-ink-soft">Placed {formatDate(order.created_at)}</p>
+      <PageHeader
+        title={order.order_number}
+        crumbs={[
+          { label: 'Dashboard', href: '/dashboard' },
+          { label: 'My orders', href: '/dashboard/orders' },
+        ]}
+        subtitle={`Placed ${formatDate(order.created_at)}`}
+        actions={<StatusBadge status={order.status} />}
+      />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="card divide-y divide-gray-100">

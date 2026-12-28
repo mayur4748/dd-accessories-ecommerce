@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function ProfilePage() {
   const { user, loadMe } = useAuth();
@@ -38,7 +39,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-lg">
-      <h1 className="mb-6 text-2xl font-bold">Profile</h1>
+      <PageHeader title="Profile" crumbs={[{ label: 'Dashboard', href: '/dashboard' }]} />
 
       <form onSubmit={saveProfile} className="card space-y-4 p-6">
         <h2 className="font-bold">Personal details</h2>

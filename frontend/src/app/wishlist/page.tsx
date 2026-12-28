@@ -8,6 +8,7 @@ import { useAuth } from '@/store/auth';
 import { useWishlist } from '@/store/wishlist';
 import { useCart } from '@/store/cart';
 import { formatCurrency, num } from '@/lib/format';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function WishlistPage() {
   const router = useRouter();
@@ -39,8 +40,11 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="container-page py-8">
-      <h1 className="mb-6 text-2xl font-bold">My wishlist</h1>
+    <div className="container-page py-10">
+      <PageHeader
+        title="My wishlist"
+        subtitle={`${items.length} ${items.length === 1 ? 'item' : 'items'} saved`}
+      />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => (
           <div key={item.id} className="card flex flex-col overflow-hidden">

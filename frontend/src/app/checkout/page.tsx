@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -9,6 +8,7 @@ import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { formatCurrency } from '@/lib/format';
 import type { Order } from '@/lib/types';
+import { PageHeader } from '@/components/PageHeader';
 
 interface PaymentInit {
   keyId: string;
@@ -167,20 +167,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container-page py-10">
-      {/* Header */}
-      <header className="mb-8 border-b border-gray-100 pb-6">
-        <nav className="mb-2 text-sm text-ink-soft">
-          <Link href="/" className="hover:text-brand-700">
-            Home
-          </Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <Link href="/cart" className="hover:text-brand-700">
-            Cart
-          </Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <span className="text-ink">Checkout</span>
-        </nav>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Checkout</h1>
+      <PageHeader title="Checkout" crumbs={[{ label: 'Cart', href: '/cart' }]}>
         <div className="mt-4 flex items-center gap-2 text-sm">
           <Step done>Cart</Step>
           <StepDivider />
@@ -188,7 +175,7 @@ export default function CheckoutPage() {
           <StepDivider />
           <Step>Confirmation</Step>
         </div>
-      </header>
+      </PageHeader>
 
       {error && <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
