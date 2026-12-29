@@ -10,6 +10,7 @@ const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 
 const env = require('./config/env');
+const supa = require('./config/supabase');
 const routes = require('./routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -60,7 +61,18 @@ app.use(
   })
 );
 
-app.get('/health', (req, res) => res.json({ success: true, status: 'ok', uptime: process.uptime() }));
+app.get('/health', (req, res) =>
+  res.json({
+    success: true,
+    status: 'ok',
+    uptime: process.uptime(),
+    storage: supa.enabled ? 'supabase' : 'disk',
+    storageBucket: supa.enabled ? supa.bucket : null,
+    // booleans only — never expose the actual values
+    supabaseUrlSet: Boolean(env.supabase.url),
+    supabaseKeySet: Boolean(env.supabase.serviceKey),
+  })
+);
 
 app.use(env.apiPrefix, routes);
 
