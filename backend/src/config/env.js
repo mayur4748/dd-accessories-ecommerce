@@ -59,7 +59,7 @@ const env = {
     max: parseInt(process.env.RATE_LIMIT_MAX || '300', 10),
     // Stricter limit for sensitive auth endpoints (brute-force protection).
     authWindowMs: parseInt(process.env.AUTH_RATE_LIMIT_WINDOW_MS || '900000', 10),
-    authMax: parseInt(process.env.AUTH_RATE_LIMIT_MAX || '10', 10),
+    authMax: parseInt(process.env.AUTH_RATE_LIMIT_MAX || '5', 10),
   },
 };
 
