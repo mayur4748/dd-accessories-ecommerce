@@ -71,6 +71,15 @@ app.get('/health', (req, res) =>
     // booleans only — never expose the actual values
     supabaseUrlSet: Boolean(env.supabase.url),
     supabaseKeySet: Boolean(env.supabase.serviceKey),
+    // Format hint only (no secret): 'jwt' = correct service_role key.
+    keyFormat: env.supabase.serviceKey.startsWith('eyJ')
+      ? 'jwt'
+      : env.supabase.serviceKey.startsWith('sb_')
+        ? 'new-sb-key'
+        : env.supabase.serviceKey
+          ? 'other-not-jwt'
+          : 'empty',
+    keyDots: (env.supabase.serviceKey.match(/\./g) || []).length,
   })
 );
 
