@@ -1,7 +1,20 @@
 // Typed fetch wrapper around the Express REST API.
 // Handles auth header injection, JSON parsing, and error normalization.
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+// API base URL resolution:
+// 1. Use NEXT_PUBLIC_API_URL when provided (set in Vercel / .env.local).
+// 2. Otherwise, in the browser: localhost -> local backend, any other host -> production backend.
+// 3. On the server (SSR/build) with no env var: default to the production backend.
+const PROD_API_URL = 'https://dd-accessories-ecommerce.onrender.com/api/v1';
+const DEV_API_URL = 'http://localhost:5000/api/v1';
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined'
+    ? window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? DEV_API_URL
+      : PROD_API_URL
+    : PROD_API_URL);
 
 const ACCESS_TOKEN_KEY = 'dd_access_token';
 
