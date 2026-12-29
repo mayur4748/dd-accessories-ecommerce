@@ -77,7 +77,7 @@ export function HeroSlider({
             aria-roledescription="slide"
             aria-label={`${idx + 1} of ${count}`}
             aria-hidden={!active}
-            className={`absolute inset-0 flex transition-opacity duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`absolute inset-0 flex transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
@@ -109,8 +109,13 @@ export function HeroSlider({
               <div className="pointer-events-none absolute inset-0 mix-blend-soft-light bg-gradient-to-br from-brand-400/20 to-transparent" />
             )}
 
-            {/* Content */}
-            <div className="container-page relative z-[2] grid w-full items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:py-28">
+            {/* Content — fades out fast so the outgoing text never ghosts
+                over the incoming slide during the background crossfade. */}
+            <div
+              className={`container-page relative z-[2] grid w-full grid-cols-1 items-center gap-10 py-16 transition-opacity sm:py-20 lg:grid-cols-2 lg:py-28 ${
+                active ? 'opacity-100 duration-300' : 'opacity-0 duration-150'
+              }`}
+            >
               <div className="max-w-xl">
                 {s.badge && (
                   <span
