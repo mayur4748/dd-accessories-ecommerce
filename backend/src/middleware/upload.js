@@ -13,14 +13,9 @@ if (!fs.existsSync(UPLOAD_DIR)) {
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/svg+xml'];
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
-    const base = crypto.randomBytes(12).toString('hex');
-    cb(null, `${Date.now()}-${base}${ext}`);
-  },
-});
+// Keep files in memory so the service layer can upload the buffer to Supabase
+// Storage (persistent) or write it to local disk (dev fallback).
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,

@@ -45,6 +45,14 @@ const env = {
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
   },
 
+  // Supabase Storage for persistent media uploads. When url + serviceKey are
+  // set, uploads go to the bucket; otherwise they fall back to local disk.
+  supabase: {
+    url: process.env.SUPABASE_URL || '',
+    serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+    bucket: process.env.SUPABASE_STORAGE_BUCKET || 'media',
+  },
+
   bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),

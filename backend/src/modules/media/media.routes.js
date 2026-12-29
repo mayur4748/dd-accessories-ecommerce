@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const { authenticate, authorize } = require('../../middleware/auth');
@@ -40,7 +41,12 @@ router.get(
   '/:id/download',
   asyncHandler(async (req, res) => {
     const media = await service.getById(req.params.id);
-    return res.download(path.join(UPLOAD_DIR, media.filename), media.original_name || media.filename);
+    const filePath = path.join(UPLOAD_DIR, media.filename);
+    if (fs.existsSync(filePath)) {
+      return res.download(filePath, media.original_name || media.filename);
+    }
+    // File is stored in Supabase Storage — redirect to its public URL.
+    return res.redirect(media.url);
   })
 );
 
