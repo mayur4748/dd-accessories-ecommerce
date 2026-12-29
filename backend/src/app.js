@@ -26,9 +26,18 @@ app.use(
     setHeaders: (res) => res.set('Access-Control-Allow-Origin', '*'),
   })
 );
+// Allow one or more client origins (comma-separated in CLIENT_URL), plus
+// requests with no Origin header (server-to-server, curl, health checks).
+const allowedOrigins = String(env.clientUrl)
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+    },
     credentials: true,
   })
 );
