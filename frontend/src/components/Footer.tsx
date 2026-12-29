@@ -67,7 +67,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-gray-100 py-6 text-center text-xs text-ink-soft">
-        © {new Date().getFullYear()} DD Accessories. All rights reserved 123.
+        © {new Date().getFullYear()} DD Accessories. All rights reserved — auto-deploy OK.
       </div>
     </footer>
   );
