@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface HeroSlide {
   badge: string;
@@ -29,20 +29,43 @@ export function HeroSlider({
   const valid = (slides || []).filter((s) => s.heading || s.image_url || s.subheading);
   const count = valid.length;
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
+
+  const ms = Math.max(2, interval) * 1000;
 
   const go = useCallback((n: number) => setI(((n % count) + count) % count), [count]);
+  const next = useCallback(() => setI((p) => (p + 1) % count), [count]);
+  const prev = useCallback(() => setI((p) => (p - 1 + count) % count), [count]);
 
   useEffect(() => {
-    if (!autoplay || count <= 1) return;
-    const ms = Math.max(2, interval) * 1000;
+    if (!autoplay || paused || count <= 1) return;
     const t = setInterval(() => setI((p) => (p + 1) % count), ms);
     return () => clearInterval(t);
-  }, [autoplay, interval, count]);
+  }, [autoplay, paused, ms, count]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+    touchX.current = null;
+  };
 
   if (count === 0) return null;
 
   return (
-    <section className="relative overflow-hidden text-white">
+    <section
+      className="relative isolate flex min-h-[32rem] overflow-hidden text-white sm:min-h-[34rem] lg:min-h-[40rem]"
+      aria-roledescription="carousel"
+      aria-label="Promotional highlights"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       {valid.map((s, idx) => {
         const active = idx === i;
         const hasBgImage = Boolean(s.bg_image);
@@ -50,27 +73,59 @@ export function HeroSlider({
         return (
           <div
             key={idx}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${idx + 1} of ${count}`}
             aria-hidden={!active}
-            style={
-              hasBgImage
-                ? { backgroundImage: `url("${s.bg_image}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                : s.bg_color
-                ? { backgroundColor: s.bg_color }
-                : undefined
-            }
-            className={`transition-opacity duration-[1100ms] ease-in-out ${
-              useGradient ? 'bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500' : ''
-            } ${active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
+            className={`absolute inset-0 flex transition-opacity duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
+            }`}
           >
-            {/* Dark overlay keeps text readable over a background image. */}
-            {hasBgImage && <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />}
-            <div className="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:py-32">
-              <div>
-                {s.badge && <span className="badge bg-white/20 text-white">{s.badge}</span>}
+            {/* Background layer — isolated so it can zoom (Ken Burns) without moving the content. */}
+            {hasBgImage ? (
+              <div
+                className={`absolute inset-0 bg-cover bg-center will-change-transform ${
+                  active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
+                }`}
+                style={{ backgroundImage: `url("${s.bg_image}")` }}
+              />
+            ) : (
+              <div
+                className={`absolute inset-0 ${
+                  useGradient ? 'bg-gradient-to-br from-brand-800 via-brand-600 to-brand-500' : ''
+                }`}
+                style={s.bg_color ? { backgroundColor: s.bg_color } : undefined}
+              />
+            )}
+
+            {/* Readability overlays: directional darkening + a soft brand tint + bottom vignette. */}
+            {hasBgImage && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              </>
+            )}
+            {!useGradient && (
+              <div className="pointer-events-none absolute inset-0 mix-blend-soft-light bg-gradient-to-br from-brand-400/20 to-transparent" />
+            )}
+
+            {/* Content */}
+            <div className="container-page relative z-[2] grid w-full items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:py-28">
+              <div className="max-w-xl">
+                {s.badge && (
+                  <span
+                    key={active ? `badge-${i}` : `badge-idle-${idx}`}
+                    className={`badge border border-white/25 bg-white/10 text-white backdrop-blur-sm ${
+                      active ? 'hero-animate animate-[heroFadeUp_0.7s_ease-out_both]' : ''
+                    }`}
+                  >
+                    {s.badge}
+                  </span>
+                )}
                 <h1
                   key={active ? `h-${i}` : `h-idle-${idx}`}
-                  className={`mt-4 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl ${
-                    active ? 'animate-[heroFadeUp_0.8s_ease-out_both]' : ''
+                  className={`mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight drop-shadow-sm sm:text-5xl lg:text-[3.75rem] ${
+                    active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
                   }`}
                 >
                   {s.heading}
@@ -78,8 +133,8 @@ export function HeroSlider({
                 {s.subheading && (
                   <p
                     key={active ? `p-${i}` : `p-idle-${idx}`}
-                    className={`mt-5 max-w-lg text-lg text-brand-100 ${
-                      active ? 'animate-[heroFadeUp_0.8s_ease-out_0.15s_both]' : ''
+                    className={`mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg ${
+                      active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.25s_both]' : ''
                     }`}
                   >
                     {s.subheading}
@@ -87,65 +142,125 @@ export function HeroSlider({
                 )}
                 <div
                   key={active ? `btns-${i}` : `btns-idle-${idx}`}
-                  className={`mt-8 flex flex-wrap gap-3 ${active ? 'animate-[heroFadeUp_0.8s_ease-out_0.3s_both]' : ''}`}
+                  className={`mt-9 flex flex-wrap items-center gap-4 ${
+                    active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.4s_both]' : ''
+                  }`}
                 >
                   {s.primary_label && (
-                    <Link href={s.primary_href || '/products'} className="btn bg-white text-brand-700 hover:bg-brand-50">
-                      {s.primary_label}
+                    <Link
+                      href={s.primary_href || '/products'}
+                      className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-800 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      {/* Moving sheen on hover */}
+                      <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                      <span className="relative flex items-center gap-2">
+                        {s.primary_label}
+                        <svg
+                          className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 10h11M11 5l5 5-5 5" />
+                        </svg>
+                      </span>
                     </Link>
                   )}
                   {s.secondary_label && (
                     <Link
                       href={s.secondary_href || '/products'}
-                      className="btn border border-white/40 text-white hover:bg-white/10"
+                      className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {s.secondary_label}
                     </Link>
                   )}
                 </div>
               </div>
+
               <div
                 key={active ? `img-${i}` : `img-idle-${idx}`}
-                className={`relative hidden h-96 lg:block lg:h-[30rem] ${
-                  active ? 'animate-[heroFadeUp_0.9s_ease-out_0.1s_both]' : ''
+                className={`relative hidden h-96 lg:block lg:h-[32rem] ${
+                  active ? 'hero-animate animate-[heroImageIn_0.9s_ease-out_0.2s_both]' : ''
                 }`}
               >
                 {s.image_url && (
-                  <Image
-                    src={s.image_url}
-                    alt={s.heading || 'Hero'}
-                    fill
-                    className={`rounded-2xl object-cover shadow-2xl transition-transform duration-[2500ms] ease-out ${
-                      active ? 'scale-100' : 'scale-110'
-                    }`}
-                    priority={idx === 0}
-                  />
+                  <>
+                    {/* Soft glow behind the product shot */}
+                    <div className="absolute -inset-6 rounded-[2rem] bg-white/10 blur-2xl" />
+                    <Image
+                      src={s.image_url}
+                      alt={s.heading || 'Hero'}
+                      fill
+                      sizes="(min-width: 1024px) 40vw, 0px"
+                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10"
+                      priority={idx === 0}
+                    />
+                  </>
                 )}
               </div>
             </div>
           </div>
-          );
-        })}
+        );
+      })}
 
-        {count > 1 && (
-          /* Dots */
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
+      {count > 1 && (
+        <>
+          {/* Prev / Next arrows */}
+          <button
+            onClick={prev}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 z-[3] hidden -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/25 p-2.5 text-white backdrop-blur-sm transition hover:bg-black/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:grid lg:left-6"
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            onClick={next}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 z-[3] hidden -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/25 p-2.5 text-white backdrop-blur-sm transition hover:bg-black/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:grid lg:right-6"
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+
+          {/* Indicators with autoplay progress sweep on the active one */}
+          <div className="absolute bottom-5 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-2">
             {valid.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => go(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className="group grid place-items-center p-2"
+                aria-current={idx === i}
+                className="group grid place-items-center py-2"
               >
                 <span
-                  className={`block h-2 rounded-full transition-all ${
-                    idx === i ? 'w-6 bg-white' : 'w-2 bg-white/50 group-hover:bg-white/80'
+                  className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-500 ${
+                    idx === i ? 'w-8 bg-white/40' : 'w-2.5 bg-white/40 group-hover:bg-white/70'
                   }`}
-                />
+                >
+                  {idx === i && (
+                    <span
+                      key={`prog-${i}-${paused}`}
+                      className="hero-animate absolute inset-0 origin-left rounded-full bg-white"
+                      style={
+                        autoplay && !paused
+                          ? { animation: `heroProgress ${ms}ms linear both` }
+                          : { transform: 'scaleX(1)' }
+                      }
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>
-        )}
+        </>
+      )}
     </section>
   );
 }

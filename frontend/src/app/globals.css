@@ -20,11 +20,61 @@ body {
 @keyframes heroFadeUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(22px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Hero product image entrance (soft rise + settle). */
+@keyframes heroImageIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Slow Ken Burns zoom on the active slide's background image. */
+@keyframes heroKenBurns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
+
+/* Autoplay progress sweep for the active slide indicator. */
+@keyframes heroProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Gentle floating sheen for the primary CTA. */
+@keyframes heroShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  60%,
+  100% {
+    transform: translateX(240%) skewX(-12deg);
+  }
+}
+
+/* Respect users who prefer reduced motion: no entrance, zoom, or sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-animate {
+    animation: none !important;
   }
 }
 
