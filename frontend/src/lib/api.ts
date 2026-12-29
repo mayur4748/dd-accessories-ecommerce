@@ -1,5 +1,6 @@
 // Typed fetch wrapper around the Express REST API.
 // Handles auth header injection, JSON parsing, and error normalization.
+// Backend API base resolved at runtime (local vs production). Build marker: v2.
 
 // API base URL resolution:
 // 1. Use NEXT_PUBLIC_API_URL when provided (set in Vercel / .env.local).
