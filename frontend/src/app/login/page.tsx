@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/store/auth';
 import { Breadcrumbs } from '@/components/PageHeader';
+import { NumberCaptcha } from '@/components/NumberCaptcha';
 
 function LoginForm() {
   const router = useRouter();
@@ -16,9 +17,14 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaOk) {
+      setError('Please solve the verification question.');
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -50,7 +56,8 @@ function LoginForm() {
             <label className="label" htmlFor="password">Password</label>
             <input id="password" type="password" required className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full">
+          <NumberCaptcha onValidChange={setCaptchaOk} />
+          <button type="submit" disabled={loading || !captchaOk} className="btn-primary w-full">
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

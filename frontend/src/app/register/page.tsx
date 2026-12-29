@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/store/auth';
 import { Breadcrumbs } from '@/components/PageHeader';
+import { NumberCaptcha } from '@/components/NumberCaptcha';
 
 function RegisterForm() {
   const router = useRouter();
@@ -15,12 +16,17 @@ function RegisterForm() {
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaOk) {
+      setError('Please solve the verification question.');
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -61,7 +67,8 @@ function RegisterForm() {
             <input id="password" type="password" required minLength={8} className="input" value={form.password} onChange={set('password')} />
             <p className="mt-1 text-xs text-ink-soft">At least 8 characters.</p>
           </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full">
+          <NumberCaptcha onValidChange={setCaptchaOk} />
+          <button type="submit" disabled={loading || !captchaOk} className="btn-primary w-full">
             {loading ? 'Creating…' : 'Create account'}
           </button>
         </form>
