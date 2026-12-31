@@ -207,7 +207,7 @@ export function HeroSlider({
             aria-roledescription="slide"
             aria-label={`${idx + 1} of ${count}`}
             aria-hidden={!active}
-            className={`absolute inset-0 flex transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`absolute inset-0 flex items-center transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
