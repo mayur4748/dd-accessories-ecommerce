@@ -32,7 +32,17 @@ interface SectionCfg {
   title?: string;
   sub?: string;
 }
+interface BrandBand {
+  enabled?: boolean;
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  button_label?: string;
+  button_href?: string;
+  image?: string;
+}
 interface Sections {
+  brand_band?: BrandBand;
   categories: SectionCfg;
   featured: SectionCfg;
   new_arrivals: SectionCfg;
@@ -124,6 +134,7 @@ export default async function HomePage() {
   const featCfg = cfg('featured');
   const newCfg = cfg('new_arrivals');
   const vpCfg = cfg('value_props');
+  const band: BrandBand = (s.brand_band as BrandBand) || {};
   const selectedCatIds = catCfg.category_ids ?? [];
   const shownCategories = selectedCatIds.length
     ? (selectedCatIds.map((id) => categories.find((c) => c.id === id)).filter(Boolean) as Category[])
@@ -190,27 +201,30 @@ export default async function HomePage() {
           ) : null,
         )}
 
-      {/* Brand statement band */}
+      {/* Brand statement band (admin-managed) */}
+      {band.enabled !== false && (
       <section className="mx-[calc(50%-50vw)] bg-ink text-white">
         <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24">
           <div className="max-w-xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-300">{brand} × You</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-300">{band.eyebrow || `${brand} × You`}</p>
             <h2 className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
-              Crafted for everyday style
+              {band.title || 'Crafted for everyday style'}
             </h2>
             <p className="mt-5 max-w-md text-white/70">
-              Premium lifestyle accessories, chosen with care and priced honestly. Discover the story behind {brand}.
+              {band.text || `Premium lifestyle accessories, chosen with care and priced honestly. Discover the story behind ${brand}.`}
             </p>
-            <Link
-              href="/about"
-              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold uppercase tracking-wide text-ink transition hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              Our story <span aria-hidden>→</span>
-            </Link>
+            {(band.button_label ?? 'Our story') && (
+              <Link
+                href={band.button_href || '/about'}
+                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold uppercase tracking-wide text-ink transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                {band.button_label || 'Our story'} <span aria-hidden>→</span>
+              </Link>
+            )}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/10">
             <Image
-              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
+              src={band.image || 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80'}
               alt={`${brand} lifestyle`}
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
@@ -219,6 +233,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* New arrivals */}
       {newCfg.enabled && newest.length > 0 && (

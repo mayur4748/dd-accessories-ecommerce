@@ -24,6 +24,8 @@ interface Slide {
   secondary_href: string;
   image_url: string;
   image_url_2: string;
+  image_url_mobile: string;
+  image_url_tablet: string;
   bg_color: string;
   bg_image: string;
   text_align: 'left' | 'center' | 'right';
@@ -47,6 +49,8 @@ const EMPTY_SLIDE: Slide = {
   secondary_href: '',
   image_url: '',
   image_url_2: '',
+  image_url_mobile: '',
+  image_url_tablet: '',
   bg_color: '',
   bg_image: '',
   text_align: 'center',
@@ -79,11 +83,30 @@ interface CategoryOption {
   id: string;
   name: string;
 }
+interface BrandBand {
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  text: string;
+  button_label: string;
+  button_href: string;
+  image: string;
+}
+const EMPTY_BRAND_BAND: BrandBand = {
+  enabled: true,
+  eyebrow: '',
+  title: '',
+  text: '',
+  button_label: '',
+  button_href: '',
+  image: '',
+};
 interface Sections {
   categories: SectionCfg;
   featured: SectionCfg;
   new_arrivals: SectionCfg;
   value_props: SectionCfg;
+  brand_band?: BrandBand;
 }
 
 interface Homepage {
@@ -103,9 +126,13 @@ const TABS: { key: TabKey; label: string; hint: string }[] = [
 export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
-  const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'image_url_2' | 'bg_image' } | null>(null);
+  const [picker, setPicker] = useState<{
+    idx: number;
+    field: 'image_url' | 'image_url_2' | 'image_url_mobile' | 'image_url_tablet' | 'bg_image';
+  } | null>(null);
   const [secPicker, setSecPicker] = useState<keyof Sections | null>(null);
   const [blockPicker, setBlockPicker] = useState<number | null>(null);
+  const [bandPicker, setBandPicker] = useState(false);
   const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -142,6 +169,11 @@ export default function AdminHomePage() {
   };
   const setSection = (key: keyof Sections, patch: Partial<SectionCfg>) =>
     setData({ ...data, sections: { ...data.sections, [key]: { ...data.sections[key], ...patch } } });
+
+  // Brand-statement band (dark section with text + image).
+  const band: BrandBand = { ...EMPTY_BRAND_BAND, ...(data.sections.brand_band || {}) };
+  const setBand = (patch: Partial<BrandBand>) =>
+    setData({ ...data, sections: { ...data.sections, brand_band: { ...band, ...patch } } });
 
   // Per-category product blocks (the "Shop by category" section).
   const catBlocks = data.sections.categories.blocks ?? [];
@@ -537,6 +569,58 @@ export default function AdminHomePage() {
                       </button>
                     </div>
                   )}
+
+                  {/* Mobile image (optional) — shown on phones (< 640px) */}
+                  <div>
+                    <label className="label">Mobile image</label>
+                    {slide.image_url_mobile ? (
+                      <div className="relative h-28 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={slide.image_url_mobile} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setSlide(idx, { image_url_mobile: '' })}
+                          className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                          aria-label="Remove image"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex h-28 w-40 items-center justify-center rounded-lg border border-dashed border-gray-300 px-2 text-center text-xs text-ink-soft">
+                        Phones &lt; 640px
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setPicker({ idx, field: 'image_url_mobile' })} className="btn-outline mt-2 w-40">
+                      {slide.image_url_mobile ? 'Change image' : 'Select image'}
+                    </button>
+                  </div>
+
+                  {/* Tablet image (optional) — shown on tablets (640–1024px) */}
+                  <div>
+                    <label className="label">Tablet image</label>
+                    {slide.image_url_tablet ? (
+                      <div className="relative h-28 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={slide.image_url_tablet} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setSlide(idx, { image_url_tablet: '' })}
+                          className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                          aria-label="Remove image"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex h-28 w-40 items-center justify-center rounded-lg border border-dashed border-gray-300 px-2 text-center text-xs text-ink-soft">
+                        Tablets 640–1024px
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setPicker({ idx, field: 'image_url_tablet' })} className="btn-outline mt-2 w-40">
+                      {slide.image_url_tablet ? 'Change image' : 'Select image'}
+                    </button>
+                  </div>
                   </div>
                 </div>
 
@@ -652,7 +736,7 @@ export default function AdminHomePage() {
                 ['featured', 'Featured products', 'Row of featured products', 'products'],
                 ['new_arrivals', 'New arrivals', 'Row of the newest products', 'products'],
                 ['value_props', 'Value props', 'Free shipping / secure payments / returns strip', ''],
-              ] as [keyof Sections, string, string, string][]
+              ] as ['categories' | 'featured' | 'new_arrivals' | 'value_props', string, string, string][]
             ).map(([key, label, hint, unit]) => {
               const sec = data.sections[key];
               return (
@@ -926,6 +1010,69 @@ export default function AdminHomePage() {
               );
             })}
 
+            {/* Brand statement band */}
+            <div className="rounded-lg border border-gray-100 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="block text-sm font-medium">Brand statement band</span>
+                  <span className="block text-xs text-ink-soft">Dark section with a headline, text, button and image</span>
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={band.enabled} onChange={(e) => setBand({ enabled: e.target.checked })} />
+                  Show
+                </label>
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="label">Eyebrow</label>
+                  <input className="input" value={band.eyebrow} onChange={(e) => setBand({ eyebrow: e.target.value })} placeholder="DD Accessories × You" />
+                </div>
+                <div>
+                  <label className="label">Title</label>
+                  <input className="input" value={band.title} onChange={(e) => setBand({ title: e.target.value })} placeholder="Crafted for everyday style" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="label">Text</label>
+                  <textarea className="input" rows={2} value={band.text} onChange={(e) => setBand({ text: e.target.value })} placeholder="Premium lifestyle accessories…" />
+                </div>
+                <div>
+                  <label className="label">Button text</label>
+                  <input className="input" value={band.button_label} onChange={(e) => setBand({ button_label: e.target.value })} placeholder="Our story" />
+                </div>
+                <div>
+                  <label className="label">Button link</label>
+                  <input className="input" value={band.button_href} onChange={(e) => setBand({ button_href: e.target.value })} placeholder="/about" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="label">Image</label>
+                  <div className="flex items-center gap-3">
+                    {band.image ? (
+                      <div className="relative h-20 w-32 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={band.image} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setBand({ image: '' })}
+                          className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                          aria-label="Remove image"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex h-20 w-32 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
+                        No image
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setBandPicker(true)} className="btn-outline">
+                      {band.image ? 'Change' : 'Select image'}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs text-ink-soft">Leave a field blank to use the default. Clear the button text to hide the button.</p>
+                </div>
+              </div>
+            </div>
+
             <div className="flex justify-end">
               <button type="submit" className="btn-primary" disabled={saving}>
                 {saving ? 'Saving…' : 'Save sections'}
@@ -958,6 +1105,15 @@ export default function AdminHomePage() {
           onClose={() => setBlockPicker(null)}
           onSelect={(urls) => {
             if (urls[0]) setCatBlock(blockPicker, { bg_image: urls[0] });
+          }}
+        />
+      )}
+
+      {bandPicker && (
+        <MediaPicker
+          onClose={() => setBandPicker(false)}
+          onSelect={(urls) => {
+            if (urls[0]) setBand({ image: urls[0] });
           }}
         />
       )}

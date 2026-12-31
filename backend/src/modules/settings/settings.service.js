@@ -118,6 +118,16 @@ const DEFAULTS = {
       featured: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Customer favourites', title: 'The bestsellers', sub: 'The pieces our customers reach for first.' },
       new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Just dropped', title: 'New arrivals', sub: 'Fresh picks added to the collection.' },
       value_props: { enabled: true, bg_color: '', bg_image: '', eyebrow: 'Why shop with us', title: 'Built on trust', sub: '' },
+      // Dark brand-statement band with text on one side and an image on the other.
+      brand_band: {
+        enabled: true,
+        eyebrow: 'DD Accessories × You',
+        title: 'Crafted for everyday style',
+        text: 'Premium lifestyle accessories, chosen with care and priced honestly. Discover the story behind DD Accessories.',
+        button_label: 'Our story',
+        button_href: '/about',
+        image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80',
+      },
     },
   },
   // Editable transactional email templates. Each has an on/off switch, a
@@ -194,6 +204,8 @@ const EMPTY_SLIDE = {
   secondary_href: '',
   image_url: '',
   image_url_2: '', // second image, used by the 'duo' two-image split layout
+  image_url_mobile: '', // optional full-bleed image shown on phones (< 640px)
+  image_url_tablet: '', // optional full-bleed image shown on tablets (640–1024px)
   bg_color: '', // solid background colour (hex); blank = default brand gradient
   bg_image: '', // full-bleed background image URL; overrides bg_color when set
   text_align: 'center', // 'left' | 'center' | 'right' — text position for duo/centered

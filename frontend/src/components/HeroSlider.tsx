@@ -14,6 +14,8 @@ export interface HeroSlide {
   secondary_href: string;
   image_url: string;
   image_url_2?: string;
+  image_url_mobile?: string;
+  image_url_tablet?: string;
   bg_color: string;
   bg_image: string;
   text_align?: 'left' | 'center' | 'right' | string;
@@ -63,6 +65,37 @@ export function HeroSlider({
 
   if (count === 0) return null;
 
+  // Optional per-device images: a full-bleed photo shown only on phones
+  // (< 640px) and/or tablets (640–1024px), overriding the layout's own
+  // imagery there. On desktop (≥ 1024px) the normal layout shows.
+  const deviceOverride = (s: HeroSlide, idx: number) => {
+    if (!s.image_url_mobile && !s.image_url_tablet) return null;
+    return (
+      <>
+        {s.image_url_mobile && (
+          <Image
+            src={s.image_url_mobile}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover sm:hidden"
+            priority={idx === 0}
+          />
+        )}
+        {s.image_url_tablet && (
+          <Image
+            src={s.image_url_tablet}
+            alt=""
+            fill
+            sizes="100vw"
+            className="hidden object-cover sm:block lg:hidden"
+            priority={idx === 0}
+          />
+        )}
+      </>
+    );
+  };
+
   return (
     <section
       className="relative isolate flex min-h-[34rem] overflow-hidden text-white sm:min-h-[38rem] lg:min-h-[85vh]"
@@ -111,8 +144,15 @@ export function HeroSlider({
                   </div>
                 ))}
               </div>
-              {/* Thin seam between the two images (Feluxe demo) */}
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 z-[1] w-px -translate-x-1/2 bg-white/25" />
+              {/* Per-device override image (phone / tablet) */}
+              {deviceOverride(s, idx)}
+              {/* Thin seam between the two images (Feluxe demo) — hidden on any
+                  breakpoint where a device override image covers the split */}
+              <div
+                className={`pointer-events-none absolute inset-y-0 left-1/2 z-[1] w-px -translate-x-1/2 bg-white/25 lg:block ${
+                  s.image_url_mobile ? 'hidden' : 'block'
+                } ${s.image_url_tablet ? 'sm:hidden' : 'sm:block'}`}
+              />
               {/* Readability scrim — kept subtle and localised to the text side
                   so the images stay full colour (like the demo). */}
               <div
@@ -221,6 +261,17 @@ export function HeroSlider({
                   useGradient ? 'bg-gradient-to-br from-neutral-900 via-neutral-800 to-black' : ''
                 }`}
                 style={s.bg_color ? { backgroundColor: s.bg_color } : undefined}
+              />
+            )}
+
+            {/* Per-device override image (phone / tablet) + a scrim for text
+                readability when the base layout has no background image. */}
+            {deviceOverride(s, idx)}
+            {!hasBgImage && (s.image_url_mobile || s.image_url_tablet) && (
+              <div
+                className={`absolute inset-0 bg-black/40 lg:hidden ${
+                  s.image_url_mobile ? 'block' : 'hidden'
+                } ${s.image_url_tablet ? 'sm:block' : 'sm:hidden'}`}
               />
             )}
 
