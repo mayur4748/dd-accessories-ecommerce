@@ -106,6 +106,7 @@ export default function AdminImageUrls() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const csvRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -131,6 +132,18 @@ export default function AdminImageUrls() {
     setEditingId(null);
   };
 
+  const openCreate = () => {
+    resetForm();
+    setError(null);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setError(null);
+    resetForm();
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isHttpUrl(url)) {
@@ -143,6 +156,7 @@ export default function AdminImageUrls() {
       const body = { title: title.trim(), url: url.trim(), is_active: active };
       if (editingId) await api.patch(`/image-urls/${editingId}`, body);
       else await api.post('/image-urls', body);
+      setModalOpen(false);
       resetForm();
       await load();
     } catch (err) {
@@ -158,7 +172,7 @@ export default function AdminImageUrls() {
     setUrl(it.url);
     setActive(it.is_active);
     setError(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setModalOpen(true);
   };
 
   const toggleStatus = async (it: ImageUrl) => {
@@ -239,77 +253,18 @@ export default function AdminImageUrls() {
 
   return (
     <div className="space-y-6">
-      {error && <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {!modalOpen && error && (
+        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
       {notice && <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">{notice}</div>}
 
-      {/* Add / edit form */}
-      <form onSubmit={submit} className="card p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-bold">{editingId ? 'Edit image URL' : 'Add image URL'}</h2>
-          {editingId && (
-            <button type="button" onClick={resetForm} className="text-sm text-ink-soft hover:text-ink">
-              Cancel edit
-            </button>
-          )}
-        </div>
-        <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-start">
-          <div>
-            <label className="label">Title</label>
-            <input
-              className="input"
-              placeholder="e.g. Summer banner"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="label">Image URL</label>
-            <input
-              className="input"
-              placeholder="https://example.com/image.jpg"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              required
-            />
-          </div>
-          <div className="md:pt-7">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={active}
-                onClick={() => setActive((a) => !a)}
-                className="cursor-pointer"
-              >
-                <Toggle on={active} />
-              </button>
-              <span className={active ? 'text-ink' : 'text-ink-soft'}>{active ? 'On' : 'Off'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live preview */}
-        {isHttpUrl(url) && (
-          <div className="mt-4 flex items-center gap-3">
-            <span className="text-xs font-semibold text-ink-soft">Preview</span>
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url.trim()}
-                alt="preview"
-                className="max-h-full max-w-full object-contain"
-                onError={(e) => ((e.currentTarget.style.display = 'none'))}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="mt-5">
-          <button type="submit" disabled={saving} className="btn-primary">
-            {saving ? 'Saving…' : editingId ? 'Save changes' : '+ Add image URL'}
-          </button>
-        </div>
-      </form>
+      {/* Header + add trigger */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold">Image URLs</h2>
+        <button onClick={openCreate} className="btn-primary">
+          + Add image URL
+        </button>
+      </div>
 
       {/* Toolbar: import / export */}
       <div className="flex flex-wrap items-center gap-3">
@@ -336,7 +291,9 @@ export default function AdminImageUrls() {
       {loading ? (
         <p className="text-ink-soft">Loading…</p>
       ) : items.length === 0 ? (
-        <div className="card p-12 text-center text-ink-soft">No image URLs yet. Add one above or import a CSV.</div>
+        <div className="card p-12 text-center text-ink-soft">
+          No image URLs yet. Click “+ Add image URL” or import a CSV.
+        </div>
       ) : (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
@@ -420,6 +377,93 @@ export default function AdminImageUrls() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Add / edit modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <form onSubmit={submit} className="card my-8 w-full max-w-xl p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold">{editingId ? 'Edit image URL' : 'Add image URL'}</h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close"
+                className="btn-ghost text-xl leading-none"
+              >
+                ✕
+              </button>
+            </div>
+
+            {error && <p className="mb-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
+            <div className="space-y-4">
+              <div>
+                <label className="label">Title</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Summer banner"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label className="label">Image URL</label>
+                <input
+                  className="input"
+                  placeholder="https://example.com/image.jpg"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="label mb-0">Status</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={active}
+                  onClick={() => setActive((a) => !a)}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium"
+                >
+                  <Toggle on={active} />
+                  <span className={active ? 'text-ink' : 'text-ink-soft'}>{active ? 'On' : 'Off'}</span>
+                </button>
+              </div>
+
+              {/* Live preview */}
+              {isHttpUrl(url) && (
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-semibold text-ink-soft">Preview</span>
+                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url.trim()}
+                      alt="preview"
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => (e.currentTarget.style.display = 'none')}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button type="button" onClick={closeModal} className="btn-outline">
+                Cancel
+              </button>
+              <button type="submit" disabled={saving} className="btn-primary">
+                {saving ? 'Saving…' : editingId ? 'Save changes' : '+ Add image URL'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
