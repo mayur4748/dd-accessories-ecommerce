@@ -193,11 +193,13 @@ const EMPTY_SLIDE = {
   secondary_label: '',
   secondary_href: '',
   image_url: '',
+  image_url_2: '', // second image, used by the 'duo' two-image split layout
   bg_color: '', // solid background colour (hex); blank = default brand gradient
   bg_image: '', // full-bleed background image URL; overrides bg_color when set
+  text_align: 'center', // 'left' | 'center' | 'right' — text position for duo/centered
   // Per-slide layout: 'split' (text left / image right), 'split-reverse'
-  // (image left / text right), or 'centered' (full-bleed background with
-  // centered text). Lets each slide differ from the others.
+  // (image left / text right), 'centered' (full-bleed background with centered
+  // text), or 'duo' (two images side by side with overlaid, aligned text).
   layout: 'split',
 };
 

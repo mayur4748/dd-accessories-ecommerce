@@ -13,12 +13,15 @@ export interface HeroSlide {
   secondary_label: string;
   secondary_href: string;
   image_url: string;
+  image_url_2?: string;
   bg_color: string;
   bg_image: string;
+  text_align?: 'left' | 'center' | 'right' | string;
   // Per-slide layout: 'split' (text left / image right, default),
-  // 'split-reverse' (image left / text right), or 'centered'
-  // (full-bleed background image with centered text, no side image).
-  layout?: 'split' | 'split-reverse' | 'centered' | string;
+  // 'split-reverse' (image left / text right), 'centered' (full-bleed
+  // background image with centered text), or 'duo' (two images side by side
+  // with overlaid text aligned left/center/right).
+  layout?: 'split' | 'split-reverse' | 'centered' | 'duo' | string;
 }
 
 export function HeroSlider({
@@ -72,6 +75,122 @@ export function HeroSlider({
     >
       {valid.map((s, idx) => {
         const active = idx === i;
+
+        // Duo layout — two images side by side (Feluxe-style), full colour,
+        // with overlaid text aligned left / center / right.
+        if (s.layout === 'duo') {
+          const align = s.text_align === 'left' ? 'left' : s.text_align === 'right' ? 'right' : 'center';
+          const justify = align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center';
+          const textAlign = align === 'left' ? 'text-left' : align === 'right' ? 'text-right' : 'text-center';
+          const auxCenter = align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : '';
+          return (
+            <div
+              key={idx}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${idx + 1} of ${count}`}
+              aria-hidden={!active}
+              className={`absolute inset-0 transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
+              }`}
+            >
+              {/* Two-image background */}
+              <div className="absolute inset-0 grid grid-cols-2">
+                {[s.image_url, s.image_url_2].map((src, k) => (
+                  <div key={k} className="relative overflow-hidden bg-neutral-900">
+                    {src && (
+                      <Image
+                        src={src}
+                        alt=""
+                        fill
+                        sizes="50vw"
+                        className={`object-cover will-change-transform ${
+                          active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
+                        }`}
+                        priority={idx === 0}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+              {/* Readability scrim — kept subtle and localised to the text side
+                  so the images stay full colour (like the demo). */}
+              <div
+                className={`absolute inset-0 ${
+                  align === 'left'
+                    ? 'bg-gradient-to-r from-black/45 via-black/10 to-transparent'
+                    : align === 'right'
+                    ? 'bg-gradient-to-l from-black/45 via-black/10 to-transparent'
+                    : 'bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.42)_0%,rgba(0,0,0,0.12)_45%,transparent_70%)]'
+                }`}
+              />
+
+              {/* Overlaid, aligned text */}
+              <div className="absolute inset-0 z-[2] flex items-center">
+                <div className={`container-page flex w-full ${justify}`}>
+                  <div
+                    className={`max-w-xl ${textAlign} transition-opacity ${
+                      active ? 'opacity-100 duration-300' : 'opacity-0 duration-150'
+                    }`}
+                  >
+                    {s.badge && (
+                      <span
+                        key={active ? `duo-badge-${i}` : `duo-badge-idle-${idx}`}
+                        className={`text-xs font-semibold uppercase tracking-[0.3em] text-white/85 ${
+                          active ? 'hero-animate animate-[heroFadeUp_0.7s_ease-out_both]' : ''
+                        }`}
+                      >
+                        {s.badge}
+                      </span>
+                    )}
+                    <h1
+                      key={active ? `duo-h-${i}` : `duo-h-idle-${idx}`}
+                      className={`mt-4 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight drop-shadow-md sm:text-5xl lg:text-6xl ${
+                        active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
+                      }`}
+                    >
+                      {s.heading}
+                    </h1>
+                    {s.subheading && (
+                      <p
+                        key={active ? `duo-p-${i}` : `duo-p-idle-${idx}`}
+                        className={`mt-5 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg ${auxCenter} ${
+                          active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.25s_both]' : ''
+                        }`}
+                      >
+                        {s.subheading}
+                      </p>
+                    )}
+                    <div
+                      key={active ? `duo-btns-${i}` : `duo-btns-idle-${idx}`}
+                      className={`mt-8 flex flex-wrap items-center gap-4 ${justify} ${
+                        active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.4s_both]' : ''
+                      }`}
+                    >
+                      {s.primary_label && (
+                        <Link
+                          href={s.primary_href || '/products'}
+                          className="inline-flex items-center justify-center rounded-sm bg-red-600 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
+                          {s.primary_label}
+                        </Link>
+                      )}
+                      {s.secondary_label && (
+                        <Link
+                          href={s.secondary_href || '/products'}
+                          className="inline-flex items-center justify-center rounded-sm border border-white/60 bg-white/5 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
+                          {s.secondary_label}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
         const isCentered = s.layout === 'centered';
         const isReverse = s.layout === 'split-reverse';
         // In the centered layout the chosen image becomes the full-bleed

@@ -23,9 +23,11 @@ interface Slide {
   secondary_label: string;
   secondary_href: string;
   image_url: string;
+  image_url_2: string;
   bg_color: string;
   bg_image: string;
-  layout: 'split' | 'split-reverse' | 'centered';
+  text_align: 'left' | 'center' | 'right';
+  layout: 'split' | 'split-reverse' | 'centered' | 'duo';
 }
 
 interface Hero {
@@ -44,8 +46,10 @@ const EMPTY_SLIDE: Slide = {
   secondary_label: '',
   secondary_href: '',
   image_url: '',
+  image_url_2: '',
   bg_color: '',
   bg_image: '',
+  text_align: 'center',
   layout: 'split',
 };
 
@@ -96,7 +100,7 @@ const TABS: { key: TabKey; label: string; hint: string }[] = [
 export default function AdminHomePage() {
   const [tab, setTab] = useState<TabKey>('hero');
   const [data, setData] = useState<Homepage | null>(null);
-  const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'bg_image' } | null>(null);
+  const [picker, setPicker] = useState<{ idx: number; field: 'image_url' | 'image_url_2' | 'bg_image' } | null>(null);
   const [secPicker, setSecPicker] = useState<keyof Sections | null>(null);
   const [blockPicker, setBlockPicker] = useState<number | null>(null);
   const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
@@ -449,13 +453,30 @@ export default function AdminHomePage() {
                         <option value="split">Split — text left, image right</option>
                         <option value="split-reverse">Split reversed — image left, text right</option>
                         <option value="centered">Centered — full background image, centered text</option>
+                        <option value="duo">Two images — split, overlaid text</option>
                       </select>
                       <p className="mt-1 text-xs text-ink-soft">
                         {slide.layout === 'centered'
                           ? 'The Image below is used as the full-width background (or set a Slide background image).'
-                          : 'Each slide can use its own layout.'}
+                          : slide.layout === 'duo'
+                            ? 'Uses the Image (left) and Second image (right) side by side, full colour, with the text overlaid.'
+                            : 'Each slide can use its own layout.'}
                       </p>
                     </div>
+                    {(slide.layout === 'duo' || slide.layout === 'centered') && (
+                      <div>
+                        <label className="label">Text alignment</label>
+                        <select
+                          className="input"
+                          value={slide.text_align || 'center'}
+                          onChange={(e) => setSlide(idx, { text_align: e.target.value as Slide['text_align'] })}
+                        >
+                          <option value="left">Left</option>
+                          <option value="center">Center</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   {/* Image */}
@@ -482,7 +503,38 @@ export default function AdminHomePage() {
                     <button type="button" onClick={() => setPicker({ idx, field: 'image_url' })} className="btn-outline mt-2 w-40">
                       {slide.image_url ? 'Change image' : 'Select image'}
                     </button>
+                    <p className="mt-1 text-xs text-ink-soft">
+                      {slide.layout === 'duo' ? 'Left image of the two-image layout.' : ''}
+                    </p>
                   </div>
+
+                  {/* Second image — only for the two-image (duo) layout */}
+                  {slide.layout === 'duo' && (
+                    <div>
+                      <label className="label">Second image (right)</label>
+                      {slide.image_url_2 ? (
+                        <div className="relative h-28 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={slide.image_url_2} alt="" className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setSlide(idx, { image_url_2: '' })}
+                            className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-black/60 text-xs text-white"
+                            aria-label="Remove image"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex h-28 w-40 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-ink-soft">
+                          No image
+                        </div>
+                      )}
+                      <button type="button" onClick={() => setPicker({ idx, field: 'image_url_2' })} className="btn-outline mt-2 w-40">
+                        {slide.image_url_2 ? 'Change image' : 'Select image'}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
