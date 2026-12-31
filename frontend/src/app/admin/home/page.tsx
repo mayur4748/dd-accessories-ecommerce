@@ -68,6 +68,9 @@ interface SectionCfg {
   blocks?: CategoryBlock[];
   bg_color: string;
   bg_image: string;
+  eyebrow?: string;
+  title?: string;
+  sub?: string;
 }
 
 const EMPTY_CATEGORY_BLOCK: Omit<CategoryBlock, 'id'> = { label: '', count: 8, bg_color: '', bg_image: '' };
@@ -667,6 +670,37 @@ export default function AdminHomePage() {
                       />
                       Show
                     </label>
+                  </div>
+
+                  {/* Editable heading text for this section */}
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="label">Eyebrow (small line above)</label>
+                      <input
+                        className="input"
+                        value={sec.eyebrow ?? ''}
+                        onChange={(e) => setSection(key, { eyebrow: e.target.value })}
+                        placeholder="e.g. Just dropped"
+                      />
+                    </div>
+                    <div>
+                      <label className="label">Title</label>
+                      <input
+                        className="input"
+                        value={sec.title ?? ''}
+                        onChange={(e) => setSection(key, { title: e.target.value })}
+                        placeholder="e.g. New arrivals"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="label">Subtext (optional)</label>
+                      <input
+                        className="input"
+                        value={sec.sub ?? ''}
+                        onChange={(e) => setSection(key, { sub: e.target.value })}
+                        placeholder="Short line under the title"
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-3 grid gap-4 sm:grid-cols-3">

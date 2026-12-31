@@ -114,10 +114,10 @@ const DEFAULTS = {
       // the first `count` categories automatically.
       // blocks: when non-empty, each selected category becomes its own product
       // row on the home page, with its own item count and background.
-      categories: { enabled: true, count: 6, category_ids: [], blocks: [], bg_color: '', bg_image: '' },
-      featured: { enabled: true, count: 8, bg_color: '', bg_image: '' },
-      new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '' },
-      value_props: { enabled: true, bg_color: '', bg_image: '' },
+      categories: { enabled: true, count: 6, category_ids: [], blocks: [], bg_color: '', bg_image: '', eyebrow: 'Made for the way you style', title: 'Built for every look', sub: 'Watches, bags, sunglasses, jewellery and more — curated for your everyday.' },
+      featured: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Customer favourites', title: 'The bestsellers', sub: 'The pieces our customers reach for first.' },
+      new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Just dropped', title: 'New arrivals', sub: 'Fresh picks added to the collection.' },
+      value_props: { enabled: true, bg_color: '', bg_image: '', eyebrow: 'Why shop with us', title: 'Built on trust', sub: '' },
     },
   },
   // Editable transactional email templates. Each has an on/off switch, a

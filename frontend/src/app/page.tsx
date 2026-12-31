@@ -28,6 +28,9 @@ interface SectionCfg {
   blocks?: CategoryBlock[];
   bg_color: string;
   bg_image: string;
+  eyebrow?: string;
+  title?: string;
+  sub?: string;
 }
 interface Sections {
   categories: SectionCfg;
@@ -142,9 +145,9 @@ export default async function HomePage() {
         <section style={bgStyle(catCfg)}>
           <div className="container-page py-16 sm:py-20">
             <SectionHead
-              eyebrow="Made for the way you style"
-              title="Built for every look"
-              sub="Watches, bags, sunglasses, jewellery and more — curated for your everyday."
+              eyebrow={catCfg.eyebrow || 'Made for the way you style'}
+              title={catCfg.title || 'Built for every look'}
+              sub={catCfg.sub || 'Watches, bags, sunglasses, jewellery and more — curated for your everyday.'}
               href="/products"
               cta="Shop all"
             />
@@ -158,9 +161,9 @@ export default async function HomePage() {
         <section style={bgStyle(featCfg)}>
           <div className="container-page py-16 sm:py-20">
             <SectionHead
-              eyebrow="Customer favourites"
-              title="The bestsellers"
-              sub="The pieces our customers reach for first."
+              eyebrow={featCfg.eyebrow || 'Customer favourites'}
+              title={featCfg.title || 'The bestsellers'}
+              sub={featCfg.sub || 'The pieces our customers reach for first.'}
               href="/products?featured=true"
               cta="View all"
             />
@@ -222,9 +225,9 @@ export default async function HomePage() {
         <section style={bgStyle(newCfg)}>
           <div className="container-page py-16 sm:py-20">
             <SectionHead
-              eyebrow="Just dropped"
-              title="New arrivals"
-              sub="Fresh picks added to the collection."
+              eyebrow={newCfg.eyebrow || 'Just dropped'}
+              title={newCfg.title || 'New arrivals'}
+              sub={newCfg.sub || 'Fresh picks added to the collection.'}
               href="/products?sort=newest"
               cta="View all"
             />
@@ -237,7 +240,11 @@ export default async function HomePage() {
       {vpCfg.enabled && (
         <section style={bgStyle(vpCfg)}>
           <div className="container-page py-16 sm:py-20">
-            <SectionHead eyebrow="Why shop with us" title="Built on trust" />
+            <SectionHead
+              eyebrow={vpCfg.eyebrow || 'Why shop with us'}
+              title={vpCfg.title || 'Built on trust'}
+              sub={vpCfg.sub || undefined}
+            />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <BenefitTile icon="🚚" title="Free shipping" sub={`On all orders over ${symbol}${freeShip}`} />
               <BenefitTile icon="🔒" title="Secure payments" sub="Razorpay-protected checkout" />
