@@ -25,6 +25,7 @@ interface Slide {
   image_url: string;
   bg_color: string;
   bg_image: string;
+  layout: 'split' | 'split-reverse' | 'centered';
 }
 
 interface Hero {
@@ -45,6 +46,7 @@ const EMPTY_SLIDE: Slide = {
   image_url: '',
   bg_color: '',
   bg_image: '',
+  layout: 'split',
 };
 
 interface CategoryBlock {
@@ -436,6 +438,23 @@ export default function AdminHomePage() {
                     <div>
                       <label className="label">Subheading</label>
                       <textarea className="input" rows={2} value={slide.subheading} onChange={(e) => setSlide(idx, { subheading: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">Layout</label>
+                      <select
+                        className="input"
+                        value={slide.layout || 'split'}
+                        onChange={(e) => setSlide(idx, { layout: e.target.value as Slide['layout'] })}
+                      >
+                        <option value="split">Split — text left, image right</option>
+                        <option value="split-reverse">Split reversed — image left, text right</option>
+                        <option value="centered">Centered — full background image, centered text</option>
+                      </select>
+                      <p className="mt-1 text-xs text-ink-soft">
+                        {slide.layout === 'centered'
+                          ? 'The Image below is used as the full-width background (or set a Slide background image).'
+                          : 'Each slide can use its own layout.'}
+                      </p>
                     </div>
                   </div>
 

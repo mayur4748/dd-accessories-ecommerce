@@ -15,6 +15,10 @@ export interface HeroSlide {
   image_url: string;
   bg_color: string;
   bg_image: string;
+  // Per-slide layout: 'split' (text left / image right, default),
+  // 'split-reverse' (image left / text right), or 'centered'
+  // (full-bleed background image with centered text, no side image).
+  layout?: 'split' | 'split-reverse' | 'centered' | string;
 }
 
 export function HeroSlider({
@@ -68,7 +72,12 @@ export function HeroSlider({
     >
       {valid.map((s, idx) => {
         const active = idx === i;
-        const hasBgImage = Boolean(s.bg_image);
+        const isCentered = s.layout === 'centered';
+        const isReverse = s.layout === 'split-reverse';
+        // In the centered layout the chosen image becomes the full-bleed
+        // background when no explicit background image is set.
+        const effectiveBgImage = isCentered ? s.bg_image || s.image_url : s.bg_image;
+        const hasBgImage = Boolean(effectiveBgImage);
         const useGradient = !hasBgImage && !s.bg_color;
         return (
           <div
@@ -87,7 +96,7 @@ export function HeroSlider({
                 className={`absolute inset-0 bg-cover bg-center will-change-transform ${
                   active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
                 }`}
-                style={{ backgroundImage: `url("${s.bg_image}")` }}
+                style={{ backgroundImage: `url("${effectiveBgImage}")` }}
               />
             ) : (
               <div
@@ -112,11 +121,11 @@ export function HeroSlider({
             {/* Content — fades out fast so the outgoing text never ghosts
                 over the incoming slide during the background crossfade. */}
             <div
-              className={`container-page relative z-[2] grid w-full grid-cols-1 items-center gap-10 py-16 transition-opacity sm:py-20 lg:grid-cols-2 lg:py-28 ${
+              className={`container-page relative z-[2] w-full py-16 transition-opacity sm:py-20 lg:py-28 ${
                 active ? 'opacity-100 duration-300' : 'opacity-0 duration-150'
-              }`}
+              } ${isCentered ? '' : 'grid grid-cols-1 items-center gap-10 lg:grid-cols-2'}`}
             >
-              <div className="max-w-xl">
+              <div className={isCentered ? 'mx-auto max-w-2xl text-center' : `max-w-xl ${isReverse ? 'lg:order-2' : ''}`}>
                 {s.badge && (
                   <span
                     key={active ? `badge-${i}` : `badge-idle-${idx}`}
@@ -138,7 +147,7 @@ export function HeroSlider({
                 {s.subheading && (
                   <p
                     key={active ? `p-${i}` : `p-idle-${idx}`}
-                    className={`mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg ${
+                    className={`mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg ${isCentered ? 'mx-auto ' : ''}${
                       active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.25s_both]' : ''
                     }`}
                   >
@@ -147,7 +156,7 @@ export function HeroSlider({
                 )}
                 <div
                   key={active ? `btns-${i}` : `btns-idle-${idx}`}
-                  className={`mt-9 flex flex-wrap items-center gap-4 ${
+                  className={`mt-9 flex flex-wrap items-center gap-4 ${isCentered ? 'justify-center' : ''} ${
                     active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.4s_both]' : ''
                   }`}
                 >
@@ -186,9 +195,10 @@ export function HeroSlider({
                 </div>
               </div>
 
+              {!isCentered && (
               <div
                 key={active ? `img-${i}` : `img-idle-${idx}`}
-                className={`relative hidden h-96 lg:block lg:h-[32rem] ${
+                className={`relative hidden h-96 lg:block lg:h-[32rem] ${isReverse ? 'lg:order-1' : ''} ${
                   active ? 'hero-animate animate-[heroImageIn_0.9s_ease-out_0.2s_both]' : ''
                 }`}
               >
@@ -207,6 +217,7 @@ export function HeroSlider({
                   </>
                 )}
               </div>
+              )}
             </div>
           </div>
         );
