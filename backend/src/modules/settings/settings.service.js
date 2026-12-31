@@ -195,6 +195,10 @@ const EMPTY_SLIDE = {
   image_url: '',
   bg_color: '', // solid background colour (hex); blank = default brand gradient
   bg_image: '', // full-bleed background image URL; overrides bg_color when set
+  // Per-slide layout: 'split' (text left / image right), 'split-reverse'
+  // (image left / text right), or 'centered' (full-bleed background with
+  // centered text). Lets each slide differ from the others.
+  layout: 'split',
 };
 
 const EMPTY_CATEGORY_BLOCK = {

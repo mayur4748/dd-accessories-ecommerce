@@ -36,6 +36,17 @@ router.post(
   })
 );
 
+// Add one or more external image URLs to the media library.
+// Body: { url: string } or { urls: string[] }
+router.post(
+  '/from-url',
+  asyncHandler(async (req, res) => {
+    const urls = req.body.urls !== undefined ? req.body.urls : req.body.url;
+    const media = await service.saveFromUrl(urls, req.user.id);
+    return created(res, { media });
+  })
+);
+
 // Force-download a media file as an attachment.
 router.get(
   '/:id/download',

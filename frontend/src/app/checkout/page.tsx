@@ -127,7 +127,7 @@ export default function CheckoutPage() {
         description: `Order ${payment.orderNumber}`,
         order_id: payment.providerOrderId,
         prefill: { name: address.recipient || user?.name, contact: address.phone, email: user?.email },
-        theme: { color: '#7c3aed' },
+        theme: { color: '#171717' },
         handler: async (resp: any) => {
           try {
             const { order: paid } = await api.post<{ order: Order }>('/payments/confirm', {
@@ -168,7 +168,7 @@ export default function CheckoutPage() {
   return (
     <div className="container-page py-10">
       <PageHeader title="Checkout" crumbs={[{ label: 'Cart', href: '/cart' }]}>
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
           <Step done>Cart</Step>
           <StepDivider />
           <Step active>Shipping &amp; payment</Step>

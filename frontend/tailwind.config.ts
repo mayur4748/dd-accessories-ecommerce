@@ -8,17 +8,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Monochrome brand ramp: light greys for tints (50–200), mid greys
+        // (300–500), near-black for buttons/links/CTAs (600–900).
         brand: {
-          50: '#f5f3ff',
-          100: '#ede9fe',
-          200: '#ddd6fe',
-          300: '#c4b5fd',
-          400: '#a78bfa',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          800: '#5b21b6',
-          900: '#4c1d95',
+          50: '#f5f5f5',
+          100: '#e9e9e9',
+          200: '#d6d6d6',
+          300: '#b8b8b8',
+          400: '#8f8f8f',
+          500: '#6b6b6b',
+          600: '#262626',
+          700: '#171717',
+          800: '#0d0d0d',
+          900: '#050505',
         },
         ink: {
           DEFAULT: '#1a1a2e',

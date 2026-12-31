@@ -25,6 +25,7 @@ interface Slide {
   image_url: string;
   bg_color: string;
   bg_image: string;
+  layout: 'split' | 'split-reverse' | 'centered';
 }
 
 interface Hero {
@@ -45,6 +46,7 @@ const EMPTY_SLIDE: Slide = {
   image_url: '',
   bg_color: '',
   bg_image: '',
+  layout: 'split',
 };
 
 interface CategoryBlock {
@@ -273,7 +275,7 @@ export default function AdminHomePage() {
                   <input
                     type="color"
                     className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
-                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.bg_color) ? data.announcement.bg_color : '#6d28d9'}
+                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.bg_color) ? data.announcement.bg_color : '#171717'}
                     onChange={(e) => setAnnouncement({ bg_color: e.target.value })}
                   />
                   <input
@@ -437,6 +439,23 @@ export default function AdminHomePage() {
                       <label className="label">Subheading</label>
                       <textarea className="input" rows={2} value={slide.subheading} onChange={(e) => setSlide(idx, { subheading: e.target.value })} />
                     </div>
+                    <div>
+                      <label className="label">Layout</label>
+                      <select
+                        className="input"
+                        value={slide.layout || 'split'}
+                        onChange={(e) => setSlide(idx, { layout: e.target.value as Slide['layout'] })}
+                      >
+                        <option value="split">Split — text left, image right</option>
+                        <option value="split-reverse">Split reversed — image left, text right</option>
+                        <option value="centered">Centered — full background image, centered text</option>
+                      </select>
+                      <p className="mt-1 text-xs text-ink-soft">
+                        {slide.layout === 'centered'
+                          ? 'The Image below is used as the full-width background (or set a Slide background image).'
+                          : 'Each slide can use its own layout.'}
+                      </p>
+                    </div>
                   </div>
 
                   {/* Image */}
@@ -495,7 +514,7 @@ export default function AdminHomePage() {
                         <input
                           type="color"
                           className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
-                          value={/^#[0-9a-fA-F]{6}$/.test(slide.bg_color) ? slide.bg_color : '#7c3aed'}
+                          value={/^#[0-9a-fA-F]{6}$/.test(slide.bg_color) ? slide.bg_color : '#171717'}
                           onChange={(e) => setSlide(idx, { bg_color: e.target.value })}
                         />
                         <input

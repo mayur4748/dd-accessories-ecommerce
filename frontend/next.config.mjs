@@ -12,6 +12,8 @@ const nextConfig = {
       { protocol: 'https', hostname: 'dd-accessories-ecommerce.onrender.com' },
       // Supabase Storage (persistent uploaded media)
       { protocol: 'https', hostname: 'oaeeiyyonbxtpcsnshfq.supabase.co' },
+      // External image source used in settings/hero (stock99)
+      { protocol: 'https', hostname: 'stock99.in' },
     ],
   },
   async rewrites() {

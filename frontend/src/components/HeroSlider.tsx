@@ -15,6 +15,10 @@ export interface HeroSlide {
   image_url: string;
   bg_color: string;
   bg_image: string;
+  // Per-slide layout: 'split' (text left / image right, default),
+  // 'split-reverse' (image left / text right), or 'centered'
+  // (full-bleed background image with centered text, no side image).
+  layout?: 'split' | 'split-reverse' | 'centered' | string;
 }
 
 export function HeroSlider({
@@ -58,7 +62,7 @@ export function HeroSlider({
 
   return (
     <section
-      className="relative isolate flex min-h-[32rem] overflow-hidden text-white sm:min-h-[34rem] lg:min-h-[40rem]"
+      className="relative isolate flex min-h-[34rem] overflow-hidden text-white sm:min-h-[38rem] lg:min-h-[85vh]"
       aria-roledescription="carousel"
       aria-label="Promotional highlights"
       onMouseEnter={() => setPaused(true)}
@@ -68,7 +72,12 @@ export function HeroSlider({
     >
       {valid.map((s, idx) => {
         const active = idx === i;
-        const hasBgImage = Boolean(s.bg_image);
+        const isCentered = s.layout === 'centered';
+        const isReverse = s.layout === 'split-reverse';
+        // In the centered layout the chosen image becomes the full-bleed
+        // background when no explicit background image is set.
+        const effectiveBgImage = isCentered ? s.bg_image || s.image_url : s.bg_image;
+        const hasBgImage = Boolean(effectiveBgImage);
         const useGradient = !hasBgImage && !s.bg_color;
         return (
           <div
@@ -84,15 +93,15 @@ export function HeroSlider({
             {/* Background layer — isolated so it can zoom (Ken Burns) without moving the content. */}
             {hasBgImage ? (
               <div
-                className={`absolute inset-0 bg-cover bg-center will-change-transform ${
+                className={`absolute inset-0 bg-cover bg-center grayscale will-change-transform ${
                   active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
                 }`}
-                style={{ backgroundImage: `url("${s.bg_image}")` }}
+                style={{ backgroundImage: `url("${effectiveBgImage}")` }}
               />
             ) : (
               <div
                 className={`absolute inset-0 ${
-                  useGradient ? 'bg-gradient-to-br from-brand-800 via-brand-600 to-brand-500' : ''
+                  useGradient ? 'bg-gradient-to-br from-neutral-900 via-neutral-800 to-black' : ''
                 }`}
                 style={s.bg_color ? { backgroundColor: s.bg_color } : undefined}
               />
@@ -101,22 +110,23 @@ export function HeroSlider({
             {/* Readability overlays: directional darkening + a soft brand tint + bottom vignette. */}
             {hasBgImage && (
               <>
-                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+                <div
+                  className={`absolute inset-0 ${
+                    isCentered ? 'bg-black/55' : 'bg-gradient-to-r from-black/75 via-black/45 to-black/10'
+                  }`}
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
               </>
-            )}
-            {!useGradient && (
-              <div className="pointer-events-none absolute inset-0 mix-blend-soft-light bg-gradient-to-br from-brand-400/20 to-transparent" />
             )}
 
             {/* Content — fades out fast so the outgoing text never ghosts
                 over the incoming slide during the background crossfade. */}
             <div
-              className={`container-page relative z-[2] grid w-full grid-cols-1 items-center gap-10 py-16 transition-opacity sm:py-20 lg:grid-cols-2 lg:py-28 ${
+              className={`container-page relative z-[2] w-full py-16 transition-opacity sm:py-20 lg:py-28 ${
                 active ? 'opacity-100 duration-300' : 'opacity-0 duration-150'
-              }`}
+              } ${isCentered ? '' : 'grid grid-cols-1 items-center gap-10 lg:grid-cols-2'}`}
             >
-              <div className="max-w-xl">
+              <div className={isCentered ? 'mx-auto max-w-2xl text-center' : `max-w-xl ${isReverse ? 'lg:order-2' : ''}`}>
                 {s.badge && (
                   <span
                     key={active ? `badge-${i}` : `badge-idle-${idx}`}
@@ -138,7 +148,7 @@ export function HeroSlider({
                 {s.subheading && (
                   <p
                     key={active ? `p-${i}` : `p-idle-${idx}`}
-                    className={`mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg ${
+                    className={`mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg ${isCentered ? 'mx-auto ' : ''}${
                       active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.25s_both]' : ''
                     }`}
                   >
@@ -147,14 +157,14 @@ export function HeroSlider({
                 )}
                 <div
                   key={active ? `btns-${i}` : `btns-idle-${idx}`}
-                  className={`mt-9 flex flex-wrap items-center gap-4 ${
+                  className={`mt-9 flex flex-wrap items-center gap-4 ${isCentered ? 'justify-center' : ''} ${
                     active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.4s_both]' : ''
                   }`}
                 >
                   {s.primary_label && (
                     <Link
                       href={s.primary_href || '/products'}
-                      className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-800 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-white px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-black shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {/* Moving sheen on hover */}
                       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
@@ -178,7 +188,7 @@ export function HeroSlider({
                   {s.secondary_label && (
                     <Link
                       href={s.secondary_href || '/products'}
-                      className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="inline-flex items-center justify-center rounded-xl border border-white/50 bg-white/5 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {s.secondary_label}
                     </Link>
@@ -186,9 +196,10 @@ export function HeroSlider({
                 </div>
               </div>
 
+              {!isCentered && (
               <div
                 key={active ? `img-${i}` : `img-idle-${idx}`}
-                className={`relative hidden h-96 lg:block lg:h-[32rem] ${
+                className={`relative hidden h-96 lg:block lg:h-[32rem] ${isReverse ? 'lg:order-1' : ''} ${
                   active ? 'hero-animate animate-[heroImageIn_0.9s_ease-out_0.2s_both]' : ''
                 }`}
               >
@@ -201,12 +212,13 @@ export function HeroSlider({
                       alt={s.heading || 'Hero'}
                       fill
                       sizes="(min-width: 1024px) 40vw, 0px"
-                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10"
+                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10 grayscale"
                       priority={idx === 0}
                     />
                   </>
                 )}
               </div>
+              )}
             </div>
           </div>
         );

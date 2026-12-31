@@ -66,8 +66,8 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
     }
   };
 
-  // Use an external image URL directly, without uploading it to the library.
-  const addUrl = () => {
+  // Save an external image URL into the media library, then show it there.
+  const addUrl = async () => {
     const url = urlInput.trim();
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
@@ -75,8 +75,19 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
       return;
     }
     setError(null);
-    onSelect([url]);
-    onClose();
+    setUploading(true);
+    try {
+      const data = await api.post<{ media: MediaItem[] }>('/media/from-url', { urls: [url] });
+      const urls = data.media.map((m) => m.url);
+      await loadLibrary();
+      setSelected((cur) => (multiple ? [...cur, ...urls] : [urls[0]]));
+      setUrlInput('');
+      setTab('library');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not add image from URL');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const confirmSelection = () => {
@@ -205,7 +216,8 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
                 autoFocus
               />
               <p className="mt-1 text-xs text-ink-soft">
-                Paste a direct link to an image hosted elsewhere. It is used as-is and not copied to your media library.
+                Paste a direct link to an image hosted elsewhere. It is saved into your media library so it shows alongside
+                your uploads.
               </p>
 
               {/^https?:\/\//i.test(urlInput.trim()) && (
@@ -225,7 +237,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
         <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
           <span className="text-sm text-ink-soft">
             {tab === 'url'
-              ? 'Paste an image URL'
+              ? 'Paste an image URL to add it to your library'
               : selected.length > 0
                 ? `${selected.length} selected`
                 : multiple
@@ -238,10 +250,14 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
             </button>
             <button
               onClick={confirm}
-              disabled={tab === 'url' ? !urlInput.trim() : !selected.length}
+              disabled={tab === 'url' ? !urlInput.trim() || uploading : !selected.length}
               className="btn-primary"
             >
-              Insert {!multiple || (tab !== 'url' && selected.length <= 1) ? 'image' : `${selected.length} images`}
+              {tab === 'url'
+                ? uploading
+                  ? 'Adding…'
+                  : 'Add to library'
+                : `Insert ${!multiple || selected.length <= 1 ? 'image' : `${selected.length} images`}`}
             </button>
           </div>
         </div>

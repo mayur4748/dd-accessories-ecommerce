@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
-import { CatalogFilters, SortSelect } from '@/components/CatalogFilters';
-import { PageHeader } from '@/components/PageHeader';
+import { FilterModal, SortSelect } from '@/components/CatalogFilters';
+import { Breadcrumbs } from '@/components/PageHeader';
+import { TitleSync } from '@/components/TitleSync';
 
 export const metadata: Metadata = {
   title: 'Shop',
@@ -55,69 +56,78 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const end = (page - 1) * meta.limit + products.length;
 
   return (
-    <div className="container-page py-10">
-      <PageHeader title="Shop" />
+    <div>
+      <TitleSync title="Shop All" />
 
-      <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[260px_1fr]">
-        <CatalogFilters categories={categories} />
-
-        <div>
-          {/* Toolbar */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-soft">
-              {meta.total > 0 ? (
-                <>
-                  Showing <span className="font-semibold text-ink">{start}–{end}</span> of{' '}
-                  <span className="font-semibold text-ink">{meta.total}</span> products
-                </>
-              ) : (
-                'No products found'
-              )}
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-ink-soft">Sort by</span>
-              <SortSelect />
-            </div>
+      {/* Gray header band */}
+      <header className="mx-[calc(50%-50vw)] border-b border-gray-200 bg-gray-100">
+        <div className="container-page py-12 text-center sm:py-16">
+          <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">Shop All</h1>
+          <p className="mt-3 text-sm uppercase tracking-[0.18em] text-ink-soft">
+            Premium lifestyle accessories · curated for your everyday
+          </p>
+          <div className="mt-4 flex justify-center">
+            <Breadcrumbs current="Shop All" />
           </div>
-
-          {products.length === 0 ? (
-            <div className="card flex flex-col items-center gap-2 p-16 text-center">
-              <span className="text-4xl">🔍</span>
-              <p className="font-semibold">No products match your filters</p>
-              <p className="text-sm text-ink-soft">Try clearing some filters to see more.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          )}
-
-          {totalPages > 1 && (
-            <nav className="mt-10 flex items-center justify-center gap-4">
-              {page > 1 ? (
-                <Link href={pageHref(page - 1)} className="btn-outline">
-                  ← Previous
-                </Link>
-              ) : (
-                <span className="btn-outline pointer-events-none opacity-50">← Previous</span>
-              )}
-
-              <span className="text-sm font-medium text-ink-soft">
-                Page {page} of {totalPages}
-              </span>
-
-              {page < totalPages ? (
-                <Link href={pageHref(page + 1)} className="btn-outline">
-                  Next →
-                </Link>
-              ) : (
-                <span className="btn-outline pointer-events-none opacity-50">Next →</span>
-              )}
-            </nav>
-          )}
         </div>
+      </header>
+
+      <div className="container-page py-8">
+        {/* Toolbar: result count left · filters + sort right */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-soft">
+            {meta.total > 0 ? (
+              <>
+                Showing <span className="font-semibold text-ink">{start}–{end}</span> of{' '}
+                <span className="font-semibold text-ink">{meta.total}</span> products
+              </>
+            ) : (
+              'No products found'
+            )}
+          </p>
+          <div className="flex items-center gap-2">
+            <FilterModal categories={categories} />
+            <SortSelect />
+          </div>
+        </div>
+
+        {products.length === 0 ? (
+          <div className="card flex flex-col items-center gap-2 p-16 text-center">
+            <span className="text-4xl">🔍</span>
+            <p className="font-semibold">No products match your filters</p>
+            <p className="text-sm text-ink-soft">Try clearing some filters to see more.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <nav className="mt-10 flex items-center justify-center gap-4">
+            {page > 1 ? (
+              <Link href={pageHref(page - 1)} className="btn-outline">
+                ← Previous
+              </Link>
+            ) : (
+              <span className="btn-outline pointer-events-none opacity-50">← Previous</span>
+            )}
+
+            <span className="text-sm font-medium text-ink-soft">
+              Page {page} of {totalPages}
+            </span>
+
+            {page < totalPages ? (
+              <Link href={pageHref(page + 1)} className="btn-outline">
+                Next →
+              </Link>
+            ) : (
+              <span className="btn-outline pointer-events-none opacity-50">Next →</span>
+            )}
+          </nav>
+        )}
       </div>
     </div>
   );
