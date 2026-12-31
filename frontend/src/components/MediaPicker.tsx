@@ -10,7 +10,7 @@ interface Props {
   onSelect: (urls: string[]) => void;
 }
 
-type Tab = 'library' | 'upload';
+type Tab = 'library' | 'upload' | 'url';
 
 export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
   const [tab, setTab] = useState<Tab>('library');
@@ -20,6 +20,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const loadLibrary = useCallback(async () => {
@@ -65,11 +66,27 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
     }
   };
 
+  // Use an external image URL directly, without uploading it to the library.
+  const addUrl = () => {
+    const url = urlInput.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      setError('Enter a full image URL starting with http:// or https://');
+      return;
+    }
+    setError(null);
+    onSelect([url]);
+    onClose();
+  };
+
   const confirmSelection = () => {
     if (!selected.length) return;
     onSelect(selected);
     onClose();
   };
+
+  // Single confirm action for the footer button — handles whichever tab is active.
+  const confirm = () => (tab === 'url' ? addUrl() : confirmSelection());
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
@@ -82,7 +99,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
           </button>
         </div>
         <div className="flex gap-1 border-b border-gray-100 px-5">
-          {(['library', 'upload'] as Tab[]).map((t) => (
+          {(['library', 'upload', 'url'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -90,7 +107,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
                 tab === t ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-soft hover:text-ink'
               }`}
             >
-              {t === 'library' ? 'Media Library' : 'Upload new'}
+              {t === 'library' ? 'Media Library' : t === 'upload' ? 'Upload new' : 'From URL'}
             </button>
           ))}
         </div>
@@ -135,7 +152,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
                 })}
               </div>
             )
-          ) : (
+          ) : tab === 'upload' ? (
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -170,20 +187,61 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
                 onChange={(e) => handleFiles(e.target.files)}
               />
             </div>
+          ) : (
+            <div className="mx-auto max-w-xl py-6">
+              <label className="label">Image URL</label>
+              <input
+                type="url"
+                className="input"
+                placeholder="https://example.com/image.jpg"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addUrl();
+                  }
+                }}
+                autoFocus
+              />
+              <p className="mt-1 text-xs text-ink-soft">
+                Paste a direct link to an image hosted elsewhere. It is used as-is and not copied to your media library.
+              </p>
+
+              {/^https?:\/\//i.test(urlInput.trim()) && (
+                <div className="mt-4">
+                  <span className="mb-1 block text-xs font-semibold text-ink-soft">Preview</span>
+                  <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={urlInput.trim()} alt="URL preview" className="max-h-full max-w-full object-contain" />
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
           <span className="text-sm text-ink-soft">
-            {selected.length > 0 ? `${selected.length} selected` : multiple ? 'Select one or more images' : 'Select an image'}
+            {tab === 'url'
+              ? 'Paste an image URL'
+              : selected.length > 0
+                ? `${selected.length} selected`
+                : multiple
+                  ? 'Select one or more images'
+                  : 'Select an image'}
           </span>
           <div className="flex gap-2">
             <button onClick={onClose} className="btn-outline">
               Cancel
             </button>
-            <button onClick={confirmSelection} disabled={!selected.length} className="btn-primary">
-              Insert {multiple && selected.length > 1 ? `${selected.length} images` : 'image'}
+            <button
+              onClick={confirm}
+              disabled={tab === 'url' ? !urlInput.trim() : !selected.length}
+              className="btn-primary"
+            >
+              Insert {!multiple || (tab !== 'url' && selected.length <= 1) ? 'image' : `${selected.length} images`}
             </button>
           </div>
         </div>
