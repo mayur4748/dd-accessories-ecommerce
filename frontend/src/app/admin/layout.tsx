@@ -13,6 +13,7 @@ type IconName =
   | 'orders'
   | 'users'
   | 'media'
+  | 'imageurls'
   | 'pages'
   | 'messages'
   | 'settings';
@@ -23,6 +24,7 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: '/admin/products', label: 'Products', icon: 'products' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
   { href: '/admin/media', label: 'Media', icon: 'media' },
+  { href: '/admin/image-urls', label: 'Image URLs', icon: 'imageurls' },
   { href: '/admin/orders', label: 'Orders', icon: 'orders' },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/contact', label: 'Messages', icon: 'messages' },
@@ -38,6 +40,7 @@ const ICONS: Record<IconName, JSX.Element> = {
   orders: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />,
   users: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4z" />,
   media: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 12l4-5 3 3 2-2 3 4M9 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />,
+  imageurls: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.8 10.2a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.5-1.5m-1.1-4.1a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7L13.7 6" />,
   pages: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m-6-8h6M6 3h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />,
   messages: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />,
   settings: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10.3 3.2a1 1 0 011.4 0l.9.9a1 1 0 00.9.3l1.2-.2a1 1 0 011.1.7l.4 1.2a1 1 0 00.6.6l1.2.4a1 1 0 01.7 1.1l-.2 1.2a1 1 0 00.3.9l.9.9a1 1 0 010 1.4l-.9.9a1 1 0 00-.3.9l.2 1.2a1 1 0 01-.7 1.1l-1.2.4a1 1 0 00-.6.6l-.4 1.2a1 1 0 01-1.1.7l-1.2-.2a1 1 0 00-.9.3l-.9.9a1 1 0 01-1.4 0l-.9-.9a1 1 0 00-.9-.3l-1.2.2a1 1 0 01-1.1-.7l-.4-1.2a1 1 0 00-.6-.6l-1.2-.4a1 1 0 01-.7-1.1l.2-1.2a1 1 0 00-.3-.9l-.9-.9a1 1 0 010-1.4l.9-.9a1 1 0 00.3-.9l-.2-1.2a1 1 0 01.7-1.1l1.2-.4a1 1 0 00.6-.6l.4-1.2a1 1 0 011.1-.7l1.2.2a1 1 0 00.9-.3l.9-.9zM12 15a3 3 0 100-6 3 3 0 000 6z" />,
