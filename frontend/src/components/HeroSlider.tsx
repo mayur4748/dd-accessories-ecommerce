@@ -62,7 +62,7 @@ export function HeroSlider({
 
   return (
     <section
-      className="relative isolate flex min-h-[32rem] overflow-hidden text-white sm:min-h-[34rem] lg:min-h-[40rem]"
+      className="relative isolate flex min-h-[34rem] overflow-hidden text-white sm:min-h-[38rem] lg:min-h-[85vh]"
       aria-roledescription="carousel"
       aria-label="Promotional highlights"
       onMouseEnter={() => setPaused(true)}
@@ -93,7 +93,7 @@ export function HeroSlider({
             {/* Background layer — isolated so it can zoom (Ken Burns) without moving the content. */}
             {hasBgImage ? (
               <div
-                className={`absolute inset-0 bg-cover bg-center will-change-transform ${
+                className={`absolute inset-0 bg-cover bg-center grayscale will-change-transform ${
                   active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
                 }`}
                 style={{ backgroundImage: `url("${effectiveBgImage}")` }}
@@ -101,7 +101,7 @@ export function HeroSlider({
             ) : (
               <div
                 className={`absolute inset-0 ${
-                  useGradient ? 'bg-gradient-to-br from-brand-800 via-brand-600 to-brand-500' : ''
+                  useGradient ? 'bg-gradient-to-br from-neutral-900 via-neutral-800 to-black' : ''
                 }`}
                 style={s.bg_color ? { backgroundColor: s.bg_color } : undefined}
               />
@@ -110,12 +110,13 @@ export function HeroSlider({
             {/* Readability overlays: directional darkening + a soft brand tint + bottom vignette. */}
             {hasBgImage && (
               <>
-                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+                <div
+                  className={`absolute inset-0 ${
+                    isCentered ? 'bg-black/55' : 'bg-gradient-to-r from-black/75 via-black/45 to-black/10'
+                  }`}
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
               </>
-            )}
-            {!useGradient && (
-              <div className="pointer-events-none absolute inset-0 mix-blend-soft-light bg-gradient-to-br from-brand-400/20 to-transparent" />
             )}
 
             {/* Content — fades out fast so the outgoing text never ghosts
@@ -163,7 +164,7 @@ export function HeroSlider({
                   {s.primary_label && (
                     <Link
                       href={s.primary_href || '/products'}
-                      className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-800 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-white px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-black shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {/* Moving sheen on hover */}
                       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
@@ -187,7 +188,7 @@ export function HeroSlider({
                   {s.secondary_label && (
                     <Link
                       href={s.secondary_href || '/products'}
-                      className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="inline-flex items-center justify-center rounded-xl border border-white/50 bg-white/5 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {s.secondary_label}
                     </Link>
@@ -211,7 +212,7 @@ export function HeroSlider({
                       alt={s.heading || 'Hero'}
                       fill
                       sizes="(min-width: 1024px) 40vw, 0px"
-                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10"
+                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10 grayscale"
                       priority={idx === 0}
                     />
                   </>
