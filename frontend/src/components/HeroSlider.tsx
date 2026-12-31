@@ -113,6 +113,8 @@ export function HeroSlider({
                   </div>
                 ))}
               </div>
+              {/* Thin seam between the two images (Feluxe demo) */}
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 z-[1] w-px -translate-x-1/2 bg-white/25" />
               {/* Readability scrim — kept subtle and localised to the text side
                   so the images stay full colour (like the demo). */}
               <div
@@ -136,7 +138,7 @@ export function HeroSlider({
                     {s.badge && (
                       <span
                         key={active ? `duo-badge-${i}` : `duo-badge-idle-${idx}`}
-                        className={`text-xs font-semibold uppercase tracking-[0.3em] text-white/85 ${
+                        className={`block text-[0.7rem] font-medium uppercase tracking-[0.32em] text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.5)] ${
                           active ? 'hero-animate animate-[heroFadeUp_0.7s_ease-out_both]' : ''
                         }`}
                       >
@@ -145,7 +147,7 @@ export function HeroSlider({
                     )}
                     <h1
                       key={active ? `duo-h-${i}` : `duo-h-idle-${idx}`}
-                      className={`mt-4 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight drop-shadow-md sm:text-5xl lg:text-6xl ${
+                      className={`mt-5 text-5xl font-normal uppercase leading-[1.02] tracking-[0.01em] drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:text-6xl lg:text-7xl ${
                         active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
                       }`}
                     >
@@ -170,7 +172,7 @@ export function HeroSlider({
                       {s.primary_label && (
                         <Link
                           href={s.primary_href || '/products'}
-                          className="inline-flex items-center justify-center rounded-sm bg-red-600 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                          className="inline-flex items-center justify-center rounded-[3px] bg-red-600 px-9 py-3.5 text-[0.8rem] font-semibold uppercase tracking-[0.15em] text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         >
                           {s.primary_label}
                         </Link>
@@ -212,7 +214,7 @@ export function HeroSlider({
             {/* Background layer — isolated so it can zoom (Ken Burns) without moving the content. */}
             {hasBgImage ? (
               <div
-                className={`absolute inset-0 bg-cover bg-center grayscale will-change-transform ${
+                className={`absolute inset-0 bg-cover bg-center will-change-transform ${
                   active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
                 }`}
                 style={{ backgroundImage: `url("${effectiveBgImage}")` }}
@@ -331,7 +333,7 @@ export function HeroSlider({
                       alt={s.heading || 'Hero'}
                       fill
                       sizes="(min-width: 1024px) 40vw, 0px"
-                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10 grayscale"
+                      className="rounded-3xl object-cover shadow-2xl ring-1 ring-white/10"
                       priority={idx === 0}
                     />
                   </>
