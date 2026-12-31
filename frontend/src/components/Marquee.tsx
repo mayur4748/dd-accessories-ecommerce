@@ -34,7 +34,7 @@ export function Marquee() {
       {items.map((t, i) => (
         <li
           key={i}
-          className="flex items-center gap-8 whitespace-nowrap px-4 text-xs font-semibold uppercase tracking-[0.22em] text-white/90 sm:text-sm"
+          className="flex items-center gap-8 whitespace-nowrap px-4 text-xs font-semibold uppercase tracking-[0.22em] text-white/90 sm:text-[0.6rem] sm:leading-[1em]"
         >
           {t}
           <span className="text-white/40">●</span>
