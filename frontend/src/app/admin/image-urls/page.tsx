@@ -74,6 +74,28 @@ function toCsv(items: ImageUrl[]): string {
   return lines.join('\r\n');
 }
 
+// Visual-only on/off switch. Rendered as inline-block so width/height apply
+// (a bare inline <span> ignores them, which skewed the earlier layout).
+function Toggle({ on, size = 'md' }: { on: boolean; size?: 'sm' | 'md' }) {
+  const s =
+    size === 'sm'
+      ? { track: 'h-5 w-9', knob: 'h-4 w-4', onX: 'translate-x-4', offX: 'translate-x-0.5' }
+      : { track: 'h-6 w-11', knob: 'h-5 w-5', onX: 'translate-x-5', offX: 'translate-x-0.5' };
+  return (
+    <span
+      className={`relative inline-block ${s.track} shrink-0 rounded-full border align-middle transition-colors ${
+        on ? 'border-ink bg-ink' : 'border-gray-400 bg-gray-200'
+      }`}
+    >
+      <span
+        className={`absolute top-1/2 ${s.knob} -translate-y-1/2 rounded-full bg-white shadow ring-1 ring-black/10 transition-transform ${
+          on ? s.onX : s.offX
+        }`}
+      />
+    </span>
+  );
+}
+
 export default function AdminImageUrls() {
   const [items, setItems] = useState<ImageUrl[]>([]);
   const [loading, setLoading] = useState(true);
@@ -253,24 +275,18 @@ export default function AdminImageUrls() {
             />
           </div>
           <div className="md:pt-7">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <div className="flex items-center gap-2 text-sm font-medium">
               <button
                 type="button"
                 role="switch"
                 aria-checked={active}
                 onClick={() => setActive((a) => !a)}
-                className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
-                  active ? 'border-ink bg-ink' : 'border-gray-400 bg-gray-200'
-                }`}
+                className="cursor-pointer"
               >
-                <span
-                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow ring-1 ring-black/10 transition-transform ${
-                    active ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
+                <Toggle on={active} />
               </button>
               <span className={active ? 'text-ink' : 'text-ink-soft'}>{active ? 'On' : 'Off'}</span>
-            </label>
+            </div>
           </div>
         </div>
 
@@ -385,17 +401,7 @@ export default function AdminImageUrls() {
                         title="Toggle status"
                         className="inline-flex items-center gap-2"
                       >
-                        <span
-                          className={`relative h-5 w-9 rounded-full border transition-colors ${
-                            it.is_active ? 'border-ink bg-ink' : 'border-gray-400 bg-gray-200'
-                          }`}
-                        >
-                          <span
-                            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow ring-1 ring-black/10 transition-transform ${
-                              it.is_active ? 'translate-x-4' : 'translate-x-0.5'
-                            }`}
-                          />
-                        </span>
+                        <Toggle on={it.is_active} size="sm" />
                         <span className={`text-xs font-semibold ${it.is_active ? 'text-ink' : 'text-ink-soft'}`}>
                           {it.is_active ? 'On' : 'Off'}
                         </span>
