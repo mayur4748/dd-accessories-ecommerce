@@ -99,7 +99,7 @@ export default async function AboutPage() {
     <div>
       {/* Standard page header — same gray band used across the site */}
       <div className="container-page pt-10">
-        <PageHeader title={page.title} />
+        <PageHeader title={page.title} subtitle={g?.tagline || 'Premium lifestyle accessories'} />
 
         {/* Our story — CMS content beside an image */}
         <section className="pb-14 sm:pb-20">
