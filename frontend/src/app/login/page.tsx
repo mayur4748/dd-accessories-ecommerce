@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/store/auth';
-import { Breadcrumbs } from '@/components/PageHeader';
 import { NumberCaptcha } from '@/components/NumberCaptcha';
 
 function LoginForm() {
@@ -39,8 +38,7 @@ function LoginForm() {
 
   return (
     <div className="container-page py-10">
-      <Breadcrumbs current="Sign in" />
-      <div className="mt-6 flex justify-center">
+      <div className="flex justify-center">
         <div className="card w-full max-w-md p-8">
         <h1 className="text-2xl font-bold">Welcome back</h1>
         <p className="mt-1 text-sm text-ink-soft">Sign in to your DD Accessories account.</p>
