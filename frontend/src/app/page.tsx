@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
@@ -39,6 +39,14 @@ interface Homepage {
   hero?: Hero;
   sections?: Partial<Sections>;
 }
+interface PublicGeneral {
+  site_name?: string;
+  tagline?: string;
+  currency_symbol?: string;
+}
+interface PublicApp {
+  free_shipping_threshold?: number;
+}
 
 const SECTION_FALLBACK: SectionCfg = { enabled: true, bg_color: '', bg_image: '' };
 
@@ -53,12 +61,15 @@ function bgStyle(cfg?: SectionCfg): CSSProperties | undefined {
 
 async function getData() {
   let homepage: Homepage = {};
+  let general: PublicGeneral = {};
+  let app: PublicApp = {};
   try {
-    const settings = await api.get<{ settings: { homepage?: Homepage } }>('/settings/public', {
-      auth: false,
-      next: { revalidate: 60 },
-    });
+    const settings = await api.get<{
+      settings: { homepage?: Homepage; general?: PublicGeneral; application?: PublicApp };
+    }>('/settings/public', { auth: false, next: { revalidate: 60 } });
     homepage = settings.settings.homepage || {};
+    general = settings.settings.general || {};
+    app = settings.settings.application || {};
   } catch {
     /* fall back to defaults */
   }
@@ -94,14 +105,14 @@ async function getData() {
       )
     ).filter(Boolean) as { block: CategoryBlock; category: Category; products: Product[] }[];
 
-    return { featured: featured.products, newest: newest.products, categories: cats.categories, categoryBlocks, homepage };
+    return { featured: featured.products, newest: newest.products, categories: cats.categories, categoryBlocks, homepage, general, app };
   } catch {
-    return { featured: [], newest: [], categories: [], categoryBlocks: [], homepage };
+    return { featured: [], newest: [], categories: [], categoryBlocks: [], homepage, general, app };
   }
 }
 
 export default async function HomePage() {
-  const { featured, newest, categories, categoryBlocks, homepage } = await getData();
+  const { featured, newest, categories, categoryBlocks, homepage, general, app } = await getData();
   const hero = homepage.hero;
   const s = homepage.sections || {};
   const cfg = (k: keyof Sections): SectionCfg => ({ ...SECTION_FALLBACK, ...(s[k] as SectionCfg | undefined) });
@@ -115,6 +126,10 @@ export default async function HomePage() {
     ? (selectedCatIds.map((id) => categories.find((c) => c.id === id)).filter(Boolean) as Category[])
     : categories.slice(0, catCfg.count ?? categories.length);
 
+  const brand = general.site_name || 'DD Accessories';
+  const symbol = general.currency_symbol || '₹';
+  const freeShip = app.free_shipping_threshold ?? 999;
+
   return (
     <div>
       {/* Hero slider */}
@@ -122,105 +137,226 @@ export default async function HomePage() {
         <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 
-      {/* Categories — the "Shop by category" grid always shows when enabled */}
+      {/* Shop by category — editorial tiles */}
       {catCfg.enabled && shownCategories.length > 0 && (
         <section style={bgStyle(catCfg)}>
-          <div className="container-page py-12">
-            <h2 className="mb-6 text-2xl font-bold">Shop by category</h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              {shownCategories.map((c) => (
-                <Link key={c.id} href={`/products?category=${c.slug}`} className="card group overflow-hidden text-center">
-                  <div className="relative aspect-square overflow-hidden bg-gray-100">
-                    <Image
-                      src={c.image_url || `https://picsum.photos/seed/${c.slug}/400/400`}
-                      alt={c.name}
-                      fill
-                      sizes="200px"
-                      className="object-cover transition group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-2.5 text-sm font-medium">{c.name}</div>
-                </Link>
-              ))}
+          <div className="container-page py-16 sm:py-20">
+            <SectionHead
+              eyebrow="Made for the way you style"
+              title="Built for every look"
+              sub="Watches, bags, sunglasses, jewellery and more — curated for your everyday."
+              href="/products"
+              cta="Shop all"
+            />
+            <CategoryTiles categories={shownCategories.slice(0, 6)} />
+          </div>
+        </section>
+      )}
+
+      {/* Bestsellers / Featured */}
+      {featCfg.enabled && featured.length > 0 && (
+        <section style={bgStyle(featCfg)}>
+          <div className="container-page py-16 sm:py-20">
+            <SectionHead
+              eyebrow="Customer favourites"
+              title="The bestsellers"
+              sub="The pieces our customers reach for first."
+              href="/products?featured=true"
+              cta="View all"
+            />
+            <ProductGrid products={featured} />
+          </div>
+        </section>
+      )}
+
+      {/* Per-category product blocks (admin-configured) */}
+      {catCfg.enabled &&
+        categoryBlocks.map(({ block, category, products }) =>
+          products.length ? (
+            <section key={category.id} style={bgStyle({ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image })}>
+              <div className="container-page py-16 sm:py-20">
+                <SectionHead
+                  eyebrow="Collection"
+                  title={block.label || category.name}
+                  href={`/products?category=${category.slug}`}
+                  cta="View all"
+                />
+                <ProductGrid products={products} />
+              </div>
+            </section>
+          ) : null,
+        )}
+
+      {/* Brand statement band */}
+      <section className="mx-[calc(50%-50vw)] bg-ink text-white">
+        <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24">
+          <div className="max-w-xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-300">{brand} × You</p>
+            <h2 className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
+              Crafted for everyday style
+            </h2>
+            <p className="mt-5 max-w-md text-white/70">
+              Premium lifestyle accessories, chosen with care and priced honestly. Discover the story behind {brand}.
+            </p>
+            <Link
+              href="/about"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold uppercase tracking-wide text-ink transition hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              Our story <span aria-hidden>→</span>
+            </Link>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/10">
+            <Image
+              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
+              alt={`${brand} lifestyle`}
+              fill
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* New arrivals */}
+      {newCfg.enabled && newest.length > 0 && (
+        <section style={bgStyle(newCfg)}>
+          <div className="container-page py-16 sm:py-20">
+            <SectionHead
+              eyebrow="Just dropped"
+              title="New arrivals"
+              sub="Fresh picks added to the collection."
+              href="/products?sort=newest"
+              cta="View all"
+            />
+            <ProductGrid products={newest} />
+          </div>
+        </section>
+      )}
+
+      {/* Benefits / trust */}
+      {vpCfg.enabled && (
+        <section style={bgStyle(vpCfg)}>
+          <div className="container-page py-16 sm:py-20">
+            <SectionHead eyebrow="Why shop with us" title="Built on trust" />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <BenefitTile icon="🚚" title="Free shipping" sub={`On all orders over ${symbol}${freeShip}`} />
+              <BenefitTile icon="🔒" title="Secure payments" sub="Razorpay-protected checkout" />
+              <BenefitTile icon="↩️" title="Easy returns" sub="7-day hassle-free returns" />
+              <BenefitTile icon="✨" title="Premium quality" sub="Hand-picked, quality-checked" />
             </div>
           </div>
         </section>
       )}
 
-      {/* Per-category product blocks — shown in addition to the grid above */}
-      {catCfg.enabled &&
-        categoryBlocks.map(({ block, category, products }) =>
-          products.length ? (
-            <ProductRow
-              key={category.id}
-              title={block.label || category.name}
-              products={products}
-              href={`/products?category=${category.slug}`}
-              cfg={{ enabled: true, bg_color: block.bg_color, bg_image: block.bg_image }}
-            />
-          ) : null,
-        )}
-
-      {/* Featured */}
-      {featCfg.enabled && (
-        <ProductRow title="Featured products" products={featured} href="/products?featured=true" cfg={featCfg} />
-      )}
-      {/* Newest */}
-      {newCfg.enabled && (
-        <ProductRow title="New arrivals" products={newest} href="/products?sort=newest" cfg={newCfg} />
-      )}
-
-      {/* Value props */}
-      {vpCfg.enabled && (
-        <section style={bgStyle(vpCfg)}>
-          <div className="container-page grid gap-4 py-12 sm:grid-cols-3">
-            {[
-              ['🚚', 'Free shipping', 'On all orders over ₹999'],
-              ['🔒', 'Secure payments', 'Razorpay-protected checkout'],
-              ['↩️', 'Easy returns', '7-day hassle-free returns'],
-            ].map(([icon, title, sub]) => (
-              <div key={title} className="card flex items-center gap-4 p-5">
-                <span className="text-3xl">{icon}</span>
-                <div>
-                  <div className="font-semibold">{title}</div>
-                  <div className="text-sm text-ink-soft">{sub}</div>
-                </div>
-              </div>
-            ))}
+      {/* Closing CTA */}
+      <section className="container-page pb-16 sm:pb-24">
+        <div className="mx-[calc(50%-50vw)] bg-gradient-to-br from-brand-700 to-brand-800 sm:mx-0 sm:rounded-3xl">
+          <div className="container-page flex flex-col items-center gap-6 py-16 text-center text-white sm:py-20">
+            <div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">Find your style</p>
+              <h2 className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
+                Your everyday essentials
+              </h2>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-brand-700 transition hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              Explore the shop <span aria-hidden>→</span>
+            </Link>
           </div>
-        </section>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ---------- editorial building blocks ---------- */
+
+function SectionHead({
+  eyebrow,
+  title,
+  sub,
+  href,
+  cta,
+}: {
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  href?: string;
+  cta?: string;
+}) {
+  return (
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        {eyebrow && (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">{eyebrow}</p>
+        )}
+        <h2 className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
+          {title}
+        </h2>
+        {sub && <p className="mt-3 text-ink-soft">{sub}</p>}
+      </div>
+      {href && cta && (
+        <Link
+          href={href}
+          className="shrink-0 text-sm font-semibold uppercase tracking-wide text-brand-700 hover:underline"
+        >
+          {cta} →
+        </Link>
       )}
     </div>
   );
 }
 
-function ProductRow({
-  title,
-  products,
-  href,
-  cfg,
-}: {
-  title: string;
-  products: Product[];
-  href: string;
-  cfg?: SectionCfg;
-}) {
+function CategoryTiles({ categories }: { categories: Category[] }) {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((c) => (
+        <Link
+          key={c.id}
+          href={`/products?category=${c.slug}`}
+          className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-gray-100"
+        >
+          <Image
+            src={c.image_url || `https://picsum.photos/seed/${c.slug}/800/1000`}
+            alt={c.name}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+            <h3 className="text-2xl font-bold uppercase tracking-tight">{c.name}</h3>
+            <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-white/85">
+              Shop now <span className="transition group-hover:translate-x-1">→</span>
+            </span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function ProductGrid({ products }: { products: Product[] }) {
   if (!products.length) return null;
   return (
-    <section style={bgStyle(cfg)}>
-      <div className="container-page py-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">{title}</h2>
-          <Link href={href} className="text-sm font-medium text-brand-700 hover:underline">
-            View all →
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
+    </div>
+  );
+}
+
+function BenefitTile({ icon, title, sub }: { icon: ReactNode; title: string; sub: string }) {
+  return (
+    <div className="card flex items-start gap-4 rounded-2xl p-6">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-2xl">{icon}</span>
+      <div>
+        <div className="font-bold uppercase tracking-tight">{title}</div>
+        <div className="mt-1 text-sm text-ink-soft">{sub}</div>
       </div>
-    </section>
+    </div>
   );
 }

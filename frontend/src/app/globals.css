@@ -71,9 +71,20 @@ body {
   }
 }
 
+/* Infinite horizontal marquee (two copies side by side, scroll one width). */
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Respect users who prefer reduced motion: no entrance, zoom, or sweep. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-animate {
+  .hero-animate,
+  .animate-marquee {
     animation: none !important;
   }
 }
@@ -105,6 +116,11 @@ body {
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  /* Editorial marquee: a flex track of two identical halves; animating to
+     -50% loops seamlessly. Width is driven by content (w-max). */
+  .animate-marquee {
+    animation: marqueeScroll 30s linear infinite;
   }
 }
 
