@@ -66,30 +66,30 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           <p className="mt-3 text-sm uppercase tracking-[0.18em] text-ink-soft">
             Premium lifestyle accessories · curated for your everyday
           </p>
+          <div className="mt-4 flex justify-center">
+            <Breadcrumbs current="Shop All" />
+          </div>
         </div>
       </header>
 
       <div className="container-page py-8">
-        {/* Toolbar: breadcrumb left · filters + sort right */}
+        {/* Toolbar: result count left · filters + sort right */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <Breadcrumbs current="Shop All" />
+          <p className="text-sm text-ink-soft">
+            {meta.total > 0 ? (
+              <>
+                Showing <span className="font-semibold text-ink">{start}–{end}</span> of{' '}
+                <span className="font-semibold text-ink">{meta.total}</span> products
+              </>
+            ) : (
+              'No products found'
+            )}
+          </p>
           <div className="flex items-center gap-2">
             <FilterModal categories={categories} />
             <SortSelect />
           </div>
         </div>
-
-        {/* Result count */}
-        <p className="mb-6 text-sm text-ink-soft">
-          {meta.total > 0 ? (
-            <>
-              Showing <span className="font-semibold text-ink">{start}–{end}</span> of{' '}
-              <span className="font-semibold text-ink">{meta.total}</span> products
-            </>
-          ) : (
-            'No products found'
-          )}
-        </p>
 
         {products.length === 0 ? (
           <div className="card flex flex-col items-center gap-2 p-16 text-center">
