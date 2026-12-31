@@ -139,8 +139,11 @@ export default function AdminProducts() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-gray-100 text-ink-soft">
             <tr>
+              <th className="p-3">Image</th>
               <th className="p-3">Name</th>
-              <th className="p-3">Price</th>
+              <th className="p-3">Category</th>
+              <th className="p-3">SKU</th>
+              <th className="p-3">Price / Compare at</th>
               <th className="p-3">Stock</th>
               <th className="p-3">Status</th>
               <th className="p-3 text-right">Actions</th>
@@ -149,8 +152,27 @@ export default function AdminProducts() {
           <tbody className="divide-y divide-gray-100">
             {products.map((p) => (
               <tr key={p.id} className="hover:bg-gray-50">
+                <td className="p-3">
+                  <div className="h-12 w-12 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                    {p.primary_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.primary_image} alt={p.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-gray-300">—</div>
+                    )}
+                  </div>
+                </td>
                 <td className="p-3 font-medium">{p.name}</td>
-                <td className="p-3">{formatCurrency(num(p.price))}</td>
+                <td className="p-3 text-ink-soft">{p.category_name || '—'}</td>
+                <td className="p-3 text-ink-soft">{p.sku || '—'}</td>
+                <td className="p-3">
+                  <span className="font-medium">{formatCurrency(num(p.price))}</span>
+                  {p.compare_at_price ? (
+                    <span className="ml-2 text-xs text-ink-soft line-through">
+                      {formatCurrency(num(p.compare_at_price))}
+                    </span>
+                  ) : null}
+                </td>
                 <td className="p-3">{p.stock}</td>
                 <td className="p-3">
                   <span className={`badge ${p.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
