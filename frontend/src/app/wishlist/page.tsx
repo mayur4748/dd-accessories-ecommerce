@@ -42,7 +42,7 @@ export default function WishlistPage() {
   return (
     <div className="container-page py-10">
       <PageHeader title="My wishlist" />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((item) => (
           <div key={item.id} className="card flex flex-col overflow-hidden">
             <Link href={`/product/${item.slug}`} className="relative aspect-square overflow-hidden bg-gray-100">

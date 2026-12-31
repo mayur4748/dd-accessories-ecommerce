@@ -98,7 +98,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <p className="text-sm text-ink-soft">Try clearing some filters to see more.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
