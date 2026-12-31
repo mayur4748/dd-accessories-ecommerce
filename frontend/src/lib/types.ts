@@ -143,6 +143,17 @@ export interface MediaItem {
   created_at: string;
 }
 
+export interface ImageUrl {
+  id: string;
+  title?: string | null;
+  url: string;
+  is_active: boolean;
+  media_id?: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface Paginated<T> {
   items: T[];
   meta: { total: number; page: number; limit: number; totalPages?: number };
