@@ -74,23 +74,21 @@ function toCsv(items: ImageUrl[]): string {
   return lines.join('\r\n');
 }
 
-// Visual-only on/off switch. Rendered as inline-block so width/height apply
-// (a bare inline <span> ignores them, which skewed the earlier layout).
+// Visual-only on/off switch. Uses inline-flex + a translating knob so the
+// knob stays inside the track at both ends (no absolute-position overflow).
 function Toggle({ on, size = 'md' }: { on: boolean; size?: 'sm' | 'md' }) {
   const s =
     size === 'sm'
-      ? { track: 'h-5 w-9', knob: 'h-4 w-4', onX: 'translate-x-4', offX: 'translate-x-0.5' }
-      : { track: 'h-6 w-11', knob: 'h-5 w-5', onX: 'translate-x-5', offX: 'translate-x-0.5' };
+      ? { track: 'h-5 w-9', knob: 'h-4 w-4', onX: 'translate-x-[14px]' }
+      : { track: 'h-6 w-11', knob: 'h-5 w-5', onX: 'translate-x-[18px]' };
   return (
     <span
-      className={`relative inline-block ${s.track} shrink-0 rounded-full border align-middle transition-colors ${
-        on ? 'border-ink bg-ink' : 'border-gray-400 bg-gray-200'
+      className={`inline-flex ${s.track} shrink-0 items-center rounded-full px-0.5 align-middle transition-colors ${
+        on ? 'bg-ink' : 'bg-gray-300'
       }`}
     >
       <span
-        className={`absolute top-1/2 ${s.knob} -translate-y-1/2 rounded-full bg-white shadow ring-1 ring-black/10 transition-transform ${
-          on ? s.onX : s.offX
-        }`}
+        className={`${s.knob} rounded-full bg-white shadow transition-transform ${on ? s.onX : 'translate-x-0'}`}
       />
     </span>
   );
