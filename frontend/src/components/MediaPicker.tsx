@@ -26,8 +26,18 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
   const loadLibrary = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await api.getWithMeta<{ media: MediaItem[] }>('/media?limit=60');
-      setMedia(data.media);
+      // Fetch every page so the whole library is shown, not just the first page.
+      const PAGE_SIZE = 100;
+      const first = await api.getWithMeta<{ media: MediaItem[] }>(`/media?limit=${PAGE_SIZE}&page=1`);
+      let all = first.data.media || [];
+      const total = Number(first.meta?.total) || all.length;
+      for (let page = 2; all.length < total && page <= 100; page += 1) {
+        const next = await api.getWithMeta<{ media: MediaItem[] }>(`/media?limit=${PAGE_SIZE}&page=${page}`);
+        const batch = next.data.media || [];
+        if (!batch.length) break;
+        all = all.concat(batch);
+      }
+      setMedia(all);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load media');
     } finally {
