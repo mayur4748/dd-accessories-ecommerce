@@ -127,7 +127,7 @@ export default function CheckoutPage() {
         description: `Order ${payment.orderNumber}`,
         order_id: payment.providerOrderId,
         prefill: { name: address.recipient || user?.name, contact: address.phone, email: user?.email },
-        theme: { color: '#7c3aed' },
+        theme: { color: '#171717' },
         handler: async (resp: any) => {
           try {
             const { order: paid } = await api.post<{ order: Order }>('/payments/confirm', {

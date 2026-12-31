@@ -275,7 +275,7 @@ export default function AdminHomePage() {
                   <input
                     type="color"
                     className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
-                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.bg_color) ? data.announcement.bg_color : '#6d28d9'}
+                    value={/^#[0-9a-fA-F]{6}$/.test(data.announcement.bg_color) ? data.announcement.bg_color : '#171717'}
                     onChange={(e) => setAnnouncement({ bg_color: e.target.value })}
                   />
                   <input
@@ -514,7 +514,7 @@ export default function AdminHomePage() {
                         <input
                           type="color"
                           className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gray-300"
-                          value={/^#[0-9a-fA-F]{6}$/.test(slide.bg_color) ? slide.bg_color : '#7c3aed'}
+                          value={/^#[0-9a-fA-F]{6}$/.test(slide.bg_color) ? slide.bg_color : '#171717'}
                           onChange={(e) => setSlide(idx, { bg_color: e.target.value })}
                         />
                         <input
