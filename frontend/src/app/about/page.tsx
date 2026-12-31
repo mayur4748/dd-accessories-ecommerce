@@ -102,52 +102,60 @@ export default async function AboutPage() {
         <PageHeader title={page.title} subtitle={g?.tagline || 'Premium lifestyle accessories'} />
 
         {/* Our story — CMS content beside an image */}
-        <section className="pb-14 sm:pb-20">
+        <section className="pb-16 sm:pb-24">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="order-2 lg:order-1">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-700">Our story</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">Our story</p>
+              <h2 className="mt-3 text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-4xl">
+                The story behind {brand}
+              </h2>
               <article
-                className="cms-content mt-4 space-y-4 leading-relaxed text-ink-soft"
+                className="cms-content mt-5 space-y-4 leading-relaxed text-ink-soft"
                 dangerouslySetInnerHTML={{ __html: page.content }}
               />
             </div>
             <div className="order-1 lg:order-2">
-              <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-card">
+              <div className="group relative overflow-hidden rounded-3xl border border-gray-200 bg-gray-100 shadow-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={storyImage} alt={`${brand} — about`} className="aspect-[5/4] h-full w-full object-cover" />
+                <img
+                  src={storyImage}
+                  alt={`${brand} — about`}
+                  className="aspect-[5/4] h-full w-full object-cover grayscale transition duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
+                />
               </div>
             </div>
           </div>
         </section>
       </div>
 
-      {/* Stats strip */}
-      <section className="mx-[calc(50%-50vw)] border-y border-gray-200 bg-gray-50">
-        <div className="container-page grid grid-cols-2 gap-6 py-10 sm:py-12 lg:grid-cols-4">
+      {/* Stats strip — dark editorial band */}
+      <section className="mx-[calc(50%-50vw)] bg-ink text-white">
+        <div className="container-page grid grid-cols-2 gap-8 py-12 sm:py-16 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className="text-center">
-              <div className="text-3xl font-bold tracking-tight text-brand-700 sm:text-4xl">{s.value}</div>
-              <div className="mt-1 text-sm text-ink-soft">{s.label}</div>
+              <div className="text-4xl font-extrabold tracking-tight sm:text-5xl">{s.value}</div>
+              <div className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-white/60">{s.label}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Values */}
-      <section className="container-page py-14 sm:py-20">
+      <section className="container-page py-16 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight">What we stand for</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">Our values</p>
+          <h2 className="mt-3 text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">What we stand for</h2>
           <p className="mt-3 text-ink-soft">
             The principles behind everything we design, stock and ship.
           </p>
         </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map((v) => (
-            <div key={v.title} className="card h-full p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-2xl">
+            <div key={v.title} className="card h-full rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-2xl">
                 {v.icon}
               </span>
-              <h3 className="mt-4 text-lg font-semibold">{v.title}</h3>
+              <h3 className="mt-4 font-bold uppercase tracking-tight">{v.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{v.body}</p>
             </div>
           ))}
@@ -156,17 +164,18 @@ export default async function AboutPage() {
 
       {/* Contact CTA */}
       <section className="container-page pb-16 sm:pb-24">
-        <div className="mx-[calc(50%-50vw)] bg-gradient-to-br from-brand-700 to-brand-800 sm:mx-0 sm:rounded-3xl">
-          <div className="container-page flex flex-col items-center gap-6 py-12 text-center text-white sm:px-10 sm:py-14">
+        <div className="mx-[calc(50%-50vw)] bg-ink sm:mx-0 sm:rounded-3xl">
+          <div className="container-page flex flex-col items-center gap-6 py-14 text-center text-white sm:px-10 sm:py-16">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">Have a question?</h2>
-              <p className="mt-3 max-w-xl text-white/85">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/60">Get in touch</p>
+              <h2 className="text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">Have a question?</h2>
+              <p className="mt-3 max-w-xl text-white/70">
                 We’d love to hear from you. Reach out and our team will get back to you shortly.
               </p>
             </div>
 
             {(g?.support_email || g?.support_phone || g?.business_hours) && (
-              <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-white/85">
+              <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-white/70">
                 {g?.support_email && (
                   <a href={`mailto:${g.support_email}`} className="hover:text-white">
                     ✉️ {g.support_email}
@@ -182,10 +191,16 @@ export default async function AboutPage() {
             )}
 
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/contact" className="rounded-lg bg-white px-5 py-2.5 font-semibold text-brand-700 transition hover:bg-brand-50">
+              <Link
+                href="/contact"
+                className="rounded-xl bg-white px-6 py-3 text-sm font-semibold uppercase tracking-wide text-black transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
                 Contact us
               </Link>
-              <Link href="/products" className="rounded-lg border border-white/40 px-5 py-2.5 font-semibold text-white transition hover:bg-white/10">
+              <Link
+                href="/products"
+                className="rounded-xl border border-white/40 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-white hover:bg-white/10"
+              >
                 Shop products
               </Link>
             </div>
