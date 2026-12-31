@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/store/auth';
-import { Breadcrumbs } from '@/components/PageHeader';
 import { NumberCaptcha } from '@/components/NumberCaptcha';
 
 function RegisterForm() {
@@ -41,8 +40,7 @@ function RegisterForm() {
 
   return (
     <div className="container-page py-10">
-      <Breadcrumbs current="Create account" />
-      <div className="mt-6 flex justify-center">
+      <div className="flex justify-center">
         <div className="card w-full max-w-md p-8">
         <h1 className="text-2xl font-bold">Create your account</h1>
         <p className="mt-1 text-sm text-ink-soft">Join DD Accessories in seconds.</p>
