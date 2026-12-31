@@ -22,6 +22,7 @@ export function FilterModal({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false); // drives the slide/fade transition
 
   // Staged (pending) selections.
   const [category, setCategory] = useState('');
@@ -38,13 +39,26 @@ export function FilterModal({ categories }: { categories: Category[] }) {
     setInStock(params.get('inStock') === 'true');
   }, [open, params]);
 
+  // Trigger the slide-in on the frame after the panel mounts.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
+  }, [open]);
+
+  // Animate out first, then unmount.
+  const close = useCallback(() => {
+    setVisible(false);
+    setTimeout(() => setOpen(false), 300);
+  }, []);
+
   // Close on Escape.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, close]);
 
   const urlActive =
     (params.get('category') ? 1 : 0) +
@@ -69,7 +83,7 @@ export function FilterModal({ categories }: { categories: Category[] }) {
 
     next.delete('page');
     router.push(`${pathname}?${next.toString()}`);
-    setOpen(false);
+    close();
   };
 
   const clear = () => {
@@ -97,13 +111,20 @@ export function FilterModal({ categories }: { categories: Category[] }) {
 
       {open && (
         <div className="fixed inset-0 z-[70] flex" role="dialog" aria-modal="true" aria-label="Filters">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <div className="relative z-10 flex h-full w-[420px] max-w-[90vw] flex-col rounded-r-2xl bg-white shadow-2xl">
+          <div
+            className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}
+            onClick={close}
+          />
+          <div
+            className={`relative z-10 flex h-full w-[420px] max-w-[90vw] flex-col rounded-r-2xl bg-white shadow-2xl transition-transform duration-300 ease-out ${
+              visible ? 'translate-x-0' : '-translate-x-full'
+            }`}
+          >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
               <h2 className="text-lg font-bold uppercase tracking-wide">Filters</h2>
               <button
-                onClick={() => setOpen(false)}
+                onClick={close}
                 aria-label="Close"
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-ink transition hover:bg-gray-200"
               >
