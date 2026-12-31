@@ -104,9 +104,7 @@ export function HeroSlider({
                         alt=""
                         fill
                         sizes="50vw"
-                        className={`object-cover will-change-transform ${
-                          active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
-                        }`}
+                        className="object-cover"
                         priority={idx === 0}
                       />
                     )}
@@ -211,12 +209,10 @@ export function HeroSlider({
               active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
-            {/* Background layer — isolated so it can zoom (Ken Burns) without moving the content. */}
+            {/* Background layer — isolated from the content above it. */}
             {hasBgImage ? (
               <div
-                className={`absolute inset-0 bg-cover bg-center will-change-transform ${
-                  active ? 'hero-animate animate-[heroKenBurns_9s_ease-out_both]' : 'scale-[1.08]'
-                }`}
+                className="absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: `url("${effectiveBgImage}")` }}
               />
             ) : (
