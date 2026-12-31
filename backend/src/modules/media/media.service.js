@@ -92,8 +92,11 @@ async function saveFromUrl(urls, userId) {
     }
 
     if (buffer && buffer.length) {
-      const ext = MIME_EXT[mime] || path.extname(baseName).toLowerCase() || '.jpg';
-      const named = /\.[a-z0-9]+$/i.test(baseName) ? baseName : `${baseName}${ext}`;
+      // Normalize the extension to the real downloaded type, ignoring any
+      // misleading extension in the source URL (e.g. a .png that is really WebP).
+      const trueExt = MIME_EXT[mime] || path.extname(baseName).toLowerCase() || '.jpg';
+      const stem = baseName.replace(/\.[a-z0-9]+$/i, '') || 'image';
+      const named = `${stem}${trueExt}`;
       const filename = makeFilename(named);
       const url = await storeBuffer(buffer, filename, mime);
       rows.push({
