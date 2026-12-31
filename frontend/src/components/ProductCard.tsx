@@ -57,39 +57,52 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="card group flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <div className="card group flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-square overflow-hidden bg-gray-100">
-        <Link href={`/product/${product.slug}`}>
+        <Link href={`/product/${product.slug}`} className="block h-full w-full">
           <Image
             src={img}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
           />
         </Link>
-        {off && (
-          <span className="badge absolute left-2 top-2 bg-red-500 text-white">-{off}%</span>
-        )}
-        {outOfStock && (
-          <span className="badge absolute right-2 top-2 bg-gray-800 text-white">Sold out</span>
-        )}
+
+        {/* Badges (top-left) */}
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-col gap-1">
+          {off && <span className="badge bg-ink text-white">-{off}%</span>}
+          {outOfStock && <span className="badge bg-white/90 text-ink">Sold out</span>}
+        </div>
+
+        {/* Wishlist (top-right) */}
         <button
           onClick={onWishlist}
           aria-label="Toggle wishlist"
-          className={`absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full border bg-white/90 text-base shadow-sm transition sm:h-9 sm:w-9 ${
-            inWishlist ? 'border-brand-400 text-brand-600' : 'border-gray-200 text-gray-500'
+          className={`absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border bg-white/90 text-base shadow-sm backdrop-blur transition hover:scale-105 ${
+            inWishlist ? 'border-brand-500 text-brand-700' : 'border-gray-200 text-gray-500'
           }`}
         >
           {inWishlist ? '♥' : '♡'}
         </button>
+
+        {/* Quick add — slides up on hover (desktop); always visible on touch. */}
+        <div className="absolute inset-x-0 bottom-0 p-2 transition-all duration-300 ease-out md:translate-y-[120%] md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+          <button
+            onClick={onAdd}
+            disabled={busy || outOfStock}
+            className="w-full rounded-xl bg-white/95 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink shadow-lg backdrop-blur transition-colors hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {outOfStock ? 'Sold out' : busy ? 'Adding…' : '+ Quick add'}
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-3.5">
         {product.category_name && (
-          <span className="text-xs text-ink-soft">{product.category_name}</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft">{product.category_name}</span>
         )}
-        <Link href={`/product/${product.slug}`} className="mt-0.5 line-clamp-2 font-medium hover:text-brand-700">
+        <Link href={`/product/${product.slug}`} className="mt-1 line-clamp-2 font-medium transition-colors group-hover:text-brand-700">
           {product.name}
         </Link>
         <div className="mt-2 flex items-baseline gap-2">
@@ -98,9 +111,6 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="text-sm text-ink-soft line-through">{formatCurrency(compare, product.currency)}</span>
           )}
         </div>
-        <button onClick={onAdd} disabled={busy || outOfStock} className="btn-primary mt-3 w-full">
-          {outOfStock ? 'Out of stock' : busy ? 'Adding…' : 'Add to cart'}
-        </button>
       </div>
     </div>
   );
