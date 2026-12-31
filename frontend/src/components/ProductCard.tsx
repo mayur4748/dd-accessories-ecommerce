@@ -91,7 +91,7 @@ export function ProductCard({ product }: { product: Product }) {
           <button
             onClick={onAdd}
             disabled={busy || outOfStock}
-            className="w-full rounded-xl bg-white/95 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink shadow-lg backdrop-blur transition-colors hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-black py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white shadow-lg transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {outOfStock ? 'Sold out' : busy ? 'Adding…' : '+ Quick add'}
           </button>

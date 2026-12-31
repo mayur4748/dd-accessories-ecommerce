@@ -1,182 +1,187 @@
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Category } from '@/lib/types';
 
+// Preset price buckets (set minPrice/maxPrice). Single-select.
+const PRICE_RANGES = [
+  { key: 'u500', label: 'Under ₹500', min: '', max: '500' },
+  { key: '500-1500', label: '₹500 – ₹1,500', min: '500', max: '1500' },
+  { key: '1500-3000', label: '₹1,500 – ₹3,000', min: '1500', max: '3000' },
+  { key: 'o3000', label: 'Over ₹3,000', min: '3000', max: '' },
+];
+
 /**
- * Polished left-sidebar filters for the shop page.
- * Category list + price range + in-stock toggle, with removable active-filter
- * chips at the top so applied filters are always visible.
+ * Shop filters as a modal drawer: a "Filters" trigger button plus an overlay
+ * panel with Category / Price / Availability. Selections are staged locally
+ * and committed to the URL on "Apply".
  */
-export function CatalogFilters({ categories }: { categories: Category[] }) {
+export function FilterModal({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const [open, setOpen] = useState(false);
 
-  const setParam = useCallback(
-    (key: string, value: string | null) => {
-      const next = new URLSearchParams(params.toString());
-      if (value === null || value === '') next.delete(key);
-      else next.set(key, value);
-      next.delete('page'); // reset pagination on filter change
-      router.push(`${pathname}?${next.toString()}`);
-    },
-    [params, pathname, router]
-  );
+  // Staged (pending) selections.
+  const [category, setCategory] = useState('');
+  const [priceKey, setPriceKey] = useState('');
+  const [inStock, setInStock] = useState(false);
 
-  const activeCategory = params.get('category') || '';
-  const minPrice = params.get('minPrice') || '';
-  const maxPrice = params.get('maxPrice') || '';
-  const inStock = params.get('inStock') === 'true';
+  // Seed the staged state from the URL each time the modal opens.
+  useEffect(() => {
+    if (!open) return;
+    const min = params.get('minPrice') || '';
+    const max = params.get('maxPrice') || '';
+    setCategory(params.get('category') || '');
+    setPriceKey(PRICE_RANGES.find((r) => r.min === min && r.max === max)?.key || '');
+    setInStock(params.get('inStock') === 'true');
+  }, [open, params]);
 
-  const hasActive = Boolean(activeCategory || minPrice || maxPrice || inStock);
-  const activeCategoryName = categories.find((c) => c.slug === activeCategory)?.name;
+  // Close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const urlActive =
+    (params.get('category') ? 1 : 0) +
+    (params.get('minPrice') || params.get('maxPrice') ? 1 : 0) +
+    (params.get('inStock') === 'true' ? 1 : 0);
+
+  const pendingCount = (category ? 1 : 0) + (priceKey ? 1 : 0) + (inStock ? 1 : 0);
+
+  const apply = () => {
+    const next = new URLSearchParams(params.toString());
+    if (category) next.set('category', category);
+    else next.delete('category');
+
+    const r = PRICE_RANGES.find((x) => x.key === priceKey);
+    if (r?.min) next.set('minPrice', r.min);
+    else next.delete('minPrice');
+    if (r?.max) next.set('maxPrice', r.max);
+    else next.delete('maxPrice');
+
+    if (inStock) next.set('inStock', 'true');
+    else next.delete('inStock');
+
+    next.delete('page');
+    router.push(`${pathname}?${next.toString()}`);
+    setOpen(false);
+  };
+
+  const clear = () => {
+    setCategory('');
+    setPriceKey('');
+    setInStock(false);
+  };
 
   return (
-    <aside className="lg:sticky lg:top-24 lg:self-start">
-      <div className="card p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">Filters</h2>
-          {hasActive && (
-            <button
-              onClick={() => router.push(pathname)}
-              className="text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
-            >
-              Clear all
-            </button>
-          )}
-        </div>
-
-        {/* Active chips */}
-        {hasActive && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {activeCategory && (
-              <Chip onRemove={() => setParam('category', null)}>
-                {activeCategoryName || activeCategory}
-              </Chip>
-            )}
-            {minPrice && <Chip onRemove={() => setParam('minPrice', null)}>Min ₹{minPrice}</Chip>}
-            {maxPrice && <Chip onRemove={() => setParam('maxPrice', null)}>Max ₹{maxPrice}</Chip>}
-            {inStock && <Chip onRemove={() => setParam('inStock', null)}>In stock</Chip>}
-          </div>
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold uppercase tracking-wide text-ink transition hover:border-ink"
+      >
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h18M6 12h12M10 19h4" />
+        </svg>
+        Filters
+        {urlActive > 0 && (
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs text-white">
+            {urlActive}
+          </span>
         )}
+      </button>
 
-        {/* Category */}
-        <Section title="Category">
-          <ul className="space-y-1">
-            <li>
-              <CategoryItem active={!activeCategory} onClick={() => setParam('category', null)}>
-                All products
-              </CategoryItem>
-            </li>
-            {categories.map((c) => (
-              <li key={c.id}>
-                <CategoryItem
-                  active={activeCategory === c.slug}
-                  onClick={() => setParam('category', c.slug)}
-                >
-                  {c.name}
-                </CategoryItem>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        {/* Price */}
-        <Section title="Price range">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-soft">
-                ₹
-              </span>
-              <input
-                type="number"
-                defaultValue={minPrice}
-                placeholder="Min"
-                aria-label="Minimum price"
-                className="input pl-7"
-                onBlur={(e) => setParam('minPrice', e.target.value)}
-              />
+      {open && (
+        <div className="fixed inset-0 z-[70] flex" role="dialog" aria-modal="true" aria-label="Filters">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+          <div className="relative z-10 flex h-full w-[420px] max-w-[90vw] flex-col rounded-r-2xl bg-white shadow-2xl">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
+              <h2 className="text-lg font-bold uppercase tracking-wide">Filters</h2>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-ink transition hover:bg-gray-200"
+              >
+                ✕
+              </button>
             </div>
-            <span className="text-ink-soft">—</span>
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-soft">
-                ₹
-              </span>
-              <input
-                type="number"
-                defaultValue={maxPrice}
-                placeholder="Max"
-                aria-label="Maximum price"
-                className="input pl-7"
-                onBlur={(e) => setParam('maxPrice', e.target.value)}
-              />
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              <FilterSection title="Category">
+                {categories.map((c) => (
+                  <CheckRow
+                    key={c.id}
+                    checked={category === c.slug}
+                    onChange={() => setCategory(category === c.slug ? '' : c.slug)}
+                    label={c.name}
+                  />
+                ))}
+              </FilterSection>
+
+              <FilterSection title="Price">
+                {PRICE_RANGES.map((r) => (
+                  <CheckRow
+                    key={r.key}
+                    checked={priceKey === r.key}
+                    onChange={() => setPriceKey(priceKey === r.key ? '' : r.key)}
+                    label={r.label}
+                  />
+                ))}
+              </FilterSection>
+
+              <FilterSection title="Availability">
+                <CheckRow checked={inStock} onChange={() => setInStock(!inStock)} label="In stock only" />
+              </FilterSection>
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center gap-3 border-t border-gray-100 px-6 py-4">
+              <button
+                onClick={clear}
+                className="rounded-xl border border-gray-300 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-ink transition hover:bg-gray-50"
+              >
+                Clear
+              </button>
+              <button
+                onClick={apply}
+                className="flex-1 rounded-xl bg-black px-5 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-black/85"
+              >
+                Apply ({pendingCount})
+              </button>
             </div>
           </div>
-        </Section>
-
-        {/* Availability */}
-        <Section title="Availability">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-            <input
-              type="checkbox"
-              checked={inStock}
-              onChange={(e) => setParam('inStock', e.target.checked ? 'true' : null)}
-              className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-200"
-            />
-            In stock only
-          </label>
-        </Section>
-      </div>
-    </aside>
+        </div>
+      )}
+    </>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-5 border-t border-gray-100 pt-5">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-soft">{title}</h3>
-      {children}
+    <div className="border-t border-gray-100 py-5 first:border-t-0 first:pt-0">
+      <h3 className="mb-3 text-sm font-bold uppercase tracking-wide">{title}</h3>
+      <div className="space-y-1">{children}</div>
     </div>
   );
 }
 
-function CategoryItem({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+function CheckRow({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
   return (
-    <button
-      onClick={onClick}
-      className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${
-        active
-          ? 'bg-brand-50 font-semibold text-brand-700'
-          : 'text-ink hover:bg-gray-50 hover:text-brand-700'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Chip({ onRemove, children }: { onRemove: () => void; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 py-1 pl-3 pr-2 text-sm text-brand-700">
-      {children}
-      <button
-        onClick={onRemove}
-        aria-label="Remove filter"
-        className="flex h-4 w-4 items-center justify-center rounded-full text-brand-500 hover:bg-brand-200 hover:text-brand-800"
-      >
-        ×
-      </button>
-    </span>
+    <label className="flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-sm hover:text-brand-700">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-200"
+      />
+      {label}
+    </label>
   );
 }
 
@@ -186,12 +191,15 @@ export function SortSelect() {
   const params = useSearchParams();
   const current = params.get('sort') || 'newest';
 
-  const onChange = (value: string) => {
-    const next = new URLSearchParams(params.toString());
-    next.set('sort', value);
-    next.delete('page');
-    router.push(`${pathname}?${next.toString()}`);
-  };
+  const onChange = useCallback(
+    (value: string) => {
+      const next = new URLSearchParams(params.toString());
+      next.set('sort', value);
+      next.delete('page');
+      router.push(`${pathname}?${next.toString()}`);
+    },
+    [params, pathname, router],
+  );
 
   return (
     <select value={current} onChange={(e) => onChange(e.target.value)} className="input w-auto">
