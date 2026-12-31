@@ -15,17 +15,21 @@ function titleFromUrl(url) {
   }
 }
 
-// Create (or reuse) a media-library row for this URL and return its id.
+// Create a media-library row this entry owns, and return its id. Each entry
+// owns its own row so toggling the entry off can safely remove exactly it.
 async function mirrorToMedia(url, userId) {
   try {
-    const existing = await db('media').where({ url }).first();
-    if (existing) return existing.id;
     const [row] = await mediaService.saveFromUrl([url], userId);
     return row ? row.id : null;
   } catch {
-    // Never block creating the entry if the media mirror fails.
+    // Never block the entry if the media mirror fails.
     return null;
   }
+}
+
+// Remove the owned media row, ignoring failures.
+async function unmirror(mediaId) {
+  if (mediaId) await mediaService.remove(mediaId).catch(() => {});
 }
 
 async function list({ includeInactive = true } = {}) {
@@ -42,11 +46,13 @@ async function getById(id) {
 
 async function create(data, userId) {
   const url = data.url;
-  const media_id = await mirrorToMedia(url, userId);
+  const is_active = data.is_active !== undefined ? data.is_active : true;
+  // Only active entries are mirrored into the media library.
+  const media_id = is_active ? await mirrorToMedia(url, userId) : null;
   const payload = {
     title: (data.title && data.title.trim()) || titleFromUrl(url),
     url,
-    is_active: data.is_active !== undefined ? data.is_active : true,
+    is_active,
     sort_order: data.sort_order || 0,
     media_id,
     created_by: userId || null,
@@ -59,12 +65,27 @@ async function update(id, data, userId) {
   const current = await getById(id);
   const patch = { ...data, updated_at: db.fn.now() };
 
-  // If the URL changes, re-mirror into the media library.
-  if (data.url && data.url !== current.url) {
-    patch.media_id = await mirrorToMedia(data.url, userId);
-    if (!data.title && (!current.title || current.title === titleFromUrl(current.url))) {
-      patch.title = titleFromUrl(data.url);
+  const nextActive = data.is_active !== undefined ? data.is_active : current.is_active;
+  const nextUrl = data.url || current.url;
+  const urlChanged = Boolean(data.url && data.url !== current.url);
+
+  // Auto-update the title when the URL changes and the title was the default.
+  if (urlChanged && !data.title && (!current.title || current.title === titleFromUrl(current.url))) {
+    patch.title = titleFromUrl(nextUrl);
+  }
+
+  // Keep the media-library mirror in sync with the On/Off status and the URL:
+  // present only while active.
+  if (nextActive) {
+    if (urlChanged) {
+      await unmirror(current.media_id);
+      patch.media_id = await mirrorToMedia(nextUrl, userId);
+    } else if (!current.media_id) {
+      patch.media_id = await mirrorToMedia(nextUrl, userId);
     }
+  } else if (current.media_id) {
+    await unmirror(current.media_id);
+    patch.media_id = null;
   }
 
   const [row] = await db('image_urls').where({ id }).update(patch).returning('*');
