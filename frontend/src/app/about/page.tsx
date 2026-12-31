@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import type { Page } from '@/lib/types';
-import { Breadcrumbs } from '@/components/PageHeader';
-import { TitleSync } from '@/components/TitleSync';
+import { PageHeader } from '@/components/PageHeader';
 
 export const revalidate = 60;
 
@@ -94,47 +93,33 @@ export default async function AboutPage() {
 
   const g = settings?.general;
   const brand = g?.site_name || 'DD Accessories';
-  const tagline = g?.tagline || 'Premium lifestyle accessories';
   const storyImage = settings?.seo?.og_image || 'https://picsum.photos/seed/dd-about/1000/800';
 
   return (
     <div>
-      <TitleSync title={page.title} />
+      {/* Standard page header — same gray band used across the site */}
+      <div className="container-page pt-10">
+        <PageHeader title={page.title} />
 
-      {/* Hero band */}
-      <header className="mx-[calc(50%-50vw)] border-b border-brand-800/20 bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 text-white">
-        <div className="container-page py-14 sm:py-20">
-          <div className="[&_a]:text-white/70 [&_a:hover]:text-white [&_span]:text-white/90">
-            <Breadcrumbs current={page.title} />
-          </div>
-          <p className="mt-6 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-            About us
-          </p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-            We’re {brand}.
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/85">{tagline}</p>
-        </div>
-      </header>
-
-      {/* Our story — CMS content beside an image */}
-      <section className="container-page py-14 sm:py-20">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <div className="order-2 lg:order-1">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-700">Our story</h2>
-            <article
-              className="cms-content mt-4 space-y-4 leading-relaxed text-ink-soft"
-              dangerouslySetInnerHTML={{ __html: page.content }}
-            />
-          </div>
-          <div className="order-1 lg:order-2">
-            <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-card">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={storyImage} alt={`${brand} — about`} className="aspect-[5/4] h-full w-full object-cover" />
+        {/* Our story — CMS content beside an image */}
+        <section className="pb-14 sm:pb-20">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="order-2 lg:order-1">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-700">Our story</h2>
+              <article
+                className="cms-content mt-4 space-y-4 leading-relaxed text-ink-soft"
+                dangerouslySetInnerHTML={{ __html: page.content }}
+              />
+            </div>
+            <div className="order-1 lg:order-2">
+              <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={storyImage} alt={`${brand} — about`} className="aspect-[5/4] h-full w-full object-cover" />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Stats strip */}
       <section className="mx-[calc(50%-50vw)] border-y border-gray-200 bg-gray-50">
