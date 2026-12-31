@@ -429,7 +429,7 @@ export default function AdminHomePage() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+                <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
                   <div className="space-y-4">
                     <div>
                       <label className="label">Badge</label>
@@ -479,9 +479,11 @@ export default function AdminHomePage() {
                     )}
                   </div>
 
+                  {/* Images — grouped so the duo layout's two pickers sit side by side */}
+                  <div className="flex flex-wrap gap-4">
                   {/* Image */}
                   <div>
-                    <label className="label">Image</label>
+                    <label className="label">{slide.layout === 'duo' ? 'Image (left)' : 'Image'}</label>
                     {slide.image_url ? (
                       <div className="relative h-28 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -503,9 +505,6 @@ export default function AdminHomePage() {
                     <button type="button" onClick={() => setPicker({ idx, field: 'image_url' })} className="btn-outline mt-2 w-40">
                       {slide.image_url ? 'Change image' : 'Select image'}
                     </button>
-                    <p className="mt-1 text-xs text-ink-soft">
-                      {slide.layout === 'duo' ? 'Left image of the two-image layout.' : ''}
-                    </p>
                   </div>
 
                   {/* Second image — only for the two-image (duo) layout */}
@@ -535,6 +534,7 @@ export default function AdminHomePage() {
                       </button>
                     </div>
                   )}
+                  </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
