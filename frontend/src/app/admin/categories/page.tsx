@@ -30,15 +30,27 @@ export default function AdminCategories() {
       else await api.post('/categories', payload);
       setForm(null);
       await load();
+      revalidateStorefront();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed');
     }
+  };
+
+  // Refresh ISR-cached storefront pages (home shows category tiles, shop shows
+  // category filters) so a category image/name change shows up immediately.
+  const revalidateStorefront = () => {
+    fetch('/api/revalidate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paths: ['/', '/products'] }),
+    }).catch(() => {});
   };
 
   const remove = async (id: string) => {
     if (!confirm('Delete this category?')) return;
     await api.del(`/categories/${id}`);
     await load();
+    revalidateStorefront();
   };
 
   return (
@@ -52,6 +64,14 @@ export default function AdminCategories() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((c) => (
           <div key={c.id} className="card p-4">
+            <div className="mb-3 aspect-[16/9] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+              {c.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={c.image_url} alt={c.name} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-sm text-gray-300">No image</div>
+              )}
+            </div>
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-semibold">{c.name}</p>
