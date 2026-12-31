@@ -114,19 +114,38 @@ export default function AdminProducts() {
       return acc;
     }, {});
     try {
-      if (form.id) await api.patch(`/products/${form.id}`, payload);
-      else await api.post('/products', payload);
+      let slug: string | undefined;
+      if (form.id) {
+        await api.patch(`/products/${form.id}`, payload);
+        slug = products.find((p) => p.id === form.id)?.slug;
+      } else {
+        const res = await api.post<{ product: Product }>('/products', payload);
+        slug = res?.product?.slug;
+      }
       setForm(null);
       await load();
+      revalidateStorefront(slug);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed');
     }
   };
 
+  // Ask Next.js to refresh the ISR-cached storefront pages immediately so
+  // product edits (images, price, etc.) show up on the home + shop pages.
+  const revalidateStorefront = (slug?: string) => {
+    fetch('/api/revalidate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paths: ['/', '/products'], slug }),
+    }).catch(() => {});
+  };
+
   const remove = async (id: string) => {
     if (!confirm('Delete this product?')) return;
+    const slug = products.find((p) => p.id === id)?.slug;
     await api.del(`/products/${id}`);
     await load();
+    revalidateStorefront(slug);
   };
 
   return (
