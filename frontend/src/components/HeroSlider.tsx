@@ -145,7 +145,7 @@ export function HeroSlider({
                     )}
                     <h1
                       key={active ? `duo-h-${i}` : `duo-h-idle-${idx}`}
-                      className={`mt-5 text-5xl font-normal uppercase leading-[1.02] tracking-[0.01em] drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:text-6xl lg:text-7xl ${
+                      className={`mt-4 text-[2rem] font-normal uppercase leading-[1.05] tracking-[0.01em] drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:mt-5 sm:text-5xl md:text-6xl lg:text-7xl ${
                         active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
                       }`}
                     >
@@ -170,7 +170,7 @@ export function HeroSlider({
                       {s.primary_label && (
                         <Link
                           href={s.primary_href || '/products'}
-                          className="inline-flex items-center justify-center rounded-[3px] bg-red-600 px-9 py-3.5 text-[0.8rem] font-semibold uppercase tracking-[0.15em] text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                          className="inline-flex items-center justify-center rounded-[3px] bg-red-600 px-7 py-3 text-[0.8rem] font-semibold uppercase tracking-[0.15em] text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-9 sm:py-3.5"
                         >
                           {s.primary_label}
                         </Link>
