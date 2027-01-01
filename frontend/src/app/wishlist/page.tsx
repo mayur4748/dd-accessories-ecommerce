@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { SmartImage } from '@/components/SmartImage';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -88,7 +88,7 @@ export default function WishlistPage() {
           <div key={item.id} className="card flex flex-col overflow-hidden">
             <div className="relative aspect-square overflow-hidden bg-gray-100">
               <Link href={`/product/${item.slug}`} className="block h-full w-full">
-                <Image
+                <SmartImage
                   src={item.image || 'https://picsum.photos/seed/dd/400/400'}
                   alt={item.name}
                   fill

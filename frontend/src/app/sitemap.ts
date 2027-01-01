@@ -12,17 +12,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/products`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${siteUrl}/login`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${siteUrl}/register`, changeFrequency: 'yearly', priority: 0.3 },
+    // Note: /login and /register are intentionally excluded - they hold no
+    // search value and should not be advertised to crawlers.
   ];
 
   try {
-    const [prod, cat] = await Promise.all([
-      api.get<{ products: Product[] }>('/products?limit=60', { auth: false, next: { revalidate: 3600 } }),
-      api.get<{ categories: Category[] }>('/categories', { auth: false, next: { revalidate: 3600 } }),
-    ]);
+    // Fetch the full catalogue, following pagination so no product is ever
+    // left out of the sitemap regardless of catalogue size.
+    const PER_PAGE = 100;
+    const allProducts: Product[] = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const { data, meta } = await api.getWithMeta<{ products: Product[] }>(
+        `/products?limit=${PER_PAGE}&page=${page}`,
+        { auth: false, next: { revalidate: 3600 } }
+      );
+      allProducts.push(...(data.products || []));
+      totalPages = meta?.totalPages ?? 1;
+      page += 1;
+    } while (page <= totalPages && page <= 100); // hard cap: 100 pages (10k products)
 
-    const productRoutes: MetadataRoute.Sitemap = prod.products.map((p) => ({
+    const cat = await api.get<{ categories: Category[] }>('/categories', {
+      auth: false,
+      next: { revalidate: 3600 },
+    });
+
+    const productRoutes: MetadataRoute.Sitemap = allProducts.map((p) => ({
       url: `${siteUrl}/product/${p.slug}`,
       changeFrequency: 'weekly',
       priority: 0.7,

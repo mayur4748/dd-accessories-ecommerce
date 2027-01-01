@@ -8,6 +8,7 @@ import type { Order } from '@/lib/types';
 import { formatCurrency, formatDate, num } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PageHeader } from '@/components/PageHeader';
+import { SmartImage } from '@/components/SmartImage';
 
 // Visual fulfilment steps, in order. The order status maps to one of these.
 const STEPS: { key: string; label: string }[] = [
@@ -131,10 +132,9 @@ export default function OrderDetailPage() {
           <div className="divide-y divide-gray-100">
           {order.items?.map((it) => (
             <div key={it.id} className="flex items-center gap-4 p-4">
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
                 {it.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={it.image_url} alt={it.product_name} className="h-full w-full object-cover" />
+                  <SmartImage src={it.image_url} alt={it.product_name} fill sizes="56px" className="object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-gray-300">
                     <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

@@ -11,6 +11,22 @@ import { RelatedProducts } from '@/components/RelatedProducts';
 
 export const revalidate = 60;
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+// Store name, used as the product's `brand` in structured data. Shares the
+// same /settings/public fetch as getBadges(), so Next dedupes the request.
+async function getBrand(): Promise<string> {
+  try {
+    const data = await api.get<{ settings: { general?: { site_name?: string } } }>(
+      '/settings/public',
+      { auth: false, next: { revalidate: 60 } }
+    );
+    return data.settings?.general?.site_name || 'DD Accessories';
+  } catch {
+    return 'DD Accessories';
+  }
+}
+
 async function getProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api.get<{ product: Product }>(`/products/${slug}`, {
@@ -79,7 +95,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const [product, badges] = await Promise.all([getProduct(params.slug), getBadges()]);
+  const [product, badges, brand] = await Promise.all([
+    getProduct(params.slug),
+    getBadges(),
+    getBrand(),
+  ]);
   if (!product) notFound();
 
   const related = await getRelated(product);
@@ -91,19 +111,62 @@ export default async function ProductPage({ params }: { params: { slug: string }
     ? product.images
     : [{ id: '0', url: product.primary_image || 'https://picsum.photos/seed/dd/800/800', alt: product.name, is_primary: true, sort_order: 0 }];
 
-  const jsonLd = {
+  const productUrl = `${siteUrl}/product/${product.slug}`;
+  // priceValidUntil is a recommended Offer field; default to ~1 year out.
+  const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const ratingCount = num(product.rating_count);
+  const ratingAvg = num(product.rating_avg);
+
+  const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     description: product.description,
     sku: product.sku,
+    brand: { '@type': 'Brand', name: brand },
     image: images.map((i) => i.url),
     offers: {
       '@type': 'Offer',
+      url: productUrl,
       priceCurrency: product.currency,
       price: price,
+      priceValidUntil,
+      itemCondition: 'https://schema.org/NewCondition',
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
+  };
+
+  // Only emit aggregateRating when real reviews exist - fabricating it risks a
+  // Google structured-data penalty.
+  if (ratingCount > 0) {
+    jsonLd.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: ratingAvg,
+      reviewCount: ratingCount,
+    };
+  }
+
+  // Structured breadcrumbs mirroring the visual trail below, so Google can show
+  // a breadcrumb path in search results.
+  const breadcrumbItems = [
+    { name: 'Home', item: `${siteUrl}/` },
+    { name: 'Shop', item: `${siteUrl}/products` },
+    ...(product.category_name
+      ? [{ name: product.category_name, item: `${siteUrl}/products?category=${product.category_slug}` }]
+      : []),
+    { name: product.name, item: productUrl },
+  ];
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: b.item,
+    })),
   };
 
   const savings = compare > price ? compare - price : 0;
@@ -112,6 +175,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   return (
     <div className="container-page py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="mb-6">
         <Breadcrumbs

@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SmartImage } from '@/components/SmartImage';
 
 export interface HeroSlide {
   badge: string;
@@ -73,7 +73,7 @@ export function HeroSlider({
     return (
       <>
         {s.image_url_mobile && (
-          <Image
+          <SmartImage
             src={s.image_url_mobile}
             alt=""
             fill
@@ -83,7 +83,7 @@ export function HeroSlider({
           />
         )}
         {s.image_url_tablet && (
-          <Image
+          <SmartImage
             src={s.image_url_tablet}
             alt=""
             fill
@@ -135,7 +135,7 @@ export function HeroSlider({
                 {[s.image_url, s.image_url_2].map((src, k) => (
                   <div key={k} className="relative overflow-hidden bg-neutral-900">
                     {src && (
-                      <Image
+                      <SmartImage
                         src={src}
                         alt=""
                         fill
@@ -378,7 +378,7 @@ export function HeroSlider({
                   <>
                     {/* Soft glow behind the product shot */}
                     <div className="absolute -inset-6 rounded-[2rem] bg-white/10 blur-2xl" />
-                    <Image
+                    <SmartImage
                       src={s.image_url}
                       alt={s.heading || 'Hero'}
                       fill
