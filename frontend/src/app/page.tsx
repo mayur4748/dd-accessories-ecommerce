@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
@@ -7,6 +8,11 @@ import { ProductCard } from '@/components/ProductCard';
 import { HeroSlider, type HeroSlide } from '@/components/HeroSlider';
 
 export const revalidate = 60;
+
+// Canonical for the home page (title/description are inherited from the root layout).
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
 interface Hero {
   enabled: boolean;
@@ -143,11 +149,43 @@ export default async function HomePage() {
   const brand = general.site_name || 'DD Accessories';
   const symbol = general.currency_symbol || '₹';
   const freeShip = app.free_shipping_threshold ?? 999;
+  const heroShown = Boolean(hero?.enabled && (hero.slides?.length ?? 0) > 0);
+
+  // Organization + WebSite structured data for the home page.
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: brand,
+        url: siteUrl,
+        ...(general.logo_url ? { logo: general.logo_url } : {}),
+      },
+      {
+        '@type': 'WebSite',
+        name: brand,
+        url: siteUrl,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${siteUrl}/products?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+
+      {/* Fallback H1 when the hero (which carries the H1) is hidden, so the page
+          always has exactly one H1 for SEO. Visually hidden, read by crawlers. */}
+      {!heroShown && (
+        <h1 className="sr-only">{general.tagline ? `${brand} — ${general.tagline}` : brand}</h1>
+      )}
+
       {/* Hero slider */}
-      {hero?.enabled && (hero.slides?.length ?? 0) > 0 && (
+      {heroShown && (
         <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 

@@ -108,6 +108,9 @@ export function HeroSlider({
     >
       {valid.map((s, idx) => {
         const active = idx === i;
+        // SEO: only the first slide carries the page's single <h1>; the rest
+        // use <h2> so the carousel doesn't produce multiple H1s.
+        const HeadingTag = (idx === 0 ? 'h1' : 'h2') as 'h1' | 'h2';
 
         // Duo layout — two images side by side (Feluxe-style), full colour,
         // with overlaid text aligned left / center / right.
@@ -183,14 +186,14 @@ export function HeroSlider({
                         {s.badge}
                       </span>
                     )}
-                    <h1
+                    <HeadingTag
                       key={active ? `duo-h-${i}` : `duo-h-idle-${idx}`}
                       className={`mt-4 text-[2rem] font-normal uppercase leading-[1.05] tracking-[0.01em] drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:mt-5 sm:text-5xl md:text-6xl lg:text-7xl ${
                         active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
                       }`}
                     >
                       {s.heading}
-                    </h1>
+                    </HeadingTag>
                     {s.subheading && (
                       <p
                         key={active ? `duo-p-${i}` : `duo-p-idle-${idx}`}
@@ -305,14 +308,14 @@ export function HeroSlider({
                     {s.badge}
                   </span>
                 )}
-                <h1
+                <HeadingTag
                   key={active ? `h-${i}` : `h-idle-${idx}`}
                   className={`mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight drop-shadow-sm sm:text-5xl lg:text-[3.75rem] ${
                     active ? 'hero-animate animate-[heroFadeUp_0.8s_ease-out_0.1s_both]' : ''
                   }`}
                 >
                   {s.heading}
-                </h1>
+                </HeadingTag>
                 {s.subheading && (
                   <p
                     key={active ? `p-${i}` : `p-idle-${idx}`}

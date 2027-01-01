@@ -7,12 +7,35 @@ import { FilterModal, SortSelect } from '@/components/CatalogFilters';
 import { Breadcrumbs } from '@/components/PageHeader';
 import { TitleSync } from '@/components/TitleSync';
 
-export const metadata: Metadata = {
-  title: 'Shop',
-  description: 'Browse the full DD Accessories catalog with search, filters and sorting.',
-};
-
 type SearchParams = Record<string, string | string[] | undefined>;
+
+// Per-category titles/descriptions + a canonical that drops sort/page params
+// (so filtered and paginated variants consolidate to the category base URL).
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const categorySlug = typeof searchParams.category === 'string' ? searchParams.category : '';
+  let title = 'Shop';
+  let description = 'Browse the full DD Accessories catalog with search, filters and sorting.';
+  let canonical = '/products';
+
+  if (categorySlug) {
+    canonical = `/products?category=${categorySlug}`;
+    try {
+      const { categories } = await api.get<{ categories: Category[] }>('/categories', {
+        auth: false,
+        next: { revalidate: 300 },
+      });
+      const cat = categories.find((c) => c.slug === categorySlug);
+      if (cat) {
+        title = cat.name;
+        description = `Shop ${cat.name} at DD Accessories — premium quality, honest prices, secure checkout.`;
+      }
+    } catch {
+      /* keep defaults */
+    }
+  }
+
+  return { title, description, alternates: { canonical } };
+}
 
 function buildQuery(sp: SearchParams): string {
   const allowed = ['q', 'category', 'minPrice', 'maxPrice', 'featured', 'inStock', 'sort', 'page', 'limit'];

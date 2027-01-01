@@ -8,6 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Contact Us',
   description: 'Get in touch with the DD Accessories team. We usually respond within one business day.',
+  alternates: { canonical: '/contact' },
 };
 
 interface PublicGeneral {

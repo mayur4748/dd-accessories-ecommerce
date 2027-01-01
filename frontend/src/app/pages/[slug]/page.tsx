@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title: page.meta_title || page.title,
     description: page.meta_description || undefined,
+    alternates: { canonical: `/pages/${params.slug}` },
   };
 }
 

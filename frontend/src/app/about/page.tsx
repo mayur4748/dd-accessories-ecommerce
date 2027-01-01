@@ -48,10 +48,11 @@ async function getSettings(): Promise<PublicSettings | null> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getAbout();
-  if (!page) return { title: 'About Us' };
+  if (!page) return { title: 'About Us', alternates: { canonical: '/about' } };
   return {
     title: page.meta_title || page.title,
     description: page.meta_description || undefined,
+    alternates: { canonical: '/about' },
   };
 }
 
