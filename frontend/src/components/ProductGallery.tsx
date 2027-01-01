@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useState } from 'react';
+import { SmartImage } from '@/components/SmartImage';
 import type { ProductImage } from '@/lib/types';
 
 export function ProductGallery({
@@ -38,14 +38,14 @@ export function ProductGallery({
                     : 'border-gray-200 hover:ring-2 hover:ring-brand-300'
                 }`}
               >
-                <Image src={img.url} alt={img.alt || productName} fill sizes="120px" className="object-cover" />
+                <SmartImage src={img.url} alt={img.alt || productName} fill sizes="120px" className="object-cover" />
               </button>
             ))}
           </div>
         )}
 
         <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-2xl border border-gray-100 bg-gray-100">
-          <Image
+          <SmartImage
             key={current.url}
             src={current.url}
             alt={current.alt || productName}

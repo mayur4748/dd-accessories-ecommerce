@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { Metadata } from 'next';
+import { SmartImage } from '@/components/SmartImage';
 import type { CSSProperties, ReactNode } from 'react';
 import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
@@ -262,7 +262,7 @@ export default async function HomePage() {
             )}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/10">
-            <Image
+            <SmartImage
               src={band.image || 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80'}
               alt={`${brand} lifestyle`}
               fill
@@ -379,7 +379,7 @@ function CategoryTiles({ categories }: { categories: Category[] }) {
           href={`/products?category=${c.slug}`}
           className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-gray-100"
         >
-          <Image
+          <SmartImage
             src={c.image_url || `https://picsum.photos/seed/${c.slug}/800/1000`}
             alt={c.name}
             fill

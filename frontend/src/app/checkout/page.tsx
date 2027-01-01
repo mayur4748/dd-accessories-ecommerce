@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { SmartImage } from '@/components/SmartImage';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -211,7 +211,7 @@ export default function CheckoutPage() {
             {cart?.items.map((i) => (
               <div key={i.id} className="flex items-center gap-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-100">
-                  <Image
+                  <SmartImage
                     src={i.image || 'https://picsum.photos/seed/dd/120/120'}
                     alt={i.name}
                     fill

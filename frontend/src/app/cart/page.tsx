@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { SmartImage } from '@/components/SmartImage';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { useCart } from '@/store/cart';
@@ -55,7 +55,7 @@ export default function CartPage() {
                   href={`/product/${item.slug}`}
                   className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-gray-100"
                 >
-                  <Image
+                  <SmartImage
                     src={item.image || 'https://picsum.photos/seed/dd/200/200'}
                     alt={item.name}
                     fill

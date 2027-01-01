@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
+import { SmartImage } from '@/components/SmartImage';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Product } from '@/lib/types';
@@ -66,7 +66,7 @@ export function ProductCard({ product }: { product: Product }) {
     <div className="card group flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
-          <Image
+          <SmartImage
             src={img}
             alt={product.name}
             fill
