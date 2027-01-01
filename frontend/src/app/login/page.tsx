@@ -66,9 +66,6 @@ function LoginForm() {
             Create an account
           </Link>
         </p>
-        <div className="mt-4 rounded-lg bg-gray-50 p-3 text-center text-xs text-ink-soft">
-          Demo: customer@ddaccessories.com / Customer@123
-        </div>
         </div>
       </div>
     </div>
