@@ -87,6 +87,7 @@ async function createFromCart(userId, { shipping_address, billing_address, notes
     const email = require('../email/email.service');
     email.sendOrderPlaced(order.id).catch(() => {});
     email.sendAdminNewOrder(order.id).catch(() => {});
+    require('../telegram/telegram.service').notifyOrder(order.id, 'placed').catch(() => {});
     return order;
   });
 }
@@ -135,6 +136,7 @@ async function updateStatus(orderId, status) {
   if (!order) throw ApiError.notFound('Order not found');
   if (status === 'shipped') {
     require('../email/email.service').sendOrderShipped(order.id).catch(() => {});
+    require('../telegram/telegram.service').notifyOrder(order.id, 'shipped').catch(() => {});
   }
   return order;
 }

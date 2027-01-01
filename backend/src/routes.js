@@ -15,6 +15,7 @@ const mediaRoutes = require('./modules/media/media.routes');
 const imageUrlRoutes = require('./modules/image-urls/image-urls.routes');
 const settingsRoutes = require('./modules/settings/settings.routes');
 const contactRoutes = require('./modules/contact/contact.routes');
+const telegramRoutes = require('./modules/telegram/telegram.routes');
 const pageRoutes = require('./modules/pages/pages.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 
@@ -33,6 +34,7 @@ router.use('/media', mediaRoutes);
 router.use('/image-urls', imageUrlRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/contact', contactRoutes);
+router.use('/telegram', telegramRoutes);
 router.use('/pages', pageRoutes);
 router.use('/admin', adminRoutes);
 

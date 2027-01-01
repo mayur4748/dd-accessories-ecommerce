@@ -7,6 +7,7 @@ const asyncHandler = require('../../utils/asyncHandler');
 const ApiError = require('../../utils/ApiError');
 const { ok, created } = require('../../utils/response');
 const settingsService = require('../settings/settings.service');
+const telegramService = require('../telegram/telegram.service');
 const service = require('./contact.service');
 const schemas = require('./contact.validation');
 
@@ -32,6 +33,11 @@ router.post(
       message,
       ip: req.ip,
     });
+
+    // Fire-and-forget Telegram notification.
+    telegramService
+      .notifyContact({ name, email, subject, message, ip: req.ip })
+      .catch(() => {});
 
     // Fire-and-forget notification email to support.
     settingsService

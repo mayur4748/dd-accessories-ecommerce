@@ -188,6 +188,16 @@ const DEFAULTS = {
         '<p>— {{site_name}}</p>',
     },
   },
+  // Telegram bot notifications. When enabled and configured, the bot posts to
+  // the given chat on contact-form submits, order events, and site visits.
+  telegram: {
+    enabled: false,
+    bot_token: '', // secret — never returned to the client
+    chat_id: '',
+    notify_contact: true, // new contact-form messages
+    notify_orders: true, // order placed / paid / shipped
+    notify_visits: false, // every storefront visit (noisy) — off by default
+  },
   payments: {
     // Which checkout methods customers can use.
     razorpay_enabled: true,
@@ -203,6 +213,7 @@ const CATEGORIES = Object.keys(DEFAULTS);
 const SECRET_KEYS = {
   email: ['smtp_password'],
   payments: ['razorpay_key_secret', 'razorpay_webhook_secret'],
+  telegram: ['bot_token'],
 };
 
 const EMPTY_SLIDE = {

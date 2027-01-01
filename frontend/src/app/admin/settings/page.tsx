@@ -14,6 +14,7 @@ type TabKey =
   | 'emailTemplates'
   | 'seo'
   | 'notifications'
+  | 'telegram'
   | 'sessions'
   | 'application'
   | 'payments';
@@ -27,6 +28,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'emailTemplates', label: 'Email Templates' },
   { key: 'seo', label: 'SEO & Meta' },
   { key: 'notifications', label: 'Notifications' },
+  { key: 'telegram', label: 'Telegram Bot' },
   { key: 'sessions', label: 'Sessions' },
   { key: 'application', label: 'Application' },
 ];
@@ -82,6 +84,9 @@ export default function AdminSettings() {
         {active === 'seo' && <SeoTab data={settings.seo} set={(k: string, v: any) => setField('seo', k, v)} />}
         {active === 'notifications' && (
           <NotificationsTab data={settings.notifications} set={(k: string, v: any) => setField('notifications', k, v)} />
+        )}
+        {active === 'telegram' && (
+          <TelegramTab data={settings.telegram} set={(k: string, v: any) => setField('telegram', k, v)} />
         )}
         {active === 'application' && (
           <ApplicationTab data={settings.application} set={(k: string, v: any) => setField('application', k, v)} />
@@ -798,6 +803,93 @@ function NotificationsTab({ data, set }: any) {
       <Toggle label="Low-stock alerts" value={data.notify_low_stock} onChange={(v: boolean) => set('notify_low_stock', v)} />
       <NumberField label="Low-stock threshold" value={data.low_stock_threshold} onChange={(v: number) => set('low_stock_threshold', v)} suffix="units" />
       <Text label="Admin notification email" value={data.admin_notification_email} onChange={(v: string) => set('admin_notification_email', v)} hint="Where admin alerts are sent." />
+    </SettingsForm>
+  );
+}
+
+function TelegramTab({ data, set }: any) {
+  const [testMsg, setTestMsg] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const sendTest = async () => {
+    setTesting(true);
+    setTestMsg(null);
+    try {
+      await api.post('/telegram/test');
+      setTestMsg('Test message sent — check your Telegram chat.');
+    } catch (e) {
+      setTestMsg(e instanceof Error ? e.message : 'Failed to send.');
+    } finally {
+      setTesting(false);
+    }
+  };
+  return (
+    <SettingsForm
+      title="Telegram Bot"
+      category="telegram"
+      buildPayload={() => {
+        const p: any = {
+          enabled: data.enabled,
+          chat_id: data.chat_id,
+          notify_contact: data.notify_contact,
+          notify_orders: data.notify_orders,
+          notify_visits: data.notify_visits,
+        };
+        if (data.bot_token) p.bot_token = data.bot_token; // only send if changed
+        return p;
+      }}
+    >
+      <p className="text-sm text-ink-soft">
+        Get instant alerts in Telegram. Create a bot with{' '}
+        <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+          @BotFather
+        </a>{' '}
+        to get a token, then send your bot a message and use a bot like{' '}
+        <a href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+          @userinfobot
+        </a>{' '}
+        to find your chat ID.
+      </p>
+
+      <Toggle
+        label="Enable Telegram notifications"
+        hint="Master switch for all the alerts below."
+        value={data.enabled}
+        onChange={(v: boolean) => set('enabled', v)}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Text
+          label="Bot token"
+          type="password"
+          value={data.bot_token}
+          onChange={(v: string) => set('bot_token', v)}
+          placeholder={data.bot_token_set ? '•••••• (unchanged)' : '123456:ABC-DEF...'}
+          hint={data.bot_token_set ? 'Leave blank to keep the current token.' : 'From @BotFather.'}
+        />
+        <Text label="Chat ID" value={data.chat_id} onChange={(v: string) => set('chat_id', v)} placeholder="e.g. 123456789 or -1001234567890" />
+      </div>
+
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p className="mb-2 text-sm font-semibold">Send a notification when…</p>
+        <div className="space-y-3">
+          <Toggle label="A contact-form message is submitted" value={data.notify_contact} onChange={(v: boolean) => set('notify_contact', v)} />
+          <Toggle label="An order is placed, paid or shipped" value={data.notify_orders} onChange={(v: boolean) => set('notify_orders', v)} />
+          <Toggle
+            label="Someone visits the storefront"
+            hint="Includes IP and country/city. Can be noisy on busy sites."
+            value={data.notify_visits}
+            onChange={(v: boolean) => set('notify_visits', v)}
+          />
+        </div>
+      </div>
+
+      <div className="rounded-lg bg-gray-50 p-4">
+        <p className="mb-2 text-sm font-medium">Test the connection</p>
+        <button type="button" onClick={sendTest} disabled={testing} className="btn-outline">
+          {testing ? 'Sending…' : 'Send test message'}
+        </button>
+        {testMsg && <p className="mt-2 text-sm text-brand-700">{testMsg}</p>}
+        <p className="mt-2 text-xs text-ink-soft">Save your token and chat ID first.</p>
+      </div>
     </SettingsForm>
   );
 }

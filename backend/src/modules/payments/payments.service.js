@@ -18,6 +18,8 @@ async function notifyOrderPaid(order) {
   } catch (_) {
     /* best-effort */
   }
+  // Best-effort Telegram "order paid" notification.
+  require('../telegram/telegram.service').notifyOrder(order.id, 'paid').catch(() => {});
 }
 
 // Create (or reuse) a Razorpay order for one of our orders and persist a payment row.
