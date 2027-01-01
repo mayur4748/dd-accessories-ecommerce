@@ -48,71 +48,69 @@ export function Footer() {
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-500/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 right-0 h-72 w-72 rounded-full bg-brand-400/10 blur-3xl" />
 
-      <div className="container-page relative grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-2 text-lg font-extrabold">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-800 shadow-lg shadow-black/20">
-              DD
-            </span>
-            Accessories
-          </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
-            Premium lifestyle accessories, curated for everyday style.
-          </p>
-          {visibleSocial.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-3">
-              {visibleSocial.map((s) => {
-                const icon = SOCIAL_ICON_MAP[s.platform];
-                return (
-                  <a
-                    key={s.platform}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={icon.label}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:text-white"
-                  >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d={icon.path} />
-                    </svg>
-                  </a>
-                );
-              })}
+      <div className="container-page relative py-12 sm:py-14">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr] lg:gap-16">
+          {/* Brand + tagline + socials */}
+          <div>
+            <div className="flex items-center gap-2 text-lg font-extrabold">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-800 shadow-lg shadow-black/20">
+                DD
+              </span>
+              Accessories
             </div>
-          )}
-        </div>
-
-        <div>
-          <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/90">Shop</h4>
-          <ul className="space-y-2.5 text-sm text-white/70">
-            <li><FooterLink href="/products">All Products</FooterLink></li>
-            <li><FooterLink href="/products?featured=true">Featured</FooterLink></li>
-            <li><FooterLink href="/products?sort=price_asc">Best Value</FooterLink></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/90">Company</h4>
-          <ul className="space-y-2.5 text-sm text-white/70">
-            <li><FooterLink href="/about">About Us</FooterLink></li>
-            <li><FooterLink href="/contact">Contact Us</FooterLink></li>
-            <li><FooterLink href="/dashboard/orders">Track orders</FooterLink></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/90">Help &amp; Policies</h4>
-          <ul className="space-y-2.5 text-sm text-white/70">
-            {pages.length > 0 ? (
-              pages.map((p) => (
-                <li key={p.id}>
-                  <FooterLink href={`/pages/${p.slug}`}>{p.title}</FooterLink>
-                </li>
-              ))
-            ) : (
-              <li><span className="text-white/60">Secure checkout via Razorpay</span></li>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
+              Premium lifestyle accessories, curated for everyday style.
+            </p>
+            {visibleSocial.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {visibleSocial.map((s) => {
+                  const icon = SOCIAL_ICON_MAP[s.platform];
+                  return (
+                    <a
+                      key={s.platform}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={icon.label}
+                      className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:text-white"
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d={icon.path} />
+                      </svg>
+                    </a>
+                  );
+                })}
+              </div>
             )}
-          </ul>
+          </div>
+
+          {/* Link groups - compact multi-column block so the footer stays short
+              on phones (2 cols) and reads cleanly on wider screens (3 cols). */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+            <FooterColumn title="Shop">
+              <li><FooterLink href="/products">All Products</FooterLink></li>
+              <li><FooterLink href="/products?featured=true">Featured</FooterLink></li>
+              <li><FooterLink href="/products?sort=price_asc">Best Value</FooterLink></li>
+            </FooterColumn>
+
+            <FooterColumn title="Company">
+              <li><FooterLink href="/about">About Us</FooterLink></li>
+              <li><FooterLink href="/contact">Contact Us</FooterLink></li>
+              <li><FooterLink href="/dashboard/orders">Track orders</FooterLink></li>
+            </FooterColumn>
+
+            <FooterColumn title="Help & Policies">
+              {pages.length > 0 ? (
+                pages.map((p) => (
+                  <li key={p.id}>
+                    <FooterLink href={`/pages/${p.slug}`}>{p.title}</FooterLink>
+                  </li>
+                ))
+              ) : (
+                <li><span className="text-white/60">Secure checkout via Razorpay</span></li>
+              )}
+            </FooterColumn>
+          </div>
         </div>
       </div>
 
@@ -129,6 +127,15 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/90">{title}</h4>
+      <ul className="space-y-2.5 text-sm text-white/70">{children}</ul>
+    </div>
   );
 }
 
