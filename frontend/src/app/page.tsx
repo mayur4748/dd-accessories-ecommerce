@@ -62,6 +62,7 @@ interface PublicGeneral {
   site_name?: string;
   tagline?: string;
   currency_symbol?: string;
+  logo_url?: string;
 }
 interface PublicApp {
   free_shipping_threshold?: number;
@@ -186,7 +187,7 @@ export default async function HomePage() {
 
       {/* Hero slider */}
       {heroShown && (
-        <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
+        <HeroSlider slides={hero!.slides!} autoplay={hero!.autoplay} interval={hero!.interval} />
       )}
 
       {/* Shop by category - editorial tiles */}
