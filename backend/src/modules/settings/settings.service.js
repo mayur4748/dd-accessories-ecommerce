@@ -21,6 +21,17 @@ const DEFAULTS = {
     currency_symbol: '₹',
     maintenance_mode: false,
     maintenance_message: 'We are performing scheduled maintenance. Please check back soon.',
+    // Social media links shown as icons in the storefront footer. Each entry is
+    // { platform, href, enabled }; `platform` keys an icon in the frontend's
+    // socialIcons catalogue. Managed from Settings → Social Links.
+    social_links: [
+      { platform: 'instagram', href: 'https://instagram.com', enabled: true },
+      { platform: 'facebook', href: 'https://facebook.com', enabled: true },
+      { platform: 'x', href: 'https://x.com', enabled: true },
+      { platform: 'youtube', href: 'https://youtube.com', enabled: true },
+      { platform: 'linkedin', href: 'https://linkedin.com', enabled: true },
+      { platform: 'whatsapp', href: 'https://wa.me/910000000000', enabled: true },
+    ],
   },
   email: {
     enabled: false,
@@ -368,6 +379,7 @@ async function getPublic() {
       currency_symbol: general.currency_symbol,
       maintenance_mode: general.maintenance_mode,
       maintenance_message: general.maintenance_message,
+      social_links: Array.isArray(general.social_links) ? general.social_links : [],
     },
     seo: {
       meta_title: seo.meta_title,

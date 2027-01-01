@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { MediaPicker } from '@/components/MediaPicker';
+import { SOCIAL_PLATFORMS, SOCIAL_ICON_MAP } from '@/lib/socialIcons';
 
 type TabKey =
   | 'general'
   | 'contact'
+  | 'social'
   | 'email'
   | 'emailTemplates'
   | 'seo'
@@ -19,6 +21,7 @@ type TabKey =
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'general', label: 'General & Branding' },
   { key: 'contact', label: 'Contact Info' },
+  { key: 'social', label: 'Social Links' },
   { key: 'payments', label: 'Payments' },
   { key: 'email', label: 'SMTP / Email' },
   { key: 'emailTemplates', label: 'Email Templates' },
@@ -71,6 +74,7 @@ export default function AdminSettings() {
       <div>
         {active === 'general' && <GeneralTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
         {active === 'contact' && <ContactTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
+        {active === 'social' && <SocialTab data={settings.general} set={(k: string, v: any) => setField('general', k, v)} />}
         {active === 'email' && <EmailTab data={settings.email} set={(k: string, v: any) => setField('email', k, v)} />}
         {active === 'emailTemplates' && (
           <EmailTemplatesTab data={settings.email_templates} setField={setField} />
@@ -318,6 +322,132 @@ function ContactTab({ data, set }: any) {
       </div>
       <Textarea label="Address" value={data.address} onChange={(v: string) => set('address', v)} />
       <Text label="Business hours" value={data.business_hours} onChange={(v: string) => set('business_hours', v)} placeholder="Mon–Sat, 10:00 AM – 7:00 PM IST" />
+    </SettingsForm>
+  );
+}
+
+type SocialLink = { platform: string; href: string; enabled: boolean };
+
+function SocialTab({ data, set }: any) {
+  const links: SocialLink[] = Array.isArray(data.social_links) ? data.social_links : [];
+  const setLinks = (next: SocialLink[]) => set('social_links', next);
+  const update = (i: number, patch: Partial<SocialLink>) =>
+    setLinks(links.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= links.length) return;
+    const next = [...links];
+    [next[i], next[j]] = [next[j], next[i]];
+    setLinks(next);
+  };
+
+  return (
+    <SettingsForm
+      title="Social Links"
+      category="general"
+      buildPayload={() => ({
+        social_links: links
+          .filter((l) => l.platform)
+          .map((l) => ({ platform: l.platform, href: (l.href || '').trim(), enabled: l.enabled !== false })),
+      })}
+    >
+      <p className="text-sm text-ink-soft">
+        Social media icons shown in the storefront footer. Pick a platform, paste your profile URL, and toggle each on
+        or off. Only enabled links with a URL are shown.
+      </p>
+
+      <div className="space-y-2">
+        {links.length === 0 && (
+          <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-ink-soft">
+            No social links yet. Add one below.
+          </p>
+        )}
+        {links.map((l, i) => {
+          const icon = SOCIAL_ICON_MAP[l.platform];
+          return (
+            <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-white p-2">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
+                {icon ? (
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    <path d={icon.path} />
+                  </svg>
+                ) : (
+                  <span className="text-xs">?</span>
+                )}
+              </span>
+              <select
+                className="input w-auto min-w-[9rem]"
+                value={l.platform}
+                onChange={(e) => update(i, { platform: e.target.value })}
+              >
+                {!SOCIAL_ICON_MAP[l.platform] && <option value={l.platform}>{l.platform || 'Select…'}</option>}
+                {SOCIAL_PLATFORMS.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="input flex-1"
+                placeholder={icon?.placeholder || 'https://…'}
+                value={l.href ?? ''}
+                onChange={(e) => update(i, { href: e.target.value })}
+              />
+              <button
+                type="button"
+                onClick={() => update(i, { enabled: l.enabled === false })}
+                className={`shrink-0 rounded-lg px-2.5 py-2 text-xs font-medium ${
+                  l.enabled !== false ? 'bg-brand-100 text-brand-700' : 'bg-gray-200 text-gray-500'
+                }`}
+                aria-pressed={l.enabled !== false}
+              >
+                {l.enabled !== false ? 'Shown' : 'Hidden'}
+              </button>
+              <div className="flex shrink-0">
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  className="flex h-9 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+                  aria-label="Move up"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === links.length - 1}
+                  className="flex h-9 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+                  aria-label="Move down"
+                >
+                  ↓
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLinks(links.filter((_, idx) => idx !== i))}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                aria-label="Remove link"
+              >
+                ✕
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          // Default to the first platform not already present, else Instagram.
+          const used = new Set(links.map((l) => l.platform));
+          const next = SOCIAL_PLATFORMS.find((p) => !used.has(p.key)) || SOCIAL_PLATFORMS[0];
+          setLinks([...links, { platform: next.key, href: '', enabled: true }]);
+        }}
+        className="text-sm font-medium text-brand-700 hover:underline"
+      >
+        + Add social link
+      </button>
     </SettingsForm>
   );
 }
