@@ -290,13 +290,13 @@ export default function AdminProducts() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.primary_image} alt={p.name} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-gray-300">—</div>
+                      <div className="flex h-full w-full items-center justify-center text-gray-300">-</div>
                     )}
                   </div>
                 </td>
                 <td className="p-3 font-medium">{p.name}</td>
-                <td className="p-3 text-ink-soft">{p.category_name || '—'}</td>
-                <td className="p-3 text-ink-soft">{p.sku || '—'}</td>
+                <td className="p-3 text-ink-soft">{p.category_name || '-'}</td>
+                <td className="p-3 text-ink-soft">{p.sku || '-'}</td>
                 <td className="p-3">
                   <span className="font-medium">{formatCurrency(num(p.price))}</span>
                   {p.compare_at_price ? (
@@ -360,7 +360,7 @@ export default function AdminProducts() {
             <div>
               <label className="label">Category</label>
               <select className="input" value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
-                <option value="">— None —</option>
+                <option value="">- None -</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}

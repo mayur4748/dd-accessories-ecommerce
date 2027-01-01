@@ -46,14 +46,14 @@ async function update(id, data) {
   if (!current) throw ApiError.notFound('Category not found');
 
   // Only keep the fields that actually differ from what's stored. This way
-  // re-saving a category with no real edits is a no-op — updated_at is left
+  // re-saving a category with no real edits is a no-op - updated_at is left
   // untouched instead of being bumped on every Save.
   const changes = {};
   for (const [key, value] of Object.entries(data)) {
     if (value !== current[key]) changes[key] = value;
   }
 
-  // Nothing changed — skip the write entirely and return the row as-is.
+  // Nothing changed - skip the write entirely and return the row as-is.
   if (Object.keys(changes).length === 0) return current;
 
   const [category] = await db('categories')

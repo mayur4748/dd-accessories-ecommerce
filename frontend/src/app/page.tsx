@@ -181,7 +181,7 @@ export default async function HomePage() {
       {/* Fallback H1 when the hero (which carries the H1) is hidden, so the page
           always has exactly one H1 for SEO. Visually hidden, read by crawlers. */}
       {!heroShown && (
-        <h1 className="sr-only">{general.tagline ? `${brand} — ${general.tagline}` : brand}</h1>
+        <h1 className="sr-only">{general.tagline ? `${brand} - ${general.tagline}` : brand}</h1>
       )}
 
       {/* Hero slider */}
@@ -189,14 +189,14 @@ export default async function HomePage() {
         <HeroSlider slides={hero.slides!} autoplay={hero.autoplay} interval={hero.interval} />
       )}
 
-      {/* Shop by category — editorial tiles */}
+      {/* Shop by category - editorial tiles */}
       {catCfg.enabled && shownCategories.length > 0 && (
         <section style={bgStyle(catCfg)}>
           <div className="container-page py-16 sm:py-20">
             <SectionHead
               eyebrow={catCfg.eyebrow || 'Made for the way you style'}
               title={catCfg.title || 'Built for every look'}
-              sub={catCfg.sub || 'Watches, bags, sunglasses, jewellery and more — curated for your everyday.'}
+              sub={catCfg.sub || 'Watches, bags, sunglasses, jewellery and more - curated for your everyday.'}
               href="/products"
               cta="Shop all"
             />

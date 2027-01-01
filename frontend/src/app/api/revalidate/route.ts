@@ -6,8 +6,8 @@ import { revalidatePath } from 'next/cache';
 // home page refresh immediately instead of waiting for their revalidate window.
 //
 // Body: { paths?: string[]; slug?: string }
-//   paths  — storefront paths to revalidate (defaults to home + shop listing)
-//   slug   — if given, also revalidates /product/<slug>
+//   paths  - storefront paths to revalidate (defaults to home + shop listing)
+//   slug   - if given, also revalidates /product/<slug>
 export async function POST(req: NextRequest) {
   let body: { paths?: unknown; slug?: unknown } = {};
   try {

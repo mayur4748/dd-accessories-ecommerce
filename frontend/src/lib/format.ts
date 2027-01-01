@@ -8,7 +8,7 @@ export function formatCurrency(value: string | number, currency = 'INR'): string
 }
 
 export function formatDate(value?: string | null): string {
-  if (!value) return '—';
+  if (!value) return '-';
   return new Date(value).toLocaleDateString('en-IN', {
     year: 'numeric',
     month: 'short',

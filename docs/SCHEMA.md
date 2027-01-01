@@ -1,4 +1,4 @@
-# DD Accessories — Database Schema (PostgreSQL)
+# DD Accessories - Database Schema (PostgreSQL)
 
 All tables use UUID primary keys (`gen_random_uuid()` via `pgcrypto`), `created_at` /
 `updated_at` timestamps, and foreign keys with appropriate `ON DELETE` behavior.

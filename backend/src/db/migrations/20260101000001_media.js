@@ -1,6 +1,6 @@
 'use strict';
 
-// Media library — tracks uploaded image files served from /uploads.
+// Media library - tracks uploaded image files served from /uploads.
 
 exports.up = async function up(knex) {
   await knex.schema.createTable('media', (table) => {

@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   const siteName = general.site_name || 'DD Accessories';
-  const title = seo.meta_title || `${siteName} — Premium Lifestyle Accessories`;
+  const title = seo.meta_title || `${siteName} - Premium Lifestyle Accessories`;
   const description =
     seo.meta_description ||
     'Shop premium watches, bags, sunglasses, jewellery and more at DD Accessories.';

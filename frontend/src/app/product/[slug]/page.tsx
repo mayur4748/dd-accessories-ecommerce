@@ -44,7 +44,7 @@ async function getBadges(): Promise<Badge[]> {
 }
 
 // Related products: others from the same category (falls back to newest),
-// excluding the current product. Best-effort — returns [] on any failure.
+// excluding the current product. Best-effort - returns [] on any failure.
 async function getRelated(product: Product): Promise<Product[]> {
   try {
     const query = product.category_slug

@@ -13,7 +13,7 @@ const schemas = require('./contact.validation');
 
 const router = express.Router();
 
-// Public contact form — stores the message and emails the configured support
+// Public contact form - stores the message and emails the configured support
 // address (best-effort, never blocks the response).
 router.post(
   '/',
@@ -47,7 +47,7 @@ router.post(
         if (!to) return null;
         return settingsService.sendMail({
           to,
-          subject: `[Contact] ${subject || 'New message'} — from ${name}`,
+          subject: `[Contact] ${subject || 'New message'} - from ${name}`,
           text: `From: ${name} <${email}>\n\n${message}`,
           html: `<p><strong>From:</strong> ${name} &lt;${email}&gt;</p><p>${String(message).replace(/\n/g, '<br>')}</p>`,
         });

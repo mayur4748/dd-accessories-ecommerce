@@ -157,7 +157,7 @@ async function requestWithMeta<T>(
   return { data: payload?.data as T, meta: payload?.meta };
 }
 
-// Multipart upload — do NOT set Content-Type (the browser adds the boundary).
+// Multipart upload - do NOT set Content-Type (the browser adds the boundary).
 async function upload<T>(path: string, formData: FormData): Promise<T> {
   const res = await apiFetch(path, { method: 'POST', headers: {}, body: formData }, true);
   const payload = await res.json().catch(() => null);

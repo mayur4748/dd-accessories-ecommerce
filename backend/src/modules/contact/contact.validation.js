@@ -7,12 +7,12 @@ const submit = Joi.object({
   email: Joi.string().email().required(),
   subject: Joi.string().max(160).allow('', null),
   message: Joi.string().min(5).max(3000).required(),
-  // Simple math captcha — the client shows "a + b = ?" and sends the operands
+  // Simple math captcha - the client shows "a + b = ?" and sends the operands
   // and the user's answer; the route verifies answer === a + b.
   captcha_a: Joi.number().integer().min(0).max(99).required(),
   captcha_b: Joi.number().integer().min(0).max(99).required(),
   captcha_answer: Joi.number().integer().required(),
-  // Honeypot — real browsers leave this empty; bots tend to fill every field.
+  // Honeypot - real browsers leave this empty; bots tend to fill every field.
   company: Joi.string().allow('').max(0),
 });
 

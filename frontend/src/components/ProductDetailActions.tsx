@@ -31,11 +31,17 @@ export function ProductDetailActions({ product }: { product: Product }) {
   };
 
   const add = async (goToCart: boolean) => {
-    if (!guard()) return;
+    // Cart is open to guests - login is only required at checkout.
     setBusy(true);
     setMsg(null);
     try {
-      await addToCart(product.id, qty);
+      await addToCart(product.id, qty, {
+        name: product.name,
+        slug: product.slug,
+        unit_price: Number(product.price),
+        image: product.primary_image || product.images?.[0]?.url || null,
+        stock: product.stock,
+      });
       if (goToCart) router.push('/cart');
       else setMsg('Added to cart');
     } catch (e) {

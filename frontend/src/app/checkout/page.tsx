@@ -92,7 +92,7 @@ export default function CheckoutPage() {
         payment_method: method,
       });
 
-      // Cash on Delivery — place directly, no gateway handshake.
+      // Cash on Delivery - place directly, no gateway handshake.
       if (method === 'cod') {
         const { order: placed } = await api.post<{ order: Order }>('/payments/cod', {
           order_id: order.id,
@@ -106,7 +106,7 @@ export default function CheckoutPage() {
         order_id: order.id,
       });
 
-      // 3a. Mock mode (no Razorpay keys configured) — confirm directly.
+      // 3a. Mock mode (no Razorpay keys configured) - confirm directly.
       if (payment.mock) {
         const { order: paid } = await api.post<{ order: Order }>('/payments/confirm', {
           razorpay_order_id: payment.providerOrderId,

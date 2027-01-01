@@ -6,7 +6,7 @@ const ApiError = require('../../utils/ApiError');
 
 const slug = (s) => slugify(s, { lower: true, strict: true });
 
-// Published pages only — for the public footer / navigation.
+// Published pages only - for the public footer / navigation.
 async function listPublished() {
   return db('pages')
     .select('id', 'slug', 'title', 'sort_order')
@@ -15,7 +15,7 @@ async function listPublished() {
     .orderBy('title');
 }
 
-// All pages — for the admin list.
+// All pages - for the admin list.
 async function listAll() {
   return db('pages').select('*').orderBy('sort_order').orderBy('title');
 }

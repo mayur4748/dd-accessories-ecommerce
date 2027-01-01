@@ -48,7 +48,7 @@ router.post(
   )
 );
 
-// Razorpay webhook — needs raw body for HMAC verification.
+// Razorpay webhook - needs raw body for HMAC verification.
 router.post(
   '/webhook',
   express.raw({ type: '*/*' }),

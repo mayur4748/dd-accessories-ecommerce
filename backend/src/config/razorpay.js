@@ -12,7 +12,7 @@ function isPlaceholder(value) {
 }
 
 // Build a Razorpay client from explicit credentials (e.g. admin settings),
-// or null when the keys are missing/placeholder. Not cached — keys can change.
+// or null when the keys are missing/placeholder. Not cached - keys can change.
 function buildRazorpay(keyId, keySecret) {
   if (isPlaceholder(keyId) || isPlaceholder(keySecret)) return null;
   return new Razorpay({ key_id: keyId, key_secret: keySecret });

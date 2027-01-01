@@ -1,6 +1,6 @@
 'use strict';
 
-// External "Image URL" entries — third-party image links managed in the admin,
+// External "Image URL" entries - third-party image links managed in the admin,
 // each mirrored into the media library so it can be picked like an upload.
 
 exports.up = async function up(knex) {

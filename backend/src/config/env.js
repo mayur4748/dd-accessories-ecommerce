@@ -19,7 +19,7 @@ const env = {
   port: parseInt(process.env.PORT || '5000', 10),
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
-  // Public base URL of THIS API server — used to build absolute URLs for
+  // Public base URL of THIS API server - used to build absolute URLs for
   // uploaded media (e.g. http://localhost:5000/uploads/xyz.jpg).
   serverUrl: process.env.SERVER_URL || `http://localhost:${process.env.PORT || '5000'}`,
 

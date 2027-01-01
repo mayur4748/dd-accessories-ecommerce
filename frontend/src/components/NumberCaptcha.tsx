@@ -43,7 +43,7 @@ export function NumberCaptcha({
   return (
     <div className={className}>
       <label className="label" htmlFor="captcha">
-        Verification — what is the answer?
+        Verification - what is the answer?
       </label>
       <div className="flex items-center gap-3">
         <span
@@ -90,7 +90,7 @@ export function NumberCaptcha({
         </button>
       </div>
       {value !== '' && !solved && (
-        <p className="mt-1 text-xs text-red-600">Incorrect answer — please try again.</p>
+        <p className="mt-1 text-xs text-red-600">Incorrect answer - please try again.</p>
       )}
     </div>
   );

@@ -35,10 +35,16 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   const onAdd = async () => {
-    if (!requireAuth()) return;
+    // Cart is open to guests (login is only required at checkout).
     setBusy(true);
     try {
-      await addToCart(product.id, 1);
+      await addToCart(product.id, 1, {
+        name: product.name,
+        slug: product.slug,
+        unit_price: price,
+        image: img,
+        stock: product.stock,
+      });
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not add to cart');
     } finally {
@@ -86,7 +92,7 @@ export function ProductCard({ product }: { product: Product }) {
           {inWishlist ? '♥' : '♡'}
         </button>
 
-        {/* Quick add — slides up on hover (desktop); always visible on touch. */}
+        {/* Quick add - slides up on hover (desktop); always visible on touch. */}
         <div className="absolute inset-x-0 bottom-0 p-2 transition-all duration-300 ease-out md:translate-y-[120%] md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
           <button
             onClick={onAdd}

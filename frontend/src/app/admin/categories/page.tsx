@@ -118,14 +118,14 @@ export default function AdminCategories() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.image_url} alt={c.name} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-gray-300">—</div>
+                      <div className="flex h-full w-full items-center justify-center text-gray-300">-</div>
                     )}
                   </div>
                 </td>
                 <td className="p-3 font-medium">{c.name}</td>
                 <td className="p-3 text-ink-soft">/{c.slug}</td>
                 <td className="p-3 text-ink-soft">
-                  <span className="line-clamp-1 max-w-xs">{c.description || '—'}</span>
+                  <span className="line-clamp-1 max-w-xs">{c.description || '-'}</span>
                 </td>
                 <td className="p-3">
                   <div className="flex items-center gap-2">

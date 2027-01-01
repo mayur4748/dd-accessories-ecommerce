@@ -106,7 +106,7 @@ export function MediaPicker({ multiple = false, onClose, onSelect }: Props) {
     onClose();
   };
 
-  // Single confirm action for the footer button — handles whichever tab is active.
+  // Single confirm action for the footer button - handles whichever tab is active.
   const confirm = () => (tab === 'url' ? addUrl() : confirmSelection());
 
   return (

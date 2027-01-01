@@ -1,4 +1,4 @@
-# DD Accessories — Development Plan & Architecture
+# DD Accessories - Development Plan & Architecture
 
 ## 1. Goals
 
@@ -51,10 +51,10 @@ Cross-cutting (`src/middleware`): `authenticate`, `authorize(role)`, `validate(s
 ## 4. Frontend design
 
 - **App Router** with route groups:
-  - `(storefront)` — home, catalog, product, cart, wishlist, checkout.
-  - `(auth)` — login, register, forgot password.
-  - `(dashboard)` — customer account: orders, profile, addresses.
-  - `admin` — protected admin panel: dashboard, products, categories, orders, users.
+  - `(storefront)` - home, catalog, product, cart, wishlist, checkout.
+  - `(auth)` - login, register, forgot password.
+  - `(dashboard)` - customer account: orders, profile, addresses.
+  - `admin` - protected admin panel: dashboard, products, categories, orders, users.
 - **State:** Zustand for client cart/wishlist/auth; server components + fetch for catalog SEO.
 - **Styling:** Tailwind CSS + a small design-system of reusable components.
 - **Data layer:** typed `apiClient` wrapper around `fetch` with auth + error normalization.

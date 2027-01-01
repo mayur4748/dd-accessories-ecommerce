@@ -345,7 +345,7 @@ export default function AdminImageUrls() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium">{it.title || '—'}</p>
+                      <p className="font-medium">{it.title || '-'}</p>
                       <p className="text-[11px] text-ink-soft">{formatDate(it.created_at)}</p>
                     </td>
                     <td className="px-4 py-3">

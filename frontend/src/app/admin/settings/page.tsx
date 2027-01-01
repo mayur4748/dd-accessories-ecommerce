@@ -268,7 +268,7 @@ function GeneralTab({ data, set }: any) {
             Shown in the storefront header. Recommended ~200×60px (displayed 36px tall), PNG/SVG with a transparent
             background. Leave blank for the text logo.
           </p>
-          {/* Header preview — how the logo appears in the storefront header */}
+          {/* Header preview - how the logo appears in the storefront header */}
           <div className="mt-2">
             <span className="mb-1 block text-xs font-semibold text-ink-soft">Header preview</span>
             <div className="flex h-16 items-center justify-center rounded-lg border border-gray-200 bg-white">
@@ -538,7 +538,7 @@ const PLACEHOLDERS = [
   'shipping_address', 'payment_method', 'payment_line', 'site_name', 'support_email',
 ];
 
-// Sample data for the live preview — mirrors the backend's sampleVars().
+// Sample data for the live preview - mirrors the backend's sampleVars().
 const SAMPLE: Record<string, string> = {
   site_name: 'DD Accessories',
   support_email: 'support@ddaccessories.com',
@@ -621,7 +621,7 @@ function EmailTemplatesTab({ data, setField }: { data: any; setField: (c: string
       await api.post('/settings/email-templates/test', { key: activeKey, to: testTo });
       setTestMsg(`Test sent to ${testTo}`);
     } catch (e) {
-      setTestMsg(e instanceof Error ? e.message : 'Failed — is SMTP configured?');
+      setTestMsg(e instanceof Error ? e.message : 'Failed - is SMTP configured?');
     }
   };
 
@@ -815,7 +815,7 @@ function TelegramTab({ data, set }: any) {
     setTestMsg(null);
     try {
       await api.post('/telegram/test');
-      setTestMsg('Test message sent — check your Telegram chat.');
+      setTestMsg('Test message sent - check your Telegram chat.');
     } catch (e) {
       setTestMsg(e instanceof Error ? e.message : 'Failed to send.');
     } finally {
@@ -1100,7 +1100,7 @@ function SessionsTab() {
                   {s.current && <span className="badge ml-2 bg-green-100 text-green-700">This device</span>}
                 </p>
                 <p className="text-xs text-ink-soft">
-                  IP {s.ip || '—'} · started {formatDate(s.created_at)}
+                  IP {s.ip || '-'} · started {formatDate(s.created_at)}
                 </p>
               </div>
               {!s.current && (

@@ -485,10 +485,10 @@ export default function AdminHomePage() {
                         value={slide.layout || 'split'}
                         onChange={(e) => setSlide(idx, { layout: e.target.value as Slide['layout'] })}
                       >
-                        <option value="split">Split — text left, image right</option>
-                        <option value="split-reverse">Split reversed — image left, text right</option>
-                        <option value="centered">Centered — full background image, centered text</option>
-                        <option value="duo">Two images — split, overlaid text</option>
+                        <option value="split">Split - text left, image right</option>
+                        <option value="split-reverse">Split reversed - image left, text right</option>
+                        <option value="centered">Centered - full background image, centered text</option>
+                        <option value="duo">Two images - split, overlaid text</option>
                       </select>
                       <p className="mt-1 text-xs text-ink-soft">
                         {slide.layout === 'centered'
@@ -514,7 +514,7 @@ export default function AdminHomePage() {
                     )}
                   </div>
 
-                  {/* Images — grouped so the duo layout's two pickers sit side by side */}
+                  {/* Images - grouped so the duo layout's two pickers sit side by side */}
                   <div className="flex flex-wrap gap-4">
                   {/* Image */}
                   <div>
@@ -542,7 +542,7 @@ export default function AdminHomePage() {
                     </button>
                   </div>
 
-                  {/* Second image — only for the two-image (duo) layout */}
+                  {/* Second image - only for the two-image (duo) layout */}
                   {slide.layout === 'duo' && (
                     <div>
                       <label className="label">Second image (right)</label>
@@ -570,7 +570,7 @@ export default function AdminHomePage() {
                     </div>
                   )}
 
-                  {/* Mobile image (optional) — shown on phones (< 640px) */}
+                  {/* Mobile image (optional) - shown on phones (< 640px) */}
                   <div>
                     <label className="label">Mobile image</label>
                     {slide.image_url_mobile ? (
@@ -596,7 +596,7 @@ export default function AdminHomePage() {
                     </button>
                   </div>
 
-                  {/* Tablet image (optional) — shown on tablets (640–1024px) */}
+                  {/* Tablet image (optional) - shown on tablets (640–1024px) */}
                   <div>
                     <label className="label">Tablet image</label>
                     {slide.image_url_tablet ? (

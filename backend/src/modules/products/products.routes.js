@@ -10,7 +10,7 @@ const router = express.Router();
 
 // Public catalog
 router.get('/', validate(schemas.listQuery, 'query'), controller.list);
-// Admin list (includes inactive) — defined before :slug to avoid clash
+// Admin list (includes inactive) - defined before :slug to avoid clash
 router.get('/admin/all', authenticate, authorize('admin'), validate(schemas.listQuery, 'query'), controller.adminList);
 router.get('/:slug', controller.getBySlug);
 

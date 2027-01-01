@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
       const cat = categories.find((c) => c.slug === categorySlug);
       if (cat) {
         title = cat.name;
-        description = `Shop ${cat.name} at DD Accessories — premium quality, honest prices, secure checkout.`;
+        description = `Shop ${cat.name} at DD Accessories - premium quality, honest prices, secure checkout.`;
       }
     } catch {
       /* keep defaults */

@@ -13,7 +13,7 @@ export function ContactForm() {
   // Simple math captcha.
   const [captcha, setCaptcha] = useState({ a: 0, b: 0 });
   const [captchaInput, setCaptchaInput] = useState('');
-  // Honeypot — hidden from humans; bots tend to fill it.
+  // Honeypot - hidden from humans; bots tend to fill it.
   const [company, setCompany] = useState('');
 
   const newCaptcha = useCallback(() => {

@@ -1,4 +1,4 @@
-# DD Accessories — E-commerce Platform
+# DD Accessories - E-commerce Platform
 
 A modern, full-stack, production-ready e-commerce platform.
 

@@ -175,7 +175,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Search row — toggled from the search icon (desktop & mobile) */}
+      {/* Search row - toggled from the search icon (desktop & mobile) */}
       {searchOpen && (
         <div className="border-t border-gray-100 bg-white">
           <div className="container-page py-3">

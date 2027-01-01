@@ -97,7 +97,7 @@ async function listForUser(userId) {
 }
 
 // Attach a thumbnail (primary product image, else first) to each order item.
-// Products may have been deleted (product_id null) — those items get image_url null.
+// Products may have been deleted (product_id null) - those items get image_url null.
 async function attachItemImages(items) {
   if (!items.length) return items;
   const ids = [...new Set(items.map((i) => i.product_id).filter(Boolean))];

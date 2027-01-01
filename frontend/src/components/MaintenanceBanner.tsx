@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 
 // Shows a dismissible banner on the storefront when maintenance mode is enabled
-// in admin settings. Purely informational — it does not block the site.
+// in admin settings. Purely informational - it does not block the site.
 export function MaintenanceBanner() {
   const [message, setMessage] = useState<string | null>(null);
 

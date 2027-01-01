@@ -112,7 +112,7 @@ export function HeroSlider({
         // use <h2> so the carousel doesn't produce multiple H1s.
         const HeadingTag = (idx === 0 ? 'h1' : 'h2') as 'h1' | 'h2';
 
-        // Duo layout — two images side by side (Feluxe-style), full colour,
+        // Duo layout - two images side by side (Feluxe-style), full colour,
         // with overlaid text aligned left / center / right.
         if (s.layout === 'duo') {
           const align = s.text_align === 'left' ? 'left' : s.text_align === 'right' ? 'right' : 'center';
@@ -149,14 +149,14 @@ export function HeroSlider({
               </div>
               {/* Per-device override image (phone / tablet) */}
               {deviceOverride(s, idx)}
-              {/* Thin seam between the two images (Feluxe demo) — hidden on any
+              {/* Thin seam between the two images (Feluxe demo) - hidden on any
                   breakpoint where a device override image covers the split */}
               <div
                 className={`pointer-events-none absolute inset-y-0 left-1/2 z-[1] w-px -translate-x-1/2 bg-white/25 lg:block ${
                   s.image_url_mobile ? 'hidden' : 'block'
                 } ${s.image_url_tablet ? 'sm:hidden' : 'sm:block'}`}
               />
-              {/* Readability scrim — kept subtle and localised to the text side
+              {/* Readability scrim - kept subtle and localised to the text side
                   so the images stay full colour (like the demo). */}
               <div
                 className={`absolute inset-0 ${
@@ -252,7 +252,7 @@ export function HeroSlider({
               active ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
-            {/* Background layer — isolated from the content above it. */}
+            {/* Background layer - isolated from the content above it. */}
             {hasBgImage ? (
               <div
                 className="absolute inset-0 bg-cover bg-center"
@@ -290,7 +290,7 @@ export function HeroSlider({
               </>
             )}
 
-            {/* Content — fades out fast so the outgoing text never ghosts
+            {/* Content - fades out fast so the outgoing text never ghosts
                 over the incoming slide during the background crossfade. */}
             <div
               className={`container-page relative z-[2] w-full py-16 transition-opacity sm:py-20 lg:py-28 ${

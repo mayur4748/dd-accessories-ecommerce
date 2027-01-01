@@ -2,27 +2,18 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { formatCurrency, num } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 
 export default function CartPage() {
-  const router = useRouter();
-  const { user, initialized } = useAuth();
+  // Cart is open to guests; login is only required at checkout.
   const { cart, loading, refresh, update, remove } = useCart();
 
   useEffect(() => {
-    if (initialized && !user) router.push('/login?redirect=/cart');
-  }, [initialized, user, router]);
-
-  useEffect(() => {
-    if (user) refresh();
-  }, [user, refresh]);
-
-  if (!user) return null;
+    refresh();
+  }, [refresh]);
 
   const items = cart?.items || [];
   const subtotal = cart?.summary.subtotal || 0;

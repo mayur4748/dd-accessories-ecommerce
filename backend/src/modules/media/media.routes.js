@@ -56,7 +56,7 @@ router.get(
     if (fs.existsSync(filePath)) {
       return res.download(filePath, media.original_name || media.filename);
     }
-    // File is stored in Supabase Storage — redirect to its public URL.
+    // File is stored in Supabase Storage - redirect to its public URL.
     return res.redirect(media.url);
   })
 );

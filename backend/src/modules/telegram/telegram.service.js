@@ -101,7 +101,7 @@ async function sendTest() {
     `\n🕒 Date &amp; time: ${formatDateTime()}\n` +
     'Your Telegram bot is configured correctly.';
   const ok = await sendMessage(text);
-  if (!ok) throw new Error('Telegram rejected the message — check the bot token and chat ID.');
+  if (!ok) throw new Error('Telegram rejected the message - check the bot token and chat ID.');
 }
 
 // ---- Event notifications (each honours its per-event toggle) ----
@@ -143,7 +143,7 @@ async function notifyOrder(orderId, event) {
   const sym = general.currency_symbol || '₹';
   const ev = ORDER_EVENTS[event] || { label: 'Order Update', emoji: '🛒' };
   const itemLines = items
-    .map((i) => `• ${esc(i.product_name)} ×${i.quantity} — ${sym}${Number(i.line_total || 0).toFixed(2)}`)
+    .map((i) => `• ${esc(i.product_name)} ×${i.quantity} - ${sym}${Number(i.line_total || 0).toFixed(2)}`)
     .join('\n');
   const method = order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)';
   const text =

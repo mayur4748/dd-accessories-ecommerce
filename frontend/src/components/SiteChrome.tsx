@@ -8,7 +8,7 @@ import { Marquee } from '@/components/Marquee';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { VisitTracker } from '@/components/VisitTracker';
 
-// Renders the storefront header/footer around page content — except on the
+// Renders the storefront header/footer around page content - except on the
 // admin panel, which provides its own dedicated shell (see app/admin/layout.tsx).
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Headline figures. These are presentational — tweak the numbers to match the
+// Headline figures. These are presentational - tweak the numbers to match the
 // business (there is no live source for them yet).
 const STATS: { value: string; label: string }[] = [
   { value: '10+', label: 'Years in business' },
@@ -74,7 +74,7 @@ const VALUES: { icon: string; title: string; body: string }[] = [
   {
     icon: '🏷️',
     title: 'Honest pricing',
-    body: 'Premium accessories at fair prices — no inflated tags, no gimmicks, just real value.',
+    body: 'Premium accessories at fair prices - no inflated tags, no gimmicks, just real value.',
   },
   {
     icon: '💬',
@@ -98,11 +98,11 @@ export default async function AboutPage() {
 
   return (
     <div>
-      {/* Standard page header — same gray band used across the site */}
+      {/* Standard page header - same gray band used across the site */}
       <div className="container-page pt-10">
         <PageHeader title={page.title} subtitle={g?.tagline || 'Premium lifestyle accessories'} />
 
-        {/* Our story — CMS content beside an image */}
+        {/* Our story - CMS content beside an image */}
         <section className="pb-16 sm:pb-24">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="order-2 lg:order-1">
@@ -120,7 +120,7 @@ export default async function AboutPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={storyImage}
-                  alt={`${brand} — about`}
+                  alt={`${brand} - about`}
                   className="aspect-[5/4] h-full w-full object-cover grayscale transition duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
                 />
               </div>
@@ -129,7 +129,7 @@ export default async function AboutPage() {
         </section>
       </div>
 
-      {/* Stats strip — dark editorial band */}
+      {/* Stats strip - dark editorial band */}
       <section className="mx-[calc(50%-50vw)] bg-ink text-white">
         <div className="container-page grid grid-cols-2 gap-8 py-12 sm:py-16 lg:grid-cols-4">
           {STATS.map((s) => (

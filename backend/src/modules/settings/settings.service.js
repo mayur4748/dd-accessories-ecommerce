@@ -39,12 +39,12 @@ const DEFAULTS = {
     smtp_port: 587,
     smtp_secure: false,
     smtp_user: '',
-    smtp_password: '', // secret — never returned to the client
+    smtp_password: '', // secret - never returned to the client
     from_name: 'DD Accessories',
     from_email: '',
   },
   seo: {
-    meta_title: 'DD Accessories — Premium Lifestyle Accessories',
+    meta_title: 'DD Accessories - Premium Lifestyle Accessories',
     meta_description: 'Shop premium watches, bags, sunglasses, jewellery and more at DD Accessories.',
     meta_keywords: 'accessories, watches, bags, sunglasses, jewellery, online shopping',
     og_image: '',
@@ -125,7 +125,7 @@ const DEFAULTS = {
       // the first `count` categories automatically.
       // blocks: when non-empty, each selected category becomes its own product
       // row on the home page, with its own item count and background.
-      categories: { enabled: true, count: 6, category_ids: [], blocks: [], bg_color: '', bg_image: '', eyebrow: 'Made for the way you style', title: 'Built for every look', sub: 'Watches, bags, sunglasses, jewellery and more — curated for your everyday.' },
+      categories: { enabled: true, count: 6, category_ids: [], blocks: [], bg_color: '', bg_image: '', eyebrow: 'Made for the way you style', title: 'Built for every look', sub: 'Watches, bags, sunglasses, jewellery and more - curated for your everyday.' },
       featured: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Customer favourites', title: 'The bestsellers', sub: 'The pieces our customers reach for first.' },
       new_arrivals: { enabled: true, count: 8, bg_color: '', bg_image: '', eyebrow: 'Just dropped', title: 'New arrivals', sub: 'Fresh picks added to the collection.' },
       value_props: { enabled: true, bg_color: '', bg_image: '', eyebrow: 'Why shop with us', title: 'Built on trust', sub: '' },
@@ -155,11 +155,11 @@ const DEFAULTS = {
         '<p><strong>Total: {{order_total}}</strong> &middot; Payment: {{payment_method}}</p>\n' +
         '<p>Shipping to: {{shipping_address}}</p>\n' +
         '<p>Questions? Reply to this email or write to {{support_email}}.</p>\n' +
-        '<p>— {{site_name}}</p>',
+        '<p>- {{site_name}}</p>',
     },
     admin_new_order: {
       enabled: true,
-      subject: 'New order {{order_number}} — {{order_total}}',
+      subject: 'New order {{order_number}} - {{order_total}}',
       body:
         '<p>A new order has come in.</p>\n' +
         '<p><strong>{{order_number}}</strong> from {{customer_name}} ({{customer_email}})</p>\n' +
@@ -169,7 +169,7 @@ const DEFAULTS = {
     },
     order_confirmed: {
       enabled: true,
-      subject: 'Order confirmed — {{order_number}}',
+      subject: 'Order confirmed - {{order_number}}',
       body:
         '<p>Hi {{customer_name}},</p>\n' +
         '<p>Your order <strong>{{order_number}}</strong> has been confirmed. {{payment_line}}</p>\n' +
@@ -182,21 +182,21 @@ const DEFAULTS = {
       subject: 'Your order {{order_number}} has shipped',
       body:
         '<p>Hi {{customer_name}},</p>\n' +
-        '<p>Good news — your order <strong>{{order_number}}</strong> is on its way! 🚚</p>\n' +
+        '<p>Good news - your order <strong>{{order_number}}</strong> is on its way! 🚚</p>\n' +
         '{{order_items}}\n' +
         '<p>Shipping to: {{shipping_address}}</p>\n' +
-        '<p>— {{site_name}}</p>',
+        '<p>- {{site_name}}</p>',
     },
   },
   // Telegram bot notifications. When enabled and configured, the bot posts to
   // the given chat on contact-form submits, order events, and site visits.
   telegram: {
     enabled: false,
-    bot_token: '', // secret — never returned to the client
+    bot_token: '', // secret - never returned to the client
     chat_id: '',
     notify_contact: true, // new contact-form messages
     notify_orders: true, // order placed / paid / shipped
-    notify_visits: false, // every storefront visit (noisy) — off by default
+    notify_visits: false, // every storefront visit (noisy) - off by default
   },
   payments: {
     // Which checkout methods customers can use.
@@ -204,8 +204,8 @@ const DEFAULTS = {
     cod_enabled: false,
     // Razorpay credentials (fall back to env vars when blank).
     razorpay_key_id: '',
-    razorpay_key_secret: '', // secret — never returned to the client
-    razorpay_webhook_secret: '', // secret — never returned to the client
+    razorpay_key_secret: '', // secret - never returned to the client
+    razorpay_webhook_secret: '', // secret - never returned to the client
   },
 };
 
@@ -230,7 +230,7 @@ const EMPTY_SLIDE = {
   image_url_tablet: '', // optional full-bleed image shown on tablets (640–1024px)
   bg_color: '', // solid background colour (hex); blank = default brand gradient
   bg_image: '', // full-bleed background image URL; overrides bg_color when set
-  text_align: 'center', // 'left' | 'center' | 'right' — text position for duo/centered
+  text_align: 'center', // 'left' | 'center' | 'right' - text position for duo/centered
   // Per-slide layout: 'split' (text left / image right), 'split-reverse'
   // (image left / text right), 'centered' (full-bleed background with centered
   // text), or 'duo' (two images side by side with overlaid, aligned text).
@@ -353,7 +353,7 @@ function maskCategory(category, data) {
   return clone;
 }
 
-// All categories with secrets masked — for the admin settings UI.
+// All categories with secrets masked - for the admin settings UI.
 async function getAllMasked() {
   const result = {};
   for (const category of CATEGORIES) {
@@ -411,7 +411,7 @@ async function getPublic() {
       free_shipping_threshold: application.free_shipping_threshold,
       product_badges: Array.isArray(application.product_badges) ? application.product_badges : [],
     },
-    // Only the non-sensitive on/off flags — never the keys.
+    // Only the non-sensitive on/off flags - never the keys.
     payments: {
       razorpay_enabled: payments.razorpay_enabled !== false,
       cod_enabled: Boolean(payments.cod_enabled),
@@ -480,7 +480,7 @@ async function sendTestEmail(to) {
   await transport.sendMail({
     from,
     to,
-    subject: 'DD Accessories — SMTP test email',
+    subject: 'DD Accessories - SMTP test email',
     text: 'This is a test email. Your SMTP settings are working correctly. 🎉',
     html: '<p>This is a test email. Your SMTP settings are working correctly. 🎉</p>',
   });

@@ -14,13 +14,13 @@ exports.seed = async function seed(knex) {
   if (process.env.SEED_FORCE !== 'true') {
     if (process.env.NODE_ENV === 'production') {
       // eslint-disable-next-line no-console
-      console.warn('[seed] NODE_ENV=production — skipping destructive seed. Set SEED_FORCE=true to override.');
+      console.warn('[seed] NODE_ENV=production - skipping destructive seed. Set SEED_FORCE=true to override.');
       return;
     }
     const existing = await knex('products').count('* as count').first().catch(() => null);
     if (existing && Number(existing.count) > 0) {
       // eslint-disable-next-line no-console
-      console.warn('[seed] Existing data detected — skipping destructive seed. Set SEED_FORCE=true to override.');
+      console.warn('[seed] Existing data detected - skipping destructive seed. Set SEED_FORCE=true to override.');
       return;
     }
   }
@@ -91,7 +91,7 @@ exports.seed = async function seed(knex) {
         category_id: catByName[p.cat],
         name: p.name,
         slug: slug(p.name),
-        description: `${p.name} — a premium accessory from DD Accessories. Crafted for everyday style and durability.`,
+        description: `${p.name} - a premium accessory from DD Accessories. Crafted for everyday style and durability.`,
         sku: `DD-${String(i + 1).padStart(4, '0')}`,
         price: p.price,
         compare_at_price: p.compare || null,

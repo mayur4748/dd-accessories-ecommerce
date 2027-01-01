@@ -38,7 +38,7 @@ export function Breadcrumbs({ crumbs = [], current }: { crumbs?: Crumb[]; curren
  * the breadcrumb trail centered below. `actions` and `children` (e.g. a step
  * indicator) render centered under the breadcrumb.
  *
- * By default the gray band is full-bleed — it breaks out of the page container
+ * By default the gray band is full-bleed - it breaks out of the page container
  * to span the full viewport width. Pass `bleed={false}` (used inside the
  * sidebar dashboard layout) to keep the band contained within its column.
  */

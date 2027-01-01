@@ -43,7 +43,7 @@ async function createPaymentOrder(userId, orderId) {
       notes: { order_id: order.id },
     });
   } else {
-    // Demo/mock mode when keys are absent — lets the flow be exercised end-to-end.
+    // Demo/mock mode when keys are absent - lets the flow be exercised end-to-end.
     providerOrder = { id: `order_mock_${order.order_number}`, amount: amountPaise, currency: order.currency };
   }
 
@@ -150,7 +150,7 @@ async function confirmPayment(userId, payload) {
   return orderService.getForUser(userId, order.id);
 }
 
-// Razorpay webhook — verify payload HMAC and reconcile payment status.
+// Razorpay webhook - verify payload HMAC and reconcile payment status.
 function verifyWebhookSignature(rawBody, signature, webhookSecret) {
   const expected = crypto
     .createHmac('sha256', webhookSecret)

@@ -133,7 +133,7 @@ export default function AdminMessages() {
                   <div>{m.name}</div>
                   <div className="text-xs text-ink-soft">{m.email}</div>
                 </td>
-                <td className="max-w-xs truncate p-3">{m.subject || <span className="text-ink-soft">—</span>}</td>
+                <td className="max-w-xs truncate p-3">{m.subject || <span className="text-ink-soft">-</span>}</td>
                 <td className="p-3 text-ink-soft">{formatDate(m.created_at)}</td>
                 <td className="p-3">
                   <span className={`badge ${STATUS_BADGE[m.status]}`}>{m.status}</span>

@@ -45,7 +45,7 @@ app.use(
 app.use(compression());
 app.use(cookieParser());
 
-// Razorpay webhook needs the raw body for signature verification — mount it
+// Razorpay webhook needs the raw body for signature verification - mount it
 // before the JSON parser (handled inside payments routes via express.raw).
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -68,7 +68,7 @@ app.get('/health', (req, res) =>
     uptime: process.uptime(),
     storage: supa.enabled ? 'supabase' : 'disk',
     storageBucket: supa.enabled ? supa.bucket : null,
-    // booleans only — never expose the actual values
+    // booleans only - never expose the actual values
     supabaseUrlSet: Boolean(env.supabase.url),
     supabaseKeySet: Boolean(env.supabase.serviceKey),
     // Format hint only (no secret): 'jwt' = correct service_role key.

@@ -8,7 +8,7 @@ const schemas = require('./pages.validation');
 
 const router = express.Router();
 
-// Admin — list every page, including unpublished (must precede '/:slug').
+// Admin - list every page, including unpublished (must precede '/:slug').
 router.get('/admin/all', authenticate, authorize('admin'), controller.listAll);
 router.get('/admin/:id', authenticate, authorize('admin'), controller.getById);
 

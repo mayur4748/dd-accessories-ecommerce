@@ -10,7 +10,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const init = useAuth((s) => s.init);
   const user = useAuth((s) => s.user);
   const refreshCart = useCart((s) => s.refresh);
-  const resetCart = useCart((s) => s.reset);
+  const mergeGuestCart = useCart((s) => s.mergeGuest);
   const refreshWishlist = useWishlist((s) => s.refresh);
   const resetWishlist = useWishlist((s) => s.reset);
 
@@ -20,13 +20,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (user) {
-      refreshCart();
+      // Merge any guest cart into the server cart, then load it.
+      mergeGuestCart();
       refreshWishlist();
     } else {
-      resetCart();
+      // Guest: load the cart from localStorage (keeps items across navigation).
+      refreshCart();
       resetWishlist();
     }
-  }, [user, refreshCart, refreshWishlist, resetCart, resetWishlist]);
+  }, [user, refreshCart, mergeGuestCart, refreshWishlist, resetWishlist]);
 
   return <>{children}</>;
 }
