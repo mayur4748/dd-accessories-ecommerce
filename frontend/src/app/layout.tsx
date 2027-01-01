@@ -36,13 +36,15 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: `%s | ${siteName}` },
     description,
     icons: general.favicon_url ? { icon: general.favicon_url } : undefined,
-    keywords: seo.meta_keywords ? String(seo.meta_keywords).split(',').map((k: string) => k.trim()) : undefined,
     openGraph: {
       title,
       description,
       url: siteUrl,
       siteName,
-      images: seo.og_image ? [seo.og_image] : [],
+      // When the admin has set an OG image, use it. Otherwise leave this
+      // undefined so Next falls back to the generated opengraph-image.tsx,
+      // guaranteeing every shared link has a branded preview image.
+      images: seo.og_image ? [seo.og_image] : undefined,
       type: 'website',
     },
     twitter: seo.twitter_handle ? { card: 'summary_large_image', site: seo.twitter_handle } : undefined,
