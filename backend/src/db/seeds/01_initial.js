@@ -7,6 +7,24 @@ const env = require('../../config/env');
 const slug = (s) => slugify(s, { lower: true, strict: true });
 
 exports.seed = async function seed(knex) {
+  // SAFETY GUARD: this seed WIPES every table and re-inserts demo data. It must
+  // never run on a live/populated database (e.g. accidentally from a deploy
+  // command). Bail out if there is already data, or in production, unless
+  // explicitly forced with SEED_FORCE=true.
+  if (process.env.SEED_FORCE !== 'true') {
+    if (process.env.NODE_ENV === 'production') {
+      // eslint-disable-next-line no-console
+      console.warn('[seed] NODE_ENV=production — skipping destructive seed. Set SEED_FORCE=true to override.');
+      return;
+    }
+    const existing = await knex('products').count('* as count').first().catch(() => null);
+    if (existing && Number(existing.count) > 0) {
+      // eslint-disable-next-line no-console
+      console.warn('[seed] Existing data detected — skipping destructive seed. Set SEED_FORCE=true to override.');
+      return;
+    }
+  }
+
   // Clean (respect FK order)
   await knex('order_items').del();
   await knex('payments').del();
