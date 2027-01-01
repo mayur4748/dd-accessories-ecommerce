@@ -16,7 +16,11 @@ export function VisitTracker() {
     if (sessionStorage.getItem('dd_visit_tracked')) return;
     sessionStorage.setItem('dd_visit_tracked', '1');
     api
-      .post('/telegram/visit', { path: pathname, referrer: document.referrer }, { auth: false })
+      .post(
+        '/telegram/visit',
+        { title: document.title, url: window.location.href, path: pathname },
+        { auth: false }
+      )
       .catch(() => {});
     // Only the first page view of a session is reported.
     // eslint-disable-next-line react-hooks/exhaustive-deps

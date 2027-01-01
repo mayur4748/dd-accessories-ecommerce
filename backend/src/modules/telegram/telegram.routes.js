@@ -24,21 +24,27 @@ function isPrivateIp(ip) {
   );
 }
 
-// Best-effort country/city lookup via the free ip-api.com service. Never throws.
+// Best-effort geolocation via the free ip-api.com service. Never throws.
 async function geolocate(ip) {
   if (isPrivateIp(ip)) return {};
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(
-      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city`,
+      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,countryCode,regionName,city,isp`,
       { signal: controller.signal }
     );
     clearTimeout(timer);
     if (!res.ok) return {};
     const data = await res.json();
     if (data.status !== 'success') return {};
-    return { country: data.country, city: data.city };
+    return {
+      country: data.country,
+      countryCode: data.countryCode,
+      region: data.regionName,
+      city: data.city,
+      isp: data.isp,
+    };
   } catch {
     return {};
   }
@@ -50,23 +56,19 @@ router.post(
   '/visit',
   validate(
     Joi.object({
+      title: Joi.string().max(300).allow('', null),
+      url: Joi.string().max(600).allow('', null),
       path: Joi.string().max(300).allow('', null),
-      referrer: Joi.string().max(500).allow('', null),
     })
   ),
   asyncHandler(async (req, res) => {
     const ip = req.ip;
+    const userAgent = req.get('user-agent');
+    const { title, url, path } = req.body;
     // Fire-and-forget so the response is instant and never blocks on geo/API.
     (async () => {
-      const { country, city } = await geolocate(ip);
-      await service.notifyVisit({
-        ip,
-        country,
-        city,
-        path: req.body.path,
-        referrer: req.body.referrer,
-        userAgent: req.get('user-agent'),
-      });
+      const geo = await geolocate(ip);
+      await service.notifyVisit({ ip, title, url, path, userAgent, ...geo });
     })().catch(() => {});
     return ok(res, { message: 'ok' });
   })
