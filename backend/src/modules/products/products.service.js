@@ -36,11 +36,13 @@ async function attachRelations(products) {
 }
 
 async function list(query, { includeInactive = false } = {}) {
-  const { q, category, minPrice, maxPrice, featured, inStock, sort, page, limit } = query;
+  const { q, category, minPrice, maxPrice, featured, inStock, sort, page, limit, is_active } = query;
 
   const base = db('products').leftJoin('categories', 'products.category_id', 'categories.id');
 
   if (!includeInactive) base.where('products.is_active', true);
+  // Admin status filter: when viewing all, optionally narrow to active/hidden.
+  else if (typeof is_active === 'boolean') base.where('products.is_active', is_active);
   if (category) base.where('categories.slug', category);
   if (typeof minPrice === 'number') base.where('products.price', '>=', minPrice);
   if (typeof maxPrice === 'number') base.where('products.price', '<=', maxPrice);

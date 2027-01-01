@@ -9,6 +9,7 @@ const listQuery = Joi.object({
   maxPrice: Joi.number().min(0),
   featured: Joi.boolean(),
   inStock: Joi.boolean(),
+  is_active: Joi.boolean(), // admin status filter (active / hidden)
   // Default to the admin-curated manual order; other values override it.
   sort: Joi.string().valid('newest', 'price_asc', 'price_desc', 'rating', 'name', 'manual').default('manual'),
   page: Joi.number().integer().min(1).default(1),

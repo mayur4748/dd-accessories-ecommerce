@@ -44,6 +44,7 @@ export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryFilter, setCategoryFilter] = useState(''); // category slug; '' = all
+  const [statusFilter, setStatusFilter] = useState(''); // '' = all | 'active' | 'inactive'
   const [search, setSearch] = useState(''); // name / SKU search
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
@@ -53,11 +54,12 @@ export default function AdminProducts() {
 
   // Any active filter disables manual reorder (reindexing a subset would
   // corrupt the global display order).
-  const filtersActive = !!(categoryFilter || search.trim() || minPrice || maxPrice);
+  const filtersActive = !!(categoryFilter || statusFilter || search.trim() || minPrice || maxPrice);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams({ limit: '60' });
     if (categoryFilter) params.set('category', categoryFilter);
+    if (statusFilter) params.set('is_active', statusFilter === 'active' ? 'true' : 'false');
     if (search.trim()) params.set('q', search.trim());
     if (minPrice) params.set('minPrice', minPrice);
     if (maxPrice) params.set('maxPrice', maxPrice);
@@ -67,7 +69,7 @@ export default function AdminProducts() {
     ]);
     setProducts(p.products);
     setCategories(c.categories);
-  }, [categoryFilter, search, minPrice, maxPrice]);
+  }, [categoryFilter, statusFilter, search, minPrice, maxPrice]);
 
   // Debounced so typing in search / price inputs doesn't fire a request per key.
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function AdminProducts() {
 
   const clearFilters = () => {
     setCategoryFilter('');
+    setStatusFilter('');
     setSearch('');
     setMinPrice('');
     setMaxPrice('');
@@ -215,6 +218,20 @@ export default function AdminProducts() {
               {categories.map((c) => (
                 <option key={c.id} value={c.slug}>{c.name}</option>
               ))}
+            </select>
+          </div>
+          {/* Status */}
+          <div>
+            <label htmlFor="status-filter" className="mb-1 block text-xs font-medium text-ink-soft">Status</label>
+            <select
+              id="status-filter"
+              className="input w-auto"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="">All status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Hidden</option>
             </select>
           </div>
           {/* Price range */}
