@@ -47,11 +47,18 @@ async function list(query, { includeInactive = false } = {}) {
   if (typeof featured === 'boolean') base.where('products.is_featured', featured);
   if (inStock === true) base.where('products.stock', '>', 0);
   if (q) {
-    base.whereRaw(
-      `to_tsvector('english', coalesce(products.name,'') || ' ' || coalesce(products.description,''))
-       @@ plainto_tsquery('english', ?)`,
-      [q]
-    );
+    // Full-text on name+description, plus partial ILIKE on name and SKU so admin
+    // searches like a SKU fragment ("DD-00") or a partial name also match.
+    const like = `%${q}%`;
+    base.where((b) => {
+      b.whereRaw(
+        `to_tsvector('english', coalesce(products.name,'') || ' ' || coalesce(products.description,''))
+         @@ plainto_tsquery('english', ?)`,
+        [q]
+      )
+        .orWhere('products.name', 'ilike', like)
+        .orWhere('products.sku', 'ilike', like);
+    });
   }
 
   const countResult = await base.clone().clearSelect().clearOrder().count({ count: '*' }).first();

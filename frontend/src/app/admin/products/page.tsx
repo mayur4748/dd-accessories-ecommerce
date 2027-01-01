@@ -44,24 +44,45 @@ export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryFilter, setCategoryFilter] = useState(''); // category slug; '' = all
+  const [search, setSearch] = useState(''); // name / SKU search
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
+  // Any active filter disables manual reorder (reindexing a subset would
+  // corrupt the global display order).
+  const filtersActive = !!(categoryFilter || search.trim() || minPrice || maxPrice);
+
   const load = useCallback(async () => {
-    const productsUrl =
-      '/products/admin/all?limit=60' + (categoryFilter ? `&category=${encodeURIComponent(categoryFilter)}` : '');
+    const params = new URLSearchParams({ limit: '60' });
+    if (categoryFilter) params.set('category', categoryFilter);
+    if (search.trim()) params.set('q', search.trim());
+    if (minPrice) params.set('minPrice', minPrice);
+    if (maxPrice) params.set('maxPrice', maxPrice);
     const [p, c] = await Promise.all([
-      api.get<{ products: Product[] }>(productsUrl),
+      api.get<{ products: Product[] }>(`/products/admin/all?${params.toString()}`),
       api.get<{ categories: Category[] }>('/categories?all=true'),
     ]);
     setProducts(p.products);
     setCategories(c.categories);
-  }, [categoryFilter]);
+  }, [categoryFilter, search, minPrice, maxPrice]);
 
+  // Debounced so typing in search / price inputs doesn't fire a request per key.
   useEffect(() => {
-    load().catch(() => {});
+    const t = setTimeout(() => {
+      load().catch(() => {});
+    }, 300);
+    return () => clearTimeout(t);
   }, [load]);
+
+  const clearFilters = () => {
+    setCategoryFilter('');
+    setSearch('');
+    setMinPrice('');
+    setMaxPrice('');
+  };
 
   const openCreate = () => {
     setError(null);
@@ -168,23 +189,60 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="cat-filter" className="text-sm text-ink-soft">Category</label>
-          <select
-            id="cat-filter"
-            className="input w-auto"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>{c.name}</option>
-            ))}
-          </select>
-          {categoryFilter && (
-            <button onClick={() => setCategoryFilter('')} className="text-sm text-brand-700 hover:underline">
-              Clear
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end gap-3">
+          {/* Search by name or SKU */}
+          <div>
+            <label htmlFor="prod-search" className="mb-1 block text-xs font-medium text-ink-soft">Search</label>
+            <input
+              id="prod-search"
+              className="input w-56"
+              placeholder="Name or SKU…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          {/* Category */}
+          <div>
+            <label htmlFor="cat-filter" className="mb-1 block text-xs font-medium text-ink-soft">Category</label>
+            <select
+              id="cat-filter"
+              className="input w-auto"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.slug}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          {/* Price range */}
+          <div>
+            <label className="mb-1 block text-xs font-medium text-ink-soft">Price range</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="0"
+                className="input w-24"
+                placeholder="Min"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+              />
+              <span className="text-ink-soft">–</span>
+              <input
+                type="number"
+                min="0"
+                className="input w-24"
+                placeholder="Max"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+              />
+            </div>
+          </div>
+          {filtersActive && (
+            <button onClick={clearFilters} className="pb-2.5 text-sm text-brand-700 hover:underline">
+              Clear filters
             </button>
           )}
         </div>
@@ -244,19 +302,19 @@ export default function AdminProducts() {
                     <div className="flex flex-col">
                       <button
                         onClick={() => move(i, -1)}
-                        disabled={i === 0 || !!categoryFilter}
+                        disabled={i === 0 || filtersActive}
                         className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
                         aria-label="Move up"
-                        title={categoryFilter ? 'Clear the category filter to reorder' : 'Move up'}
+                        title={filtersActive ? 'Clear filters to reorder' : 'Move up'}
                       >
                         ▲
                       </button>
                       <button
                         onClick={() => move(i, 1)}
-                        disabled={i === products.length - 1 || !!categoryFilter}
+                        disabled={i === products.length - 1 || filtersActive}
                         className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
                         aria-label="Move down"
-                        title={categoryFilter ? 'Clear the category filter to reorder' : 'Move down'}
+                        title={filtersActive ? 'Clear filters to reorder' : 'Move down'}
                       >
                         ▼
                       </button>
