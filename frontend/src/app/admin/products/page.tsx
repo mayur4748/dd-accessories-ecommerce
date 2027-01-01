@@ -43,18 +43,21 @@ const EMPTY: FormState = {
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState(''); // category slug; '' = all
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const load = useCallback(async () => {
+    const productsUrl =
+      '/products/admin/all?limit=60' + (categoryFilter ? `&category=${encodeURIComponent(categoryFilter)}` : '');
     const [p, c] = await Promise.all([
-      api.get<{ products: Product[] }>('/products/admin/all?limit=60'),
+      api.get<{ products: Product[] }>(productsUrl),
       api.get<{ categories: Category[] }>('/categories?all=true'),
     ]);
     setProducts(p.products);
     setCategories(c.categories);
-  }, []);
+  }, [categoryFilter]);
 
   useEffect(() => {
     load().catch(() => {});
@@ -165,7 +168,26 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-end">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <label htmlFor="cat-filter" className="text-sm text-ink-soft">Category</label>
+          <select
+            id="cat-filter"
+            className="input w-auto"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.slug}>{c.name}</option>
+            ))}
+          </select>
+          {categoryFilter && (
+            <button onClick={() => setCategoryFilter('')} className="text-sm text-brand-700 hover:underline">
+              Clear
+            </button>
+          )}
+        </div>
         <button onClick={openCreate} className="btn-primary">+ New product</button>
       </div>
 
@@ -222,19 +244,19 @@ export default function AdminProducts() {
                     <div className="flex flex-col">
                       <button
                         onClick={() => move(i, -1)}
-                        disabled={i === 0}
+                        disabled={i === 0 || !!categoryFilter}
                         className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
                         aria-label="Move up"
-                        title="Move up"
+                        title={categoryFilter ? 'Clear the category filter to reorder' : 'Move up'}
                       >
                         ▲
                       </button>
                       <button
                         onClick={() => move(i, 1)}
-                        disabled={i === products.length - 1}
+                        disabled={i === products.length - 1 || !!categoryFilter}
                         className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
                         aria-label="Move down"
-                        title="Move down"
+                        title={categoryFilter ? 'Clear the category filter to reorder' : 'Move down'}
                       >
                         ▼
                       </button>
