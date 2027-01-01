@@ -44,7 +44,8 @@ function buildQuery(sp: SearchParams): string {
     const v = sp[key];
     if (typeof v === 'string' && v !== '') qs.set(key, v);
   }
-  if (!qs.get('limit')) qs.set('limit', '12');
+  // Shop shows 15 products per page, then paginates.
+  if (!qs.get('limit')) qs.set('limit', '15');
   return qs.toString();
 }
 
