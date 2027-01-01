@@ -37,20 +37,39 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return { title, description, alternates: { canonical } };
 }
 
-function buildQuery(sp: SearchParams): string {
+// Default products per page when the admin setting is unavailable.
+const DEFAULT_PAGE_SIZE = 15;
+
+function buildQuery(sp: SearchParams, pageSize: number): string {
   const allowed = ['q', 'category', 'minPrice', 'maxPrice', 'featured', 'inStock', 'sort', 'page', 'limit'];
   const qs = new URLSearchParams();
   for (const key of allowed) {
     const v = sp[key];
     if (typeof v === 'string' && v !== '') qs.set(key, v);
   }
-  // Shop shows 15 products per page, then paginates.
-  if (!qs.get('limit')) qs.set('limit', '15');
+  // Page size comes from the admin "Products per page" setting (default 15).
+  if (!qs.get('limit')) qs.set('limit', String(pageSize));
   return qs.toString();
 }
 
+// Read the admin "Products per page" setting, clamped to a sane range.
+async function getPageSize(): Promise<number> {
+  try {
+    const data = await api.get<{ settings: { application?: { items_per_page?: number } } }>(
+      '/settings/public',
+      { auth: false, next: { revalidate: 300 } }
+    );
+    const n = Number(data.settings?.application?.items_per_page);
+    if (Number.isFinite(n) && n >= 1 && n <= 60) return n;
+  } catch {
+    /* fall through */
+  }
+  return DEFAULT_PAGE_SIZE;
+}
+
 async function getData(sp: SearchParams) {
-  const query = buildQuery(sp);
+  const pageSize = await getPageSize();
+  const query = buildQuery(sp, pageSize);
   try {
     const [prodRes, catRes] = await Promise.all([
       api.getWithMeta<{ products: Product[] }>(`/products?${query}`, { auth: false, cache: 'no-store' }),
@@ -58,7 +77,7 @@ async function getData(sp: SearchParams) {
     ]);
     return { products: prodRes.data.products, meta: prodRes.meta, categories: catRes.categories };
   } catch {
-    return { products: [], meta: { total: 0, page: 1, limit: 12, totalPages: 1 }, categories: [] };
+    return { products: [], meta: { total: 0, page: 1, limit: pageSize, totalPages: 1 }, categories: [] };
   }
 }
 

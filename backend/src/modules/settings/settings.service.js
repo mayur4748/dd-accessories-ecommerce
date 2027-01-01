@@ -64,7 +64,7 @@ const DEFAULTS = {
     admin_notification_email: '',
   },
   application: {
-    items_per_page: 12,
+    items_per_page: 15,
     enable_reviews: true,
     enable_wishlist: true,
     shipping_fee: 49,
