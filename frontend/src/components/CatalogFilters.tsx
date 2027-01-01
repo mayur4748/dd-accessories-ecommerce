@@ -210,7 +210,7 @@ export function SortSelect() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const current = params.get('sort') || 'newest';
+  const current = params.get('sort') || 'manual';
 
   const onChange = useCallback(
     (value: string) => {
@@ -224,6 +224,7 @@ export function SortSelect() {
 
   return (
     <select value={current} onChange={(e) => onChange(e.target.value)} className="input w-auto">
+      <option value="manual">Recommended</option>
       <option value="newest">Newest</option>
       <option value="price_asc">Price: Low to High</option>
       <option value="price_desc">Price: High to Low</option>
