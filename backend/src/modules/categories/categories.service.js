@@ -68,4 +68,16 @@ async function remove(id) {
   if (!count) throw ApiError.notFound('Category not found');
 }
 
-module.exports = { list, tree, getBySlug, create, update, remove };
+// Persist a manual display order. `ids` is the full list of category ids in the
+// desired order; each category's sort_order is set to its index.
+async function reorder(ids) {
+  await db.transaction(async (trx) => {
+    await Promise.all(
+      ids.map((id, index) =>
+        trx('categories').where({ id }).update({ sort_order: index, updated_at: trx.fn.now() })
+      )
+    );
+  });
+}
+
+module.exports = { list, tree, getBySlug, create, update, remove, reorder };

@@ -148,6 +148,21 @@ export default function AdminProducts() {
     revalidateStorefront(slug);
   };
 
+  // Move a product up/down in the display order and persist the new order.
+  const move = async (index: number, dir: -1 | 1) => {
+    const j = index + dir;
+    if (j < 0 || j >= products.length) return;
+    const next = [...products];
+    [next[index], next[j]] = [next[j], next[index]];
+    // Optimistic reorder with refreshed #numbers, then persist.
+    setProducts(next.map((p, i) => ({ ...p, sort_order: i })));
+    try {
+      await api.put('/products/reorder', { ids: next.map((p) => p.id) });
+    } catch {
+      await load(); // revert to server order on failure
+    }
+  };
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-end">
@@ -165,11 +180,12 @@ export default function AdminProducts() {
               <th className="p-3">Price / Compare at</th>
               <th className="p-3">Stock</th>
               <th className="p-3">Status</th>
+              <th className="p-3">Order</th>
               <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {products.map((p) => (
+            {products.map((p, i) => (
               <tr key={p.id} className="hover:bg-gray-50">
                 <td className="p-3">
                   <div className="h-12 w-12 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
@@ -197,6 +213,33 @@ export default function AdminProducts() {
                   <span className={`badge ${p.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                     {p.is_active ? 'Active' : 'Hidden'}
                   </span>
+                </td>
+                <td className="p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-50 px-2 text-xs font-bold text-brand-700">
+                      #{i + 1}
+                    </span>
+                    <div className="flex flex-col">
+                      <button
+                        onClick={() => move(i, -1)}
+                        disabled={i === 0}
+                        className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
+                        aria-label="Move up"
+                        title="Move up"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        onClick={() => move(i, 1)}
+                        disabled={i === products.length - 1}
+                        className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
+                        aria-label="Move down"
+                        title="Move down"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                  </div>
                 </td>
                 <td className="p-3 text-right">
                   <button onClick={() => openEdit(p)} className="text-brand-700 hover:underline">Edit</button>

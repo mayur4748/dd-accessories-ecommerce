@@ -14,4 +14,8 @@ const create = Joi.object({
 
 const update = create.fork(['name'], (s) => s.optional()).min(1);
 
-module.exports = { create, update };
+const reorder = Joi.object({
+  ids: Joi.array().items(Joi.string().uuid()).min(1).required(),
+});
+
+module.exports = { create, update, reorder };

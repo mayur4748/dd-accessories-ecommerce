@@ -10,7 +10,10 @@ const list = asyncHandler(async (req, res) => {
 });
 
 const adminList = asyncHandler(async (req, res) => {
-  const { items, meta } = await service.list(req.query, { includeInactive: true });
+  // Show the admin list in the manual display order so up/down reordering is
+  // reflected immediately.
+  const query = { ...req.query, sort: 'manual' };
+  const { items, meta } = await service.list(query, { includeInactive: true });
   return ok(res, { products: items }, meta);
 });
 
@@ -31,4 +34,9 @@ const remove = asyncHandler(async (req, res) => {
   return ok(res, { message: 'Product deleted' });
 });
 
-module.exports = { list, adminList, getBySlug, create, update, remove };
+const reorder = asyncHandler(async (req, res) => {
+  await service.reorder(req.body.ids);
+  return ok(res, { message: 'Order updated' });
+});
+
+module.exports = { list, adminList, getBySlug, create, update, remove, reorder };

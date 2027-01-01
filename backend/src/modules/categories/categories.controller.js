@@ -27,4 +27,9 @@ const remove = asyncHandler(async (req, res) => {
   return ok(res, { message: 'Category deleted' });
 });
 
-module.exports = { list, tree, getBySlug, create, update, remove };
+const reorder = asyncHandler(async (req, res) => {
+  await service.reorder(req.body.ids);
+  return ok(res, { message: 'Order updated' });
+});
+
+module.exports = { list, tree, getBySlug, create, update, remove, reorder };

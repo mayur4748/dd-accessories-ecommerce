@@ -9,7 +9,7 @@ const listQuery = Joi.object({
   maxPrice: Joi.number().min(0),
   featured: Joi.boolean(),
   inStock: Joi.boolean(),
-  sort: Joi.string().valid('newest', 'price_asc', 'price_desc', 'rating', 'name').default('newest'),
+  sort: Joi.string().valid('newest', 'price_asc', 'price_desc', 'rating', 'name', 'manual').default('newest'),
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(60).default(12),
 });
@@ -33,10 +33,15 @@ const create = Joi.object({
   stock: Joi.number().integer().min(0).default(0),
   is_active: Joi.boolean().default(true),
   is_featured: Joi.boolean().default(false),
+  sort_order: Joi.number().integer().min(0),
   attributes: Joi.object().default({}),
   images: Joi.array().items(imageSchema).default([]),
 });
 
 const update = create.fork(['name', 'price'], (s) => s.optional()).min(1);
 
-module.exports = { listQuery, create, update };
+const reorder = Joi.object({
+  ids: Joi.array().items(Joi.string().uuid()).min(1).required(),
+});
+
+module.exports = { listQuery, create, update, reorder };

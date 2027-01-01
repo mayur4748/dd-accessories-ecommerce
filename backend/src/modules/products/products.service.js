@@ -12,6 +12,8 @@ const SORable = {
   price_desc: ['products.price', 'desc'],
   rating: ['products.rating_avg', 'desc'],
   name: ['products.name', 'asc'],
+  // Admin-defined manual order (via the reorder endpoint).
+  manual: ['products.sort_order', 'asc'],
 };
 
 // Attach a product's images + category name.
@@ -66,6 +68,10 @@ async function list(query, { includeInactive = false } = {}) {
       db.ref('categories.slug').as('category_slug')
     )
     .orderBy(sortCol, sortDir)
+    // Stable secondary order for manual sort (ties fall back to newest first).
+    .modify((qb) => {
+      if (sort === 'manual') qb.orderBy('products.created_at', 'desc');
+    })
     .limit(limit)
     .offset(offset);
 
@@ -152,4 +158,16 @@ async function remove(id) {
   if (!count) throw ApiError.notFound('Product not found');
 }
 
-module.exports = { list, getBySlug, getById, create, update, remove };
+// Persist a manual display order. `ids` is the full list of product ids in the
+// desired order; each product's sort_order is set to its index.
+async function reorder(ids) {
+  await db.transaction(async (trx) => {
+    await Promise.all(
+      ids.map((id, index) =>
+        trx('products').where({ id }).update({ sort_order: index, updated_at: trx.fn.now() })
+      )
+    );
+  });
+}
+
+module.exports = { list, getBySlug, getById, create, update, remove, reorder };

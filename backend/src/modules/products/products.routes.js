@@ -15,6 +15,7 @@ router.get('/admin/all', authenticate, authorize('admin'), validate(schemas.list
 router.get('/:slug', controller.getBySlug);
 
 // Admin mutations
+router.put('/reorder', authenticate, authorize('admin'), validate(schemas.reorder), controller.reorder);
 router.post('/', authenticate, authorize('admin'), validate(schemas.create), controller.create);
 router.patch('/:id', authenticate, authorize('admin'), validate(schemas.update), controller.update);
 router.delete('/:id', authenticate, authorize('admin'), controller.remove);

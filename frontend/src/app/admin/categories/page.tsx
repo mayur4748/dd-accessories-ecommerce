@@ -64,6 +64,22 @@ export default function AdminCategories() {
     revalidateStorefront();
   };
 
+  // Move a category up/down in the display order and persist the new order.
+  const move = async (index: number, dir: -1 | 1) => {
+    const j = index + dir;
+    if (j < 0 || j >= categories.length) return;
+    const next = [...categories];
+    [next[index], next[j]] = [next[j], next[index]];
+    // Optimistic reorder with refreshed #numbers, then persist.
+    setCategories(next.map((c, i) => ({ ...c, sort_order: i })));
+    try {
+      await api.put('/categories/reorder', { ids: next.map((c) => c.id) });
+      revalidateStorefront();
+    } catch {
+      await load(); // revert to server order on failure
+    }
+  };
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-end">
@@ -80,57 +96,91 @@ export default function AdminCategories() {
         </button>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        {categories.map((c) => (
-          <div key={c.id} className="card flex items-center gap-4 p-3">
-            {/* Display order — the position this category appears in on the storefront. */}
-            <span
-              className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 px-2 text-sm font-bold text-brand-700"
-              title="Display order"
-            >
-              #{c.sort_order ?? 0}
-            </span>
-
-            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-              {c.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.image_url} alt={c.name} className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-xs text-gray-300">No image</div>
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="truncate font-semibold">{c.name}</p>
-                <span className={`badge shrink-0 ${c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                  {c.is_active ? 'Active' : 'Hidden'}
-                </span>
-              </div>
-              <p className="truncate text-xs text-ink-soft">/{c.slug}</p>
-              {c.description && <p className="mt-1 line-clamp-1 text-sm text-ink-soft">{c.description}</p>}
-            </div>
-
-            <div className="flex shrink-0 gap-3 text-sm">
-              <button
-                onClick={() => {
-                  setError(null);
-                  setForm({
-                    id: c.id,
-                    name: c.name,
-                    description: c.description || '',
-                    image_url: c.image_url || '',
-                    sort_order: c.sort_order ?? 0,
-                  });
-                }}
-                className="text-brand-700 hover:underline"
-              >
-                Edit
-              </button>
-              <button onClick={() => remove(c.id)} className="text-red-600 hover:underline">Delete</button>
-            </div>
-          </div>
-        ))}
+      <div className="card overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-gray-100 text-ink-soft">
+            <tr>
+              <th className="p-3">Image</th>
+              <th className="p-3">Name</th>
+              <th className="p-3">Slug</th>
+              <th className="p-3">Description</th>
+              <th className="p-3">Order</th>
+              <th className="p-3">Status</th>
+              <th className="p-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {categories.map((c, i) => (
+              <tr key={c.id} className="hover:bg-gray-50">
+                <td className="p-3">
+                  <div className="h-12 w-12 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                    {c.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.image_url} alt={c.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-gray-300">—</div>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 font-medium">{c.name}</td>
+                <td className="p-3 text-ink-soft">/{c.slug}</td>
+                <td className="p-3 text-ink-soft">
+                  <span className="line-clamp-1 max-w-xs">{c.description || '—'}</span>
+                </td>
+                <td className="p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-50 px-2 text-xs font-bold text-brand-700">
+                      #{c.sort_order ?? 0}
+                    </span>
+                    <div className="flex flex-col">
+                      <button
+                        onClick={() => move(i, -1)}
+                        disabled={i === 0}
+                        className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
+                        aria-label="Move up"
+                        title="Move up"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        onClick={() => move(i, 1)}
+                        disabled={i === categories.length - 1}
+                        className="flex h-4 w-5 items-center justify-center text-ink-soft hover:text-brand-700 disabled:opacity-25"
+                        aria-label="Move down"
+                        title="Move down"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td className="p-3">
+                  <span className={`badge ${c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                    {c.is_active ? 'Active' : 'Hidden'}
+                  </span>
+                </td>
+                <td className="p-3 text-right">
+                  <button
+                    onClick={() => {
+                      setError(null);
+                      setForm({
+                        id: c.id,
+                        name: c.name,
+                        description: c.description || '',
+                        image_url: c.image_url || '',
+                        sort_order: c.sort_order ?? 0,
+                      });
+                    }}
+                    className="text-brand-700 hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button onClick={() => remove(c.id)} className="ml-3 text-red-600 hover:underline">Delete</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {form && (

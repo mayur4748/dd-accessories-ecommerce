@@ -42,6 +42,7 @@ export interface Product {
   stock: number;
   is_active: boolean;
   is_featured: boolean;
+  sort_order?: number;
   rating_avg: string | number;
   rating_count: number;
   attributes: Record<string, unknown>;

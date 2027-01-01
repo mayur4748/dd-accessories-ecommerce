@@ -14,6 +14,7 @@ router.get('/tree', controller.tree);
 router.get('/:slug', controller.getBySlug);
 
 // Admin
+router.put('/reorder', authenticate, authorize('admin'), validate(schemas.reorder), controller.reorder);
 router.post('/', authenticate, authorize('admin'), validate(schemas.create), controller.create);
 router.patch('/:id', authenticate, authorize('admin'), validate(schemas.update), controller.update);
 router.delete('/:id', authenticate, authorize('admin'), controller.remove);
