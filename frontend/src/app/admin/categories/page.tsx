@@ -7,7 +7,13 @@ import { MediaPicker } from '@/components/MediaPicker';
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [form, setForm] = useState<{ id?: string; name: string; description: string; image_url: string } | null>(null);
+  const [form, setForm] = useState<{
+    id?: string;
+    name: string;
+    description: string;
+    image_url: string;
+    sort_order: number;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -25,7 +31,12 @@ export default function AdminCategories() {
     if (!form) return;
     setError(null);
     try {
-      const payload = { name: form.name, description: form.description, image_url: form.image_url || null };
+      const payload = {
+        name: form.name,
+        description: form.description,
+        image_url: form.image_url || null,
+        sort_order: Number.isFinite(form.sort_order) ? form.sort_order : 0,
+      };
       if (form.id) await api.patch(`/categories/${form.id}`, payload);
       else await api.post('/categories', payload);
       setForm(null);
@@ -56,34 +67,64 @@ export default function AdminCategories() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-end">
-        <button onClick={() => { setError(null); setForm({ name: '', description: '', image_url: '' }); }} className="btn-primary">
+        <button
+          onClick={() => {
+            setError(null);
+            // Default the new category's order to the end of the list.
+            const nextOrder = categories.reduce((m, c) => Math.max(m, c.sort_order ?? 0), 0) + 1;
+            setForm({ name: '', description: '', image_url: '', sort_order: nextOrder });
+          }}
+          className="btn-primary"
+        >
           + New category
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-2">
         {categories.map((c) => (
-          <div key={c.id} className="card p-4">
-            <div className="mb-3 aspect-[16/9] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+          <div key={c.id} className="card flex items-center gap-4 p-3">
+            {/* Display order — the position this category appears in on the storefront. */}
+            <span
+              className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 px-2 text-sm font-bold text-brand-700"
+              title="Display order"
+            >
+              #{c.sort_order ?? 0}
+            </span>
+
+            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
               {c.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.image_url} alt={c.name} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm text-gray-300">No image</div>
+                <div className="flex h-full w-full items-center justify-center text-xs text-gray-300">No image</div>
               )}
             </div>
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="font-semibold">{c.name}</p>
-                <p className="text-xs text-ink-soft">/{c.slug}</p>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <p className="truncate font-semibold">{c.name}</p>
+                <span className={`badge shrink-0 ${c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                  {c.is_active ? 'Active' : 'Hidden'}
+                </span>
               </div>
-              <span className={`badge ${c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                {c.is_active ? 'Active' : 'Hidden'}
-              </span>
+              <p className="truncate text-xs text-ink-soft">/{c.slug}</p>
+              {c.description && <p className="mt-1 line-clamp-1 text-sm text-ink-soft">{c.description}</p>}
             </div>
-            {c.description && <p className="mt-2 line-clamp-2 text-sm text-ink-soft">{c.description}</p>}
-            <div className="mt-3 flex gap-3 text-sm">
-              <button onClick={() => { setError(null); setForm({ id: c.id, name: c.name, description: c.description || '', image_url: c.image_url || '' }); }} className="text-brand-700 hover:underline">
+
+            <div className="flex shrink-0 gap-3 text-sm">
+              <button
+                onClick={() => {
+                  setError(null);
+                  setForm({
+                    id: c.id,
+                    name: c.name,
+                    description: c.description || '',
+                    image_url: c.image_url || '',
+                    sort_order: c.sort_order ?? 0,
+                  });
+                }}
+                className="text-brand-700 hover:underline"
+              >
                 Edit
               </button>
               <button onClick={() => remove(c.id)} className="text-red-600 hover:underline">Delete</button>
@@ -137,6 +178,18 @@ export default function AdminCategories() {
             <div>
               <label className="label">Description</label>
               <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">Display order</label>
+              <input
+                type="number"
+                className="input"
+                value={form.sort_order}
+                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
+              />
+              <p className="mt-1 text-xs text-ink-soft">
+                Lower numbers appear first on the storefront. Categories with the same number are ordered by name.
+              </p>
             </div>
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => setForm(null)} className="btn-outline">Cancel</button>

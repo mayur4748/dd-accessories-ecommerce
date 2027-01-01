@@ -41,11 +41,25 @@ async function create(data) {
 
 async function update(id, data) {
   if (data.name && !data.slug) data.slug = slug(data.name);
+
+  const current = await db('categories').where({ id }).first();
+  if (!current) throw ApiError.notFound('Category not found');
+
+  // Only keep the fields that actually differ from what's stored. This way
+  // re-saving a category with no real edits is a no-op — updated_at is left
+  // untouched instead of being bumped on every Save.
+  const changes = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (value !== current[key]) changes[key] = value;
+  }
+
+  // Nothing changed — skip the write entirely and return the row as-is.
+  if (Object.keys(changes).length === 0) return current;
+
   const [category] = await db('categories')
     .where({ id })
-    .update({ ...data, updated_at: db.fn.now() })
+    .update({ ...changes, updated_at: db.fn.now() })
     .returning('*');
-  if (!category) throw ApiError.notFound('Category not found');
   return category;
 }
 
