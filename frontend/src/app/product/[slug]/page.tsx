@@ -7,6 +7,7 @@ import { formatCurrency, num, discountPercent } from '@/lib/format';
 import { ProductDetailActions } from '@/components/ProductDetailActions';
 import { ProductGallery } from '@/components/ProductGallery';
 import { Breadcrumbs } from '@/components/PageHeader';
+import { RelatedProducts } from '@/components/RelatedProducts';
 
 export const revalidate = 60;
 
@@ -42,6 +43,23 @@ async function getBadges(): Promise<Badge[]> {
   }
 }
 
+// Related products: others from the same category (falls back to newest),
+// excluding the current product. Best-effort — returns [] on any failure.
+async function getRelated(product: Product): Promise<Product[]> {
+  try {
+    const query = product.category_slug
+      ? `category=${encodeURIComponent(product.category_slug)}&limit=12`
+      : 'sort=newest&limit=12';
+    const data = await api.get<{ products: Product[] }>(`/products?${query}`, {
+      auth: false,
+      next: { revalidate: 60 },
+    });
+    return (data.products || []).filter((p) => p.id !== product.id).slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const product = await getProduct(params.slug);
   if (!product) return { title: 'Product not found' };
@@ -62,6 +80,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ProductPage({ params }: { params: { slug: string } }) {
   const [product, badges] = await Promise.all([getProduct(params.slug), getBadges()]);
   if (!product) notFound();
+
+  const related = await getRelated(product);
 
   const price = num(product.price);
   const compare = num(product.compare_at_price);
@@ -177,6 +197,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         </div>
       </div>
 
+      <RelatedProducts title="You may also like" products={related} />
     </div>
   );
 }
